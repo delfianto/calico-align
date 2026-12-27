@@ -6,6 +6,7 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 | Document | Read it for |
 | --- | --- |
 | [profiles.md](profiles.md) | Runtime/patch support, tracked adapter artifacts, loading and runner usage, hot-load lifecycle |
+| [family/](family/README.md) | Per-model-family characteristics, artifacts, fit history, probe/sweep, benchmark status |
 | [refit.md](refit.md) | Fitting workflow, matched-pair rules, current fit/sweep results, model expansion status |
 | [benchmarking.md](benchmarking.md) | Community refusal/jailbreak datasets, `calico-bench` usage, judge and capability protocol |
 | [research.md](research.md) | Upstream survey, historical fit case studies, rank-r and advanced fitting notes, sources |

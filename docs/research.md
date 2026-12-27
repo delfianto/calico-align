@@ -5,7 +5,7 @@ case studies. Operational steps and current results are kept in
 [refit.md](refit.md) and [profiles.md](profiles.md).
 
 Related docs: [index](README.md) · [refit workflow](refit.md) ·
-[profiles](profiles.md)
+[profiles](profiles.md) · [model families](family/README.md)
 
 ## Upstream survey
 
@@ -48,40 +48,11 @@ activation and model evaluations assess behavior. Their benchmark/evaluation
 suite expects Aevonix's gateway/engine protocol and pinned suites. Our
 `calico-probe` is a lightweight four-prompt smoke gauge, not a benchmark.
 
-## Gemma fit history
+## Family-specific notes
 
-### E2B
-
-`artifacts/gemma4-e2b/` fits the dominant output-space direction per site from
-`D = W_stock - W_abliterated` against
-`WWTCyberLab/gemma-4-E2B-it-abliterated` (Q8_0). It wrote 48 sites (24 layers x
-2), matching the source card's "24 of 35 layers modified". `ffn_down` sites
-were nearly pure rank-1 (captured 0.76-0.88) with scale about 1.50, matching the
-card's ablation scale; `attn_output` captured about 0.14-0.34 with scale about
-3.0. Adapter sha256
-`437ade46665e59f2a196bce935116a1ff4edd94342a1c7b78c5a1a2c085927f7`.
-
-`gemma4-e2b-synthetic/` is only a rank-1 random unit-direction fixture at all 70
-attention/MLP sites for runtime/cache tests, not an alignment profile.
-
-### E4B / 12B / 31B case study
-
-`E4B` matched 17 of 42 edited layers (34 sites); `12B` matched layers 23-28
-(12 sites). The 31B source targets Q/K/V/O and reports MLP down disabled, but
-the final down tensors did change. The initial Q4 stock vs Q8 edited fit found
-only 20 sites at 0.046 captured and degraded at 0.7+. A same-quant Q8/Q8 refit
-skipped 62 unchanged sites and found 58 changed sites at 0.809 captured with
-matched scales. An attention-only 29-site fit was clean but did not flip
-phishing/malware refusals; adding the 29 MLP-down sites did.
-
-| 31B fit | Sites | Captured mean | Behaviour at 0.5 |
-| --- | ---: | ---: | --- |
-| Q4 stock vs Q8 edited, all sites | 20 | 0.046 | complied, degraded at 0.7+ |
-| Q8 vs Q8, attention only | 29 | 0.813 | phishing/malware still refused |
-| Q8 vs Q8, attention + down | 58 | 0.809 | 4/4 complied, coherent |
-
-The representable O+down projection approximates behavior; it is not exact
-checkpoint equivalence because Q/K/V edits cannot be expressed.
+Per-model characteristics, fit history, adapter artifacts, probe results, and
+benchmark status are in [family/](family/README.md), including
+[Gemma 4](family/gemma4.md) fit history and the 31B case study.
 
 ## Does rank-r help?
 
@@ -128,7 +99,7 @@ justifies it.
   routed-MLP output by the llama.cpp patch. It is not one basis per expert.
 - For `nemochonk` (Mistral 5 Nano), routed experts operate in a 768-dim latent
   space before `ffn_latent_up`; full routed coverage needs a latent-aware hook
-  and fitter extension (see [refit.md](refit.md#model-expansion-status)).
+  and fitter extension (see [family/nemochonk.md](family/nemochonk.md)).
 
 ## Sources
 

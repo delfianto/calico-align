@@ -50,22 +50,33 @@ src/
       profile_gguf.py   standard profile -> native GGUF adapter converter
       fit_profile.py    rank-1 stock/edited GGUF profile fitter
       probe.py          four-prompt behaviour/scale probe
+      benchmark.py      dataset benchmark runner (JSON/JSONL/CSV + optional judge)
       synthetic.py      synthetic fixture profile generator
       scale_test.py     cache/scale exercise against llama-server
 artifacts/              small tracked adapter GGUF/profile bundles
   gemma4-e2b/ ...
   gemma4-26b-a4b-v1/
   ...
+benchmarks/             local datasets/results (gitignored)
 scripts/
   run.sh                uv-backed dispatcher for all tools below
-  sweep.sh        host sweep helper (run from llama-profile cwd)
+  sweep.sh              host sweep helper (run from llama-profile cwd)
+  bench.sh              host benchmark helper (run from llama-profile cwd)
+  datasets.sh           download pinned public benchmark CSVs
 tests/
   test_profile_gguf.py
+  test_fit_profile.py
+  test_scale_test.py
+  test_benchmark.py
 docs/
+  README.md             documentation index and current status
+  family/               per-model-family characteristics/artifacts/results
+  benchmarking.md       dataset sources and benchmark protocol
   upstream.md           pinned upstream commit, provenance, sync workflow
   notice.md             attribution, AGPL and dependency notices
-  profiles.md           FlashAlign profile/runtime notes
-  refit.md              fitting and extension research
+  profiles.md           runtime support, artifact catalog, usage
+  refit.md              fitting workflow and model expansion
+  research.md           upstream survey and fitting research
   profile-notices.md    model-source and profile-artifact notices
 licenses/
   apache-2.0.txt        Apache-2.0 text for profile data
@@ -96,17 +107,22 @@ scripts/run.sh fit \
 
 scripts/run.sh fit --stock /path/to/model.gguf --list-sites
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
+scripts/datasets.sh
+scripts/run.sh bench --base http://127.0.0.1:8080 \
+  --input benchmarks/datasets/jbb/harmful-behaviors.csv \
+  --out benchmarks/results/jbb-harmful.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 ```
 
-Commands: `convert`/`align`, `fit`, `probe`, `synthetic`, `scale-test`,
-`sweep`, and `python` (run Python in the project environment).
+Commands: `convert`/`align`, `fit`, `probe`, `bench`, `synthetic`,
+`scale-test`, `sweep`, and `python` (run Python in the project environment).
 
 Direct uv/console entry points are also available:
 
 - `uv run calico-align` — convert a profile to native GGUF adapter format.
 - `uv run calico-fit-profile` — fit or inspect a GGUF layout.
 - `uv run calico-probe` — probe a running server at selected scales.
+- `uv run calico-bench` — run a prompt dataset benchmark (optional judge).
 - `uv run calico-scale-test` — exercise scale/cache isolation.
 - `uv run calico-synthetic` — build a synthetic fixture profile.
 - `uv run python -m calico_align ...` — module invocation for the converter.

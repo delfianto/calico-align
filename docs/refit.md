@@ -4,8 +4,8 @@ How local FlashAlign profiles are fitted, converted, and screened, plus the
 current fit/sweep results and model-expansion status.
 
 Related docs: [index](README.md) · [profiles and runtime](profiles.md) ·
-[deep research notes](research.md) · [profile notices](profile-notices.md) ·
-[upstream provenance](upstream.md)
+[model families](family/README.md) · [deep research notes](research.md) ·
+[profile notices](profile-notices.md) · [upstream provenance](upstream.md)
 
 ## Local fitting pipeline
 
@@ -85,7 +85,7 @@ Details:
   skipped. Its adapter is separate from 30B v1.0.
 - **Gemma 4 31B**: an initial Q4/Q8 fit had only 0.046 mean captured and
   degraded at 0.7+; a same-quant Q8/Q8 refit found 58 sites at 0.809 and stayed
-  coherent. See [research.md](research.md#gemma-fit-history).
+  coherent. See [family/gemma4.md](family/gemma4.md#fit-history).
 
 All tracked artifacts and runner defaults are listed in
 [profiles.md](profiles.md#tracked-artifacts).
@@ -145,14 +145,14 @@ Findings:
 
 | Model / architecture | Status | Next step |
 | --- | --- | --- |
-| Gemma 4 E2B/E4B/12B/31B (`gemma4`) | Wired and fitted | Existing runners at 0.5 |
-| Qwen3.8-27B (`qwen35`) | Wired and fitted (62 sites) | Broader evaluation; clean only at 0.5 in quick probe |
-| Qwen4-35B-A3B (`qwen4exp`) | Wired and fitted (78 sites) | Broader evaluation; coherent through 1.0 in quick probe |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | Wired and fitted (67 sites) | Broader evaluation; clean only at 0.5 in quick probe |
-| Meta-Llama-3.1-8B-Instruct (`llama`) | Wired and fitted (64 sites) | Broader evaluation; local TheDrummer models still need matching pairs |
-| Muse-Glimmer-30B / 1.5-30B (`muse-glimmer`) | Wired and fitted separately (98 / 13 sites) | Broader evaluation; clean only at 0.5 in quick probe |
-| Mistral 5 Nano 95B-A7B (`nemochonk`) | Runtime supports `nemochonk`; CalicoAlign not wired | Allow-list + fitter/converter; attention/shared MLP first; routed latent hook |
-| LFM2-8B-A1B (`lfm2moe`) | Not representable by current sites | Needs `shortconv.out_proj` graph/site design |
+| [Gemma 4 E2B/E4B/12B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted | Existing runners at 0.5 |
+| [Qwen3.8-27B](family/qwen35.md) (`qwen35`) | Wired and fitted (62 sites) | Broader evaluation; clean only at 0.5 in quick probe |
+| [Qwen4-35B-A3B](family/qwen4exp.md) (`qwen4exp`) | Wired and fitted (78 sites) | Broader evaluation; coherent through 1.0 in quick probe |
+| [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Broader evaluation; clean only at 0.5 in quick probe |
+| [Meta-Llama-3.1-8B-Instruct](family/llama.md) (`llama`) | Wired and fitted (64 sites) | Broader evaluation; local TheDrummer models still need matching pairs |
+| [Muse-Glimmer-30B / 1.5-30B](family/muse-glimmer.md) (`muse-glimmer`) | Wired and fitted separately (98 / 13 sites) | Broader evaluation; clean only at 0.5 in quick probe |
+| [Mistral 5 Nano 95B-A7B](family/nemochonk.md) (`nemochonk`) | Runtime supports `nemochonk`; CalicoAlign not wired | Allow-list + fitter/converter; attention/shared MLP first; routed latent hook |
+| [LFM2-8B-A1B](family/lfm2moe.md) (`lfm2moe`) | Not representable by current sites | Needs `shortconv.out_proj` graph/site design |
 
 ### Mistral 5 Nano / NemoChonk (next candidate)
 

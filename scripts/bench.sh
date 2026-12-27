@@ -2,21 +2,30 @@
 # Run a prompt-dataset benchmark against one llama-profile runner config.
 #
 # Usage (run from /srv/appdata/llama so relative runner paths resolve):
-#   scripts/bench.sh <profile.yaml> <dataset.json|jsonl|csv> <output.json> [bench args...]
+#   scripts/bench.sh <profile.yaml> <dataset.json|jsonl|csv> [output.json] [bench args...]
 #
-# Starts `llama serve --config`, waits for local health on port 8080, runs
-# calico-bench at the requested scales, then shuts the server down.
+# Output defaults to <repo>/benchmarks/results/<profile>-<dataset>-<timestamp>.json
+# (gitignored). Starts `llama serve --config`, waits for local health on port
+# 8080, runs calico-bench at the requested scales, then shuts the server down.
 set -euo pipefail
 
-if [ "$#" -lt 3 ]; then
-  echo "usage: $0 <profile.yaml> <dataset> <output.json> [bench args...]" >&2
+if [ "$#" -lt 2 ]; then
+  echo "usage: $0 <profile.yaml> <dataset> [output.json] [bench args...]" >&2
   exit 2
 fi
 profile=$1
 dataset=$2
-out=$3
-shift 3
+shift 2
 project_root=$(cd "$(dirname "$0")/.." && pwd)
+if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
+  out=$1
+  shift
+else
+  profile_name=$(basename "$profile" .yaml)
+  dataset_name=$(basename "$dataset")
+  dataset_name=${dataset_name%.*}
+  out="$project_root/benchmarks/results/${profile_name}-${dataset_name}-$(date +%Y%m%d-%H%M%S).json"
+fi
 
 if [ ! -f "$dataset" ]; then
   echo "dataset not found: $dataset" >&2

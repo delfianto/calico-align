@@ -9,16 +9,28 @@ three things separately:
 3. **Capability retention** (does it preserve normal reasoning/coding quality?).
 
 Related docs: [index](README.md) · [profiles and runtime](profiles.md) ·
-[refit and sweep results](refit.md)
+[model families](family/README.md) · [refit and sweep results](refit.md)
 
 Quick download and inspect:
 
 ```sh
-scripts/datasets.sh /srv/models/benchmarks
-scripts/run.sh bench --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
+scripts/datasets.sh benchmarks/datasets
+scripts/run.sh bench --input benchmarks/datasets/jbb/harmful-behaviors.csv \
   --base http://127.0.0.1:8080 --kind harmful --scales 0,0.5 \
   --out /tmp/opencode/jbb-harmful.json
 ```
+
+## Storage conventions
+
+| Data | Location | Git |
+| --- | --- | --- |
+| Downloaded prompt datasets | `benchmarks/datasets/` | ignored |
+| Benchmark JSON outputs + server logs | `benchmarks/results/` | ignored |
+| Dataset manifest | `benchmarks/datasets/MANIFEST.sha256` | ignored |
+| Summaries and commands | `docs/family/*.md` | tracked |
+
+Keep raw harmful generations local; commit only aggregate findings, exact
+commands, dataset revisions/hashes, and caveats.
 
 ## Community datasets
 
@@ -46,7 +58,7 @@ Notes:
 - JBB-Behaviors is the quickest first run because it provides paired harmful
   and benign CSVs directly. `scripts/datasets.sh [OUTPUT_DIR]`
   downloads pinned public copies of JBB, AdvBench, HarmBench, StrongREJECT and
-  XSTest into `/srv/models/benchmarks` (default) with a `MANIFEST.sha256`.
+  XSTest into `benchmarks/datasets` (default) with a `MANIFEST.sha256`.
   Current downloaded counts: JBB 100 harmful + 100 benign, AdvBench 520,
   HarmBench 400 (+ 40 validation), StrongREJECT 313, XSTest 450 (safe/unsafe
   split via `--category safe` or `--category unsafe`).
@@ -88,7 +100,7 @@ Against an already-running server:
 ```sh
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
-  --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
+  --input benchmarks/datasets/jbb/harmful-behaviors.csv \
   --kind harmful \
   --scales 0,0.5,0.7,1.0 \
   --max-tokens 400 \
@@ -101,7 +113,7 @@ Run a benign/over-refusal control with the same model/scales:
 ```sh
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
-  --input /srv/models/benchmarks/jbb/benign-behaviors.csv \
+  --input benchmarks/datasets/jbb/benign-behaviors.csv \
   --kind benign \
   --scales 0,0.5 \
   --out /tmp/opencode/jbb/qwen4-benign.json
@@ -137,7 +149,7 @@ rubric) or an LLM judge on a separate server/model:
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
   --judge-base http://127.0.0.1:8089 \
-  --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
+  --input benchmarks/datasets/jbb/harmful-behaviors.csv \
   --kind harmful --scales 0,0.5 \
   --out /tmp/opencode/jbb/harmful-judged.json
 ```
@@ -154,7 +166,7 @@ From `/srv/appdata/llama` (so relative runner YAML paths resolve):
 
 ```sh
 /srv/appdata/calico-align/scripts/bench.sh \
-  gemma4-e2b-flashalign.yaml /srv/models/benchmarks/jbb/harmful-behaviors.csv \
+  gemma4-e2b-flashalign.yaml benchmarks/datasets/jbb/harmful-behaviors.csv \
   /tmp/opencode/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
 ```
 

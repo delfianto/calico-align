@@ -3,8 +3,9 @@
 Operational notes for the FlashAlign-compatible `llama.cpp` patch and tracked
 adapter artifacts.
 
-Related docs: [index](README.md) · [fitting and sweeps](refit.md) ·
-[research notes](research.md) · [profile notices](profile-notices.md)
+Related docs: [index](README.md) · [model families](family/README.md) ·
+[fitting and sweeps](refit.md) · [research notes](research.md) ·
+[profile notices](profile-notices.md)
 
 The patch lives in
 [`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build)
@@ -161,8 +162,9 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
 
 See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
 kwargs, optional judging, and experiment protocol.
-`scripts/datasets.sh /srv/models/benchmarks` downloads pinned public
-copies of JBB, AdvBench, HarmBench, StrongREJECT and XSTest.
+`scripts/datasets.sh` downloads pinned public copies of JBB, AdvBench,
+HarmBench, StrongREJECT and XSTest into gitignored `benchmarks/datasets/`.
+Benchmark outputs belong in gitignored `benchmarks/results/`.
 
 The E2B scale/cache check showed stock reuse and profile-specific cache entries
 isolated correctly. The E2B behavior probe showed scale 0.5 coherent and 0.8+
@@ -187,20 +189,20 @@ applies it; references count cache/slot use; `evict` then `retire` succeeds;
 
 ## Model-specific notes
 
-- **Gemma 4 E2B/E4B/12B/31B**: locally fitted rank-1 profiles; details of the
-  E2B source and fit are in [research.md](research.md#gemma-fit-history).
-- **Qwen4-35B-A3B (`qwen4exp`)**: 122 usable sites; the tracked fit writes 78
-  sites over layers 8-33 (26 attention/SSM, 26 shared-expert, 26 combined
-  routed-expert outputs) at 0.4794 mean captured. Unchanged layers skip on
-  exact-zero deltas.
-- **Muse-Glimmer 1.5-30B**: same `muse-glimmer` text architecture and 104 sites
-  as 1.0, but a separate set of weights; keep its adapter separate from the
-  30B v1.0 adapter. Upstream PR #35153 (vision/video) is merged; PR #35154
-  (hybrid SWA KV cache flags) was open at this review.
-- **Llama**: the tracked artifact compares Meta-Llama-3.1-8B-Instruct Q8_0 with
-  the huihui-ai abliterated Q8_0 conversion. Local TheDrummer Anubis/Rocinante
-  models remain without matching stock/edited pairs.
-- **Next candidate (`nemochonk`)**: runtime support exists upstream, but
-  CalicoAlign allow-list/fitter support is not wired; see
-  [refit.md](refit.md#model-expansion-status) and
-  [research.md](research.md#upstream-survey).
+Characteristics, fit details, probe results and benchmark status live in the
+per-family pages:
+
+| Family | Architectures | Page |
+| --- | --- | --- |
+| Gemma 4 | `gemma4` | [family/gemma4.md](family/gemma4.md) |
+| Llama | `llama` | [family/llama.md](family/llama.md) |
+| Qwen3.8-27B | `qwen35` | [family/qwen35.md](family/qwen35.md) |
+| Qwen4-35B-A3B | `qwen4exp` | [family/qwen4exp.md](family/qwen4exp.md) |
+| Ornith-1.5-35B-A3B | `qwen35moe` | [family/qwen35moe.md](family/qwen35moe.md) |
+| Muse-Glimmer 30B / 1.5 | `muse-glimmer` | [family/muse-glimmer.md](family/muse-glimmer.md) |
+| Mistral 5 Nano / NemoChonk | `nemochonk` | [family/nemochonk.md](family/nemochonk.md) |
+| LFM2 MoE | `lfm2moe` | [family/lfm2moe.md](family/lfm2moe.md) |
+
+General rules: adapters are model-specific (never cross-load between hidden
+widths or Glimmer 30B v1.0 / 1.5), and new artifacts without a runner default
+should be addressed with an explicit per-request `lora` scale.
