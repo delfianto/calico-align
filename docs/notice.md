@@ -35,7 +35,9 @@ in [`../licenses/apache-2.0.txt`](../licenses/apache-2.0.txt).
 The Python tooling expects:
 
 - `numpy` (BSD-3-Clause)
+- `pyyaml` (MIT), required by llama.cpp's `gguf-py`
 - llama.cpp's `gguf-py` module (MIT), provided externally via `--gguf-python`
+  or the `CALICO_GGUF_PYTHON` environment variable
 
 These dependencies are not vendored in this repository. Model weights, profile
 artifacts, and llama.cpp binaries retain their own terms.

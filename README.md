@@ -11,12 +11,14 @@ The sibling projects are:
 - [`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build) —
   patched llama.cpp builds and the AGPL FlashAlign loader patch.
 - [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile) —
-  MIT-licensed fitter, YAML profiles, tracked adapter data, and validation notes.
+  MIT-licensed llama.rs YAML runner profiles, shared prompts, and model
+  configuration.
 
 ## Goals
 
-- Provide a maintainable local implementation of the FlashAlign profile
-  converter and adapter-format validation for GGUF/runtime profiles.
+- Provide a maintainable local implementation of FlashAlign profile
+  conversion, rank-1 fitting, probing, synthetic fixtures, scale/cache checks,
+  and adapter-format validation for GGUF/runtime profiles.
 - Extend support to local model layouts that upstream does not prioritise yet,
   starting with `qwen4exp` shared-expert and attention output sites.
 - Keep the converter narrow and easy to audit, with focused tests and clear
@@ -31,9 +33,10 @@ The sibling projects are:
 ## Non-goals
 
 - Full FlashAlign product parity or upstream branding.
-- Replacing the profile fitter; fitting and profile storage belong in
-  `llama-profile`.
-- Bundling model weights, llama.cpp binaries, or third-party engine runtimes.
+- Storing base model weights or maintaining the llama.rs runner YAML profiles;
+  those remain in `/srv/models` and `llama-profile`.
+- Bundling base model weights, llama.cpp binaries, or third-party engine
+  runtimes.
 - Automatic whole-repository upstream merges; upstream changes are reviewed and
   imported only where they affect our narrow surface.
 
