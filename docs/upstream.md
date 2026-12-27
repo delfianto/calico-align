@@ -17,13 +17,15 @@ and is free to diverge from upstream.
 
 | Local path | Upstream path | Initial state |
 | --- | --- | --- |
-| `engines/llamacpp/profile_gguf.py` | `engines/llamacpp/profile_gguf.py` | Verbatim snapshot at the pinned commit |
+| `src/calico_align/llamacpp/profile_gguf.py` | `engines/llamacpp/profile_gguf.py` | Snapshot at the pinned commit, then moved into the package and cleaned up |
 
 ## Local modifications
 
 Changes after the base snapshot are recorded here and in normal git history:
 
-- Initial import: verbatim upstream converter at `91ac473`.
+- Initial import: converter snapshot at `91ac473`.
+- Moved into the `calico_align` `src/` package, reformatted to the project ruff
+  config, added type annotations, and exposed a `calico-align` console script.
 - Planned: `qwen4exp` support and shared-expert site mapping for the local
   Qwen4-35B-A3B GGUF layout.
 

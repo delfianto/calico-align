@@ -40,27 +40,52 @@ The sibling projects are:
 ## Layout
 
 ```text
-engines/
-  llamacpp/
-    profile_gguf.py     standard profile -> native GGUF adapter converter
+src/
+  calico_align/
+    __main__.py
+    llamacpp/
+      profile_gguf.py   standard profile -> native GGUF adapter converter
+tests/
+  test_profile_gguf.py
 docs/
   upstream.md           pinned upstream commit, provenance, sync workflow
   notice.md             attribution, AGPL and dependency notices
+pyproject.toml          uv project, ruff, basedpyright, pytest config
+uv.lock                 locked dependencies
+.python-version         pinned Python (3.15)
 LICENSE                 AGPL-3.0-only
 ```
 
 ## Usage
 
 ```sh
-python3 engines/llamacpp/profile_gguf.py \
+uv run calico-align \
   --profile /path/to/profile \
   --output /path/to/profile.gguf \
   --gguf-python /path/to/llama.cpp/gguf-py \
   --model /path/to/runtime-model.gguf
 ```
 
+Equivalent module invocation: `uv run python -m calico_align ...`.
+
 The matching llama.cpp runtime patch is maintained in `llama.cpp-build`; the
 fitter and tracked adapters are in `llama-profile`.
+
+## Development
+
+The environment is managed with uv and pinned to Python 3.15 in
+`.python-version`. The project uses a `src/` package layout with ruff for lint
+and format, basedpyright for type checking, and pytest for tests.
+
+```sh
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright
+uv run pytest
+```
+
+`uv sync` also installs the package in editable mode and creates `.venv/`.
 
 ## Licence and provenance
 

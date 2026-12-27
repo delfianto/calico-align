@@ -1,0 +1,51 @@
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[project]
+name = "calico-align"
+version = "0.1.0"
+description = "Narrow AGPL-3.0-only FlashAlign-compatible tooling for local llama.cpp profiles"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "numpy>=2.5.5",
+]
+
+[project.scripts]
+calico-align = "calico_align.llamacpp.profile_gguf:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "basedpyright>=1.40.2",
+]
+
+[tool.uv.build-backend]
+module-root = "src"
+module-name = "calico_align"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["calico_align"]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.15"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

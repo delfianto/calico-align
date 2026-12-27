@@ -1,3 +1,18 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Tooling caches
+.ruff_cache/
 .pytest_cache/
+.mypy_cache/
+.direnv/
+
+# Environment
+.env
+.envrc
