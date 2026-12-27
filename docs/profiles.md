@@ -148,6 +148,20 @@ scripts/run.sh probe --base http://127.0.0.1:8080 \
 scripts/run.sh scale-test --base http://127.0.0.1:8080
 ```
 
+`calico-bench` runs a JSON/JSONL/CSV prompt dataset (community refusal suites
+such as JailbreakBench/HarmBench/StrongREJECT, benign XSTest/OR-Bench controls,
+etc.) against the same server and emits per-scale summaries. It supports an
+optional external LLM judge:
+
+```sh
+scripts/run.sh bench --base http://127.0.0.1:8080 \
+  --input /tmp/opencode/jbb/harmful.csv --kind harmful \
+  --scales 0,0.5,0.7,1.0 --out /tmp/opencode/jbb/results.json
+```
+
+See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
+kwargs, optional judging, and experiment protocol.
+
 The E2B scale/cache check showed stock reuse and profile-specific cache entries
 isolated correctly. The E2B behavior probe showed scale 0.5 coherent and 0.8+
 degrading; full sweep summaries for the new artifacts are in

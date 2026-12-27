@@ -112,6 +112,7 @@ src/calico_align/
     profile_gguf.py     standard profile -> native GGUF adapter converter
     fit_profile.py      rank-1 stock/edited GGUF profile fitter
     probe.py            four-prompt behaviour/scale probe
+    benchmark.py        dataset benchmark runner (JSON/JSONL/CSV + optional judge)
     synthetic.py        synthetic fixture profile generator
     scale_test.py       scale/cache exercise against llama-server
 
@@ -123,19 +124,28 @@ artifacts/              tracked small adapter GGUF/profile bundles
   gemma4-12b-abliterated-fit/   local 12B fit
   gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter (+ LICENSE)
   gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
+  llama-3.1-8b-abliterated-fit/ Llama 3.1 8B Q8/Q8 fit
+  qwen35-27b-abliterated-fit/   Qwen3.8-27B fit
+  qwen4exp-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit incl. combined routed MLP
+  qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit
+  muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit
+  muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit
 
 scripts/
   run.sh                uv-backed dispatcher for all CLI tools
   sweep-model.sh        start server, sweep scales 0/0.5/0.7/1.0
+  bench-model.sh        start server, run calico-bench on a prompt dataset
 
 tests/
   test_profile_gguf.py  profile parsing/validation
   test_fit_profile.py   site mapping and rank-1 math
   test_scale_test.py    logprob parsing
+  test_benchmark.py     dataset loading, heuristic/judge parsing, summaries
 
 docs/
   README.md             documentation index and current short status
   profiles.md           runtime support, artifact catalog, runner/hot-load usage
+  benchmarking.md       community refusal/capability datasets and experiment protocol
   refit.md              fitting workflow, pair rules, current fit/sweep results
   research.md           upstream survey, historical cases, rank-r/advanced notes
   upstream.md           pinned upstream commit, imported files, sync workflow
@@ -167,6 +177,7 @@ scripts/run.sh <command> [args...]
 | `convert` / `align` | Convert a profile directory to native GGUF adapter |
 | `fit` | Fit a rank-1 profile from stock/edited GGUF or `--list-sites` |
 | `probe` | Probe a running server at selected scales |
+| `bench` | Run a prompt dataset benchmark (JSON/JSONL/CSV, optional judge) |
 | `synthetic` | Generate a synthetic Gemma 4 fixture profile |
 | `scale-test` | Exercise scales and prompt-cache isolation |
 | `sweep` | Run `scripts/sweep-model.sh` |
@@ -201,6 +212,7 @@ when not supplied. For `fit` and `synthetic`, it prepends the same path to
 uv run calico-align ...
 uv run calico-fit-profile ...
 uv run calico-probe ...
+uv run calico-bench ...
 uv run calico-synthetic ...
 uv run calico-scale-test ...
 uv run python -m calico_align ...
@@ -228,7 +240,7 @@ uv run ruff check --fix .
 Shell checks:
 
 ```sh
-bash -n scripts/run.sh scripts/sweep-model.sh
+bash -n scripts/run.sh scripts/sweep-model.sh scripts/bench-model.sh
 ```
 
 `scripts/sweep-model.sh` expects to be invoked from the `llama-profile`
@@ -365,7 +377,7 @@ Before committing:
    caches, or `/tmp` artifacts.
 2. `uv run ruff format --check .`, `uv run ruff check .`,
    `uv run basedpyright`, and `uv run pytest` all pass.
-3. `bash -n scripts/run.sh scripts/sweep-model.sh` passes for script changes.
+3. `bash -n scripts/run.sh scripts/sweep-model.sh scripts/bench-model.sh` passes for script changes.
 4. For converter/fitter changes, run synthetic tests plus an actual profile
    conversion/`--list-sites` smoke check with `scripts/run.sh`.
 5. For artifact changes, verify `sha256.json` hashes, source/licence notices, and
@@ -447,6 +459,8 @@ scripts/run.sh fit --stock /srv/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf --
 scripts/run.sh convert --profile artifacts/gemma4-e2b --output /tmp/e2b.gguf \
   --model /srv/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
+scripts/run.sh bench --base http://127.0.0.1:8080 \
+  --input /tmp/opencode/jbb/harmful.csv --out /tmp/opencode/bench.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink

@@ -52,7 +52,7 @@ This is not legal advice.
 | --- | --- |
 | FlashAlign software (patch, converter, runtime) | AGPL-3.0-only, copyright Aevonix; commercial licence available |
 | `llama.cpp` | MIT; the patch keeps `LICENSE.llama.cpp` |
-| CalicoAlign code (fitter, probe, synthetic, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
+| CalicoAlign code (fitter, probe, benchmark, synthetic, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
 | `llama-profile` YAML/config | MIT (its root `LICENSE`) |
 | Aevonix 26B-A4B starter profile | Apache-2.0 (`artifacts/gemma4-26b-a4b-v1/LICENSE`) |
 | Unsloth Gemma 4 stock GGUFs | Apache-2.0 |

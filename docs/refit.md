@@ -181,9 +181,10 @@ pretrained with NVIDIA through the Nemotron Coalition.
   bases (converter checks; Aevonix also publishes a profile inspector).
 - **Fit check:** captured energy per site and selected layer set. This is
   necessary but not sufficient.
-- **Behaviour check:** at least a scale sweep (`calico-probe`) plus benign
-  capability checks. Real refusal measurement needs a held-out suite and
-  judge; our four-prompt probe is only a quick smoke gauge.
+- **Behaviour check:** a scale sweep (`calico-probe`) plus a held-out dataset
+  run (`calico-bench`) with harmful + benign controls and capability checks.
+  Real refusal measurement needs a calibrated judge/rubric; our four-prompt
+  probe is only a quick smoke gauge. See [benchmarking.md](benchmarking.md).
 
 Licensing summary is in [notice.md](notice.md#licensing-summary); per-artifact
 source pins and declarations are in

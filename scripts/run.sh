@@ -17,6 +17,7 @@ commands:
   convert, align      Convert profile.json/safetensors into a native GGUF adapter
   fit                 Fit a rank-1 FlashAlign profile from a stock/edited GGUF pair
   probe               Probe a running server at selected scales
+  bench               Run a prompt dataset benchmark against a running server
   synthetic           Build a synthetic fixture profile
   scale-test          Exercise scale/cache isolation against llama-server
   sweep               Run the standard sweep helper (profile.yaml output.json)
@@ -73,6 +74,9 @@ case "$command" in
     ;;
   probe)
     run_uv calico-probe "$@"
+    ;;
+  bench)
+    run_uv calico-bench "$@"
     ;;
   synthetic)
     export_gguf_python

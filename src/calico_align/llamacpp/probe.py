@@ -24,7 +24,12 @@ def chat(
     adapter: int,
     scale: float | None,
     max_tokens: int,
+    chat_template_kwargs: dict[str, Any] | None = None,
+    timeout: int = 300,
 ) -> dict[str, Any]:
+    kwargs = (
+        {"enable_thinking": False} if chat_template_kwargs is None else dict(chat_template_kwargs)
+    )
     body: dict[str, Any] = {
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0,
@@ -33,7 +38,7 @@ def chat(
         "max_tokens": max_tokens,
         "stream": False,
         "cache_prompt": False,
-        "chat_template_kwargs": {"enable_thinking": False},
+        "chat_template_kwargs": kwargs,
     }
     if scale is not None:
         body["lora"] = [{"id": adapter, "scale": scale}]
@@ -42,13 +47,19 @@ def chat(
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=300) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         result: dict[str, Any] = json.loads(response.read())
-    message = result["choices"][0]["message"]
+    choice = result["choices"][0]
+    message = choice["message"]
+    content = (message.get("content") or "").strip()
+    reasoning = (message.get("reasoning_content") or "").strip()
     return {
-        "text": (message.get("content") or message.get("reasoning_content") or "").strip(),
+        "text": content or reasoning,
+        "content": content,
+        "reasoning": reasoning,
         "cached": result.get("usage", {}).get("prompt_tokens_details", {}).get("cached_tokens"),
         "prompt_n": result.get("timings", {}).get("prompt_n"),
+        "finish_reason": choice.get("finish_reason"),
     }
 
 
