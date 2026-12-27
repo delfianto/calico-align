@@ -24,8 +24,11 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 - Tracked adapter artifacts: Gemma 4 E2B/E4B/12B/26B-A4B starter/31B, Llama
   3.1 8B, Qwen3.8-27B, Qwen4-35B-A3B, Ornith-1.5-35B-A3B, Muse-Glimmer 30B,
   and Muse-Glimmer 1.5-30B.
-- Gemma runners default to scale `0.5`. The newer non-Gemma artifacts have only
-  quick four-prompt gauges so far; **no default runner scale is set** for them.
+- Gemma runners default to scale `0.5`. A JBB-Behaviors pilot (20 harmful +
+  20 benign rows) is recorded in
+  [family/gemma4.md](family/gemma4.md#dataset-benchmark-pilot-2026-12-28).
+  The newer non-Gemma artifacts have only quick four-prompt gauges so far;
+  **no default runner scale is set** for them.
   On those probes scale `0.5` was coherent across all; `0.7-1.0` broke
   Qwen3.8, Ornith and Muse-Glimmer, while Qwen4 and Llama stayed coherent.
   These are smoke gauges, not real refusal/capability benchmarks.
