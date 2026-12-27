@@ -58,7 +58,7 @@ artifacts/              small tracked adapter GGUF/profile bundles
   ...
 scripts/
   run.sh                uv-backed dispatcher for all tools below
-  sweep-model.sh        host sweep helper (run from llama-profile cwd)
+  sweep.sh        host sweep helper (run from llama-profile cwd)
 tests/
   test_profile_gguf.py
 docs/

@@ -133,7 +133,7 @@ artifacts/              tracked small adapter GGUF/profile bundles
 
 scripts/
   run.sh                uv-backed dispatcher for all CLI tools
-  sweep-model.sh        start server, sweep scales 0/0.5/0.7/1.0
+  sweep.sh        start server, sweep scales 0/0.5/0.7/1.0
   bench.sh        start server, run calico-bench on a prompt dataset
   datasets.sh  download pinned public benchmark CSVs to /srv/models/benchmarks
 
@@ -181,7 +181,7 @@ scripts/run.sh <command> [args...]
 | `bench` | Run a prompt dataset benchmark (JSON/JSONL/CSV, optional judge) |
 | `synthetic` | Generate a synthetic Gemma 4 fixture profile |
 | `scale-test` | Exercise scales and prompt-cache isolation |
-| `sweep` | Run `scripts/sweep-model.sh` |
+| `sweep` | Run `scripts/sweep.sh` |
 | `python` | Run Python inside the project environment |
 
 Examples:
@@ -241,10 +241,10 @@ uv run ruff check --fix .
 Shell checks:
 
 ```sh
-bash -n scripts/run.sh scripts/sweep-model.sh scripts/bench.sh
+bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh
 ```
 
-`scripts/sweep-model.sh` expects to be invoked from the `llama-profile`
+`scripts/sweep.sh` expects to be invoked from the `llama-profile`
 directory when given a relative runner profile path, because `llama serve
 --config` resolves relative YAML and `base.yaml` there.
 
@@ -378,7 +378,7 @@ Before committing:
    caches, or `/tmp` artifacts.
 2. `uv run ruff format --check .`, `uv run ruff check .`,
    `uv run basedpyright`, and `uv run pytest` all pass.
-3. `bash -n scripts/run.sh scripts/sweep-model.sh scripts/bench.sh` passes for script changes.
+3. `bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh` passes for script changes.
 4. For converter/fitter changes, run synthetic tests plus an actual profile
    conversion/`--list-sites` smoke check with `scripts/run.sh`.
 5. For artifact changes, verify `sha256.json` hashes, source/licence notices, and
@@ -408,7 +408,7 @@ Example commit messages:
 | Converter refuses output | Output path already exists by design; choose a new path. |
 | Fitter rejects `qwen4exp`/`qwen35moe` | Check that you are running the current package; both are wired, including the fused 3D `ffn_down_exps` combined-output site. Run `--list-sites` to confirm the model's site counts. |
 | Runner can't find adapter | `/srv/models/flashalign` symlink missing/points at old repo; recreate it to `/srv/appdata/calico-align/artifacts`. |
-| `scripts/sweep-model.sh` can't find relative profile | Invoke it from `/srv/appdata/llama`; the YAML is resolved there. |
+| `scripts/sweep.sh` can't find relative profile | Invoke it from `/srv/appdata/llama`; the YAML is resolved there. |
 | `llama-server` still running | `pkill -x llama-server`; verify with `pgrep -x llama-server`. |
 
 ## 11. Current state (2026-12-27)

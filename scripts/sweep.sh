@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the standard FlashAlign scale sweep for one profile.
 #
-#   scripts/sweep-model.sh <profile.yaml> <output.json>
+#   scripts/sweep.sh <profile.yaml> <output.json>
 #
 # Run from the llama-profile directory so relative profile paths resolve there.
 # Starts `llama serve`, waits for the public 8080 health endpoint, runs the

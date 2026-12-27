@@ -86,7 +86,7 @@ case "$command" in
     run_uv calico-scale-test "$@"
     ;;
   sweep)
-    exec "$script_dir/sweep-model.sh" "$@"
+    exec "$script_dir/sweep.sh" "$@"
     ;;
   python)
     export_gguf_python
