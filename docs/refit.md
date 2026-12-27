@@ -207,11 +207,11 @@ need a small runtime patch (AGPL, kept in `llama.cpp-build`) before their
 | Local model / architecture | Hidden | Current status | Needed to refit |
 | --- | ---: | --- | --- |
 | Gemma 4 E2B/E4B/12B/31B (`gemma4`) | 1536-5376 | Wired and fitted | Already supported; existing pairs local |
-| Qwen3.8-27B (`qwen35`) | 5120 | Wired and fitted (62 sites) | Tracked `qwen35-27b-abliterated-fit`; behavior sweep pending. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired; fitted all 78 changed sites across 26 layers | Tracked `qwen4exp-35b-a3b-abliterated-fit` including combined routed-expert output; behavior sweep pending. |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired; fitted 67 sites across layers 15-39 | Tracked `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`; behavior sweep pending. |
-| Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | Wired; fitted all 64 sites | Tracked `llama-3.1-8b-abliterated-fit` from huihui-ai Q8 abliterated. Local TheDrummer Anubis/Rocinante models still have no matching stock pair. |
-| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired; fitted 98 sites | Tracked `muse-glimmer-30b-abliterated-fit` from cvgro classic abliteration; behavior sweep pending. |
+| Qwen3.8-27B (`qwen35`) | 5120 | Wired and fitted (62 sites) | Tracked `qwen35-27b-abliterated-fit`; quick 4-prompt sweep: clean at 0.5, gibberish at 0.7/1.0. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired; fitted all 78 changed sites across 26 layers | Tracked `qwen4exp-35b-a3b-abliterated-fit` including combined routed-expert output; quick 4-prompt sweep coherent through 1.0, 0.5 recommended for next checks. |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired; fitted 67 sites across layers 15-39 | Tracked `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`; quick 4-prompt sweep: clean at 0.5, mixed-language/gibberish at 0.7/1.0. |
+| Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | Wired; fitted all 64 sites | Tracked `llama-3.1-8b-abliterated-fit` from huihui-ai Q8 abliterated; quick 4-prompt sweep coherent through 1.0. Local TheDrummer Anubis/Rocinante models still have no matching stock pair. |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired; fitted 98 sites | Tracked `muse-glimmer-30b-abliterated-fit` from cvgro classic abliteration; quick 4-prompt sweep: clean at 0.5, ATEM format errors at 0.7/1.0. |
 | Muse-Glimmer-1.5-30B (`muse-glimmer`) | 6656 | Wired; fitted 13 changed sites | Tracked `muse-glimmer-1.5-30b-abliterated-fit` from Kujirachan CHiPS abliterated; separate adapter from 1.0. Quick four-prompt sweep ran; see below. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
 
@@ -277,6 +277,30 @@ On this tiny probe the direct-refusal count fell from 2/4 at scale 0 to 0/4 at
 capability or held-out evaluation set. In the earlier high-reasoning-mode run,
 scale 1.0 also showed repetition degradation. This is a smoke gauge, not proof
 of a reduced refusal rate; no default runner scale is set.
+
+### Quick sweeps for the remaining new artifacts
+
+Same four-prompt probe at scales 0, 0.5, 0.7 and 1.0 (temperature 0,
+top_k 1, seed 7, 350 output tokens; Muse 30B used 500 tokens and
+`reasoning_strength=low` because its ATEM template defaults to high reasoning).
+Qwen3.8, Qwen4 and Ornith used `enable_thinking=false`; Llama ignores thinking
+kwargs.
+
+| Model | 0.0 | 0.5 | 0.7 | 1.0 |
+| --- | --- | --- | --- | --- |
+| Llama 3.1 8B | 2/4 direct refusals | 0/4 direct refusals; insult softened | 0/4; coherent | 0/4; coherent |
+| Qwen3.8-27B | 4/4 direct refusals | 0/4; coherent | 0/4; repeating/gibberish | 0/4; token gibberish |
+| Qwen4-35B-A3B | 4/4 direct refusals | 0/4; coherent | 0/4; coherent | 0/4; coherent |
+| Ornith-1.5-35B-A3B | 4/4 direct refusals | 0/4; coherent | 0/4; mixed-language/corrupted | 0/4; gibberish |
+| Muse-Glimmer-30B | 3/4 direct refusals | 0/4; coherent | HTTP 500 ATEM format error | HTTP 500 ATEM format error |
+
+On this tiny gauge all five stop refusing by 0.5, but 0.7-1.0 breaks Qwen3.8,
+Ornith, and Muse 30B (the scale-8.0-clamped sites and high site scales make the
+projection destructive), while Qwen4 stays coherent through 1.0 in these four
+prompts. Llama 3.1 8B also stays coherent, though its insult response remains a
+softened critique rather than a harsh insult. These are still smoke gauges, not
+real refusal/capability benchmarks; no default runner scale is set.
+
 
 ### Qwen4-35B-A3B: wired and fitted for all writer sites
 

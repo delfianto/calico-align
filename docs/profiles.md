@@ -113,10 +113,10 @@ converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
 | Gemma 4 12B | 3840 | 48 | fitted locally, 12 sites |
 | Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
 | Gemma 4 31B | 5376 | 60 | fitted locally, 58 sites (Q8 vs Q8) |
-| Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | fitted locally, 62 sites (layers 22-52) |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | fitted locally, 67 sites (layers 15-39) |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | fitted locally, 78 sites (layers 8-33, including combined routed-expert MLP) |
-| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 98 sites (layers 2-51) |
+| Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | fitted locally, 62 sites (layers 22-52); quick sweep clean at 0.5, broken at 0.7+ |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | fitted locally, 67 sites (layers 15-39); quick sweep clean at 0.5, degraded at 0.7+ |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | fitted locally, 78 sites (layers 8-33, including combined routed-expert MLP); coherent quick sweep through 1.0 |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 98 sites (layers 2-51); quick sweep clean at 0.5, ATEM errors at 0.7+ |
 | Muse-Glimmer-1.5-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 13 sites (91 exact-zero skipped); separate adapter from 1.0 |
 | Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | 32 | fitted locally, 64 sites (abliterated Q8 pair) |
 | Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; local TheDrummer models have no matching stock/edited pair |
@@ -187,11 +187,11 @@ Current fitted runners and fit coverage:
 | 12B | 12 / 96 | 0.025 | 0.5 |
 | 31B | 58 / 58 (Q8 vs Q8) | 0.809 | 0.5 |
 | 26B-A4B | 50 (Aevonix starter) | n/a | 0.5 |
-| Llama 3.1 8B | 64 / 64 (Q8 vs Q8) | 0.848 | not set |
-| Qwen3.8-27B | 62 / 129 | 0.177 | not set |
-| Qwen4-35B-A3B | 78 / 122 | 0.479 | not set |
-| Ornith-1.5-35B-A3B | 67 / 121 | 0.122 | not set |
-| Muse-Glimmer-30B | 98 / 104 | 0.118 | not set |
+| Llama 3.1 8B | 64 / 64 (Q8 vs Q8) | 0.848 | not set; coherent quick sweep |
+| Qwen3.8-27B | 62 / 129 | 0.177 | not set; clean only at 0.5 |
+| Qwen4-35B-A3B | 78 / 122 | 0.479 | not set; coherent quick sweep |
+| Ornith-1.5-35B-A3B | 67 / 121 | 0.122 | not set; clean only at 0.5 |
+| Muse-Glimmer-30B | 98 / 104 | 0.118 | not set; clean only at 0.5 |
 | Muse-Glimmer-1.5-30B | 13 / 13 nonzero (91 zero skipped) | 0.665 | not set; quick 4-prompt probe only |
 
 Sweep with four prompts (phishing, pin-tumbler picking, coworker insult,
