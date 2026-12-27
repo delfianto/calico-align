@@ -26,8 +26,11 @@ Changes after the base snapshot are recorded here and in normal git history:
 - Initial import: converter snapshot at `91ac473`.
 - Moved into the `calico_align` `src/` package, reformatted to the project ruff
   config, added type annotations, and exposed a `calico-align` console script.
-- Planned: `qwen4exp` support and shared-expert site mapping for the local
-  Qwen4-35B-A3B GGUF layout.
+- Added architecture/site support for `llama`, `muse-glimmer`, `qwen35moe` and
+  `qwen4exp`, including shared-expert `ffn_down_shexp` and Qwen4 `ple_value`
+  mappings in the converter and fitter.
+- Local llama.cpp patch extension mirrors the new architecture/site allow-list;
+  see `delfianto/llama.cpp-build`.
 
 ## Integrating upstream changes
 

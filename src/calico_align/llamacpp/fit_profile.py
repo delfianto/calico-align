@@ -28,20 +28,32 @@ import numpy as np
 # How GGUF tensor kinds map onto a standard FlashAlign profile site. The
 # `tensor` template is the source-model name understood by Aevonix's converter
 # (engines/llamacpp/profile_gguf.py); it is not the GGUF tensor name.
+STANDARD_DENSE_SITES = {
+    "attn_output": {
+        "site": "attn_out",
+        "tensor": "model.language_model.layers.{layer}.self_attn.o_proj.weight",
+    },
+    "ffn_down": {
+        "site": "mlp_out",
+        "tensor": "model.language_model.layers.{layer}.mlp.down_proj.weight",
+    },
+}
+
 ARCH_SPECS = {
     "gemma4": {
         "wired": True,
         "default_sites": ("attn_output", "ffn_down"),
-        "sites": {
-            "attn_output": {
-                "site": "attn_out",
-                "tensor": "model.language_model.layers.{layer}.self_attn.o_proj.weight",
-            },
-            "ffn_down": {
-                "site": "mlp_out",
-                "tensor": "model.language_model.layers.{layer}.mlp.down_proj.weight",
-            },
-        },
+        "sites": STANDARD_DENSE_SITES,
+    },
+    "llama": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down"),
+        "sites": STANDARD_DENSE_SITES,
+    },
+    "muse-glimmer": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down"),
+        "sites": STANDARD_DENSE_SITES,
     },
     "qwen35": {
         "wired": True,
@@ -67,11 +79,11 @@ ARCH_SPECS = {
             },
         },
     },
-    # Inspect-only layouts. Upstream FlashAlign has a separate SGLang
-    # writer-groups profile for Qwen4Exp; its llama.cpp converter and patch do
-    # not accept these GGUF architectures yet.
+    # MoE layouts: attention/SSM outputs plus the shared-expert down projection.
+    # Routed expert tensors (ffn_down_exps) are 3D and remain inspect-only.
     "qwen35moe": {
-        "wired": False,
+        "wired": True,
+        "default_sites": ("token_embd", "attn_output", "ssm_out", "ffn_down_shexp"),
         "sites": {
             "token_embd": {
                 "site": "embedding_out",
@@ -99,7 +111,14 @@ ARCH_SPECS = {
         },
     },
     "qwen4exp": {
-        "wired": False,
+        "wired": True,
+        "default_sites": (
+            "token_embd",
+            "attn_output",
+            "ssm_out",
+            "ffn_down_shexp",
+            "ple_value",
+        ),
         "sites": {
             "token_embd": {
                 "site": "embedding_out",

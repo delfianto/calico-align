@@ -24,6 +24,52 @@ import numpy as np
 
 Profile = tuple[dict[str, Any], list[tuple[str, np.ndarray, float]], str]
 
+SUPPORTED_ARCHITECTURES = (
+    "gemma4",
+    "llama",
+    "muse-glimmer",
+    "qwen35",
+    "qwen35moe",
+    "qwen4exp",
+)
+
+ALLOWED_TARGETS = {
+    "gemma4": ("attn_output.weight", "ffn_down.weight"),
+    "llama": ("attn_output.weight", "ffn_down.weight"),
+    "muse-glimmer": ("attn_output.weight", "ffn_down.weight"),
+    "qwen35": (
+        "token_embd.weight",
+        "attn_output.weight",
+        "ssm_out.weight",
+        "ffn_down.weight",
+    ),
+    "qwen35moe": (
+        "token_embd.weight",
+        "attn_output.weight",
+        "ssm_out.weight",
+        "ffn_down_shexp.weight",
+    ),
+    "qwen4exp": (
+        "token_embd.weight",
+        "attn_output.weight",
+        "ssm_out.weight",
+        "ffn_down_shexp.weight",
+        "ple_value.weight",
+    ),
+}
+
+
+def validate_architecture_sites(
+    architecture: str, items: list[tuple[str, np.ndarray, float]]
+) -> None:
+    allowed = ALLOWED_TARGETS[architecture]
+    for target, _q, _scale in items:
+        if not any(
+            target == suffix if suffix == "token_embd.weight" else target.endswith("." + suffix)
+            for suffix in allowed
+        ):
+            raise ValueError(f"{architecture} profiles support {', '.join(allowed)} only")
+
 
 def read_snapshot(path: Path, limit: int) -> bytes:
     """Read one bounded regular-file snapshot without following special files."""
@@ -141,6 +187,16 @@ def read_profile(path: str | Path) -> Profile:
             and tensor == f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
         ):
             target = f"blk.{layer}.ssm_out.weight"
+        elif (
+            kind == "mlp_out"
+            and tensor == f"model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight"
+        ):
+            target = f"blk.{layer}.ffn_down_shexp.weight"
+        elif (
+            kind == "ple_value_out"
+            and tensor == f"model.language_model.layers.{layer}.ple.value_proj.weight"
+        ):
+            target = f"blk.{layer}.ple_value.weight"
         else:
             raise ValueError("Unsupported output projection site")
         if target in targets:
@@ -204,8 +260,12 @@ def convert(
         if architecture is not None and architecture != source_architecture:
             raise ValueError("Explicit architecture differs from the model")
         architecture = source_architecture
-        if architecture not in ("qwen35", "gemma4"):
-            raise ValueError("This package supports qwen35 and gemma4 GGUF architectures only")
+        if architecture not in SUPPORTED_ARCHITECTURES:
+            raise ValueError(
+                "This package supports "
+                + ", ".join(SUPPORTED_ARCHITECTURES)
+                + " architectures only"
+            )
         tensors = {t.name: t for t in source.tensors}
         for target, q, _scale in items:
             tensor = tensors.get(target)
@@ -215,12 +275,11 @@ def convert(
             if len(tensor.shape) != 2 or width != q.shape[1]:
                 raise ValueError("Model shape mismatch at " + target)
     architecture = architecture or "qwen35"
-    if architecture not in ("qwen35", "gemma4"):
-        raise ValueError("This package supports qwen35 and gemma4 GGUF architectures only")
-    if architecture == "gemma4" and any(
-        target == "token_embd.weight" or ".ssm_out." in target for target, _q, _scale in items
-    ):
-        raise ValueError("Gemma profiles support attention and dense MLP outputs only")
+    if architecture not in SUPPORTED_ARCHITECTURES:
+        raise ValueError(
+            "This package supports " + ", ".join(SUPPORTED_ARCHITECTURES) + " architectures only"
+        )
+    validate_architecture_sites(architecture, items)
     writer = gguf.GGUFWriter(output, architecture)
     writer.add_type("adapter")
     writer.add_name(meta["name"])
@@ -256,7 +315,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--gguf-python", type=Path, required=True)
     parser.add_argument("--model", type=Path)
-    parser.add_argument("--architecture", choices=["qwen35", "gemma4"])
+    parser.add_argument("--architecture", choices=SUPPORTED_ARCHITECTURES)
     args = parser.parse_args(argv)
     result = convert(
         args.profile,

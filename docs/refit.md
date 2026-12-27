@@ -26,9 +26,11 @@ The public repository still ships **no fitting tool**. The useful additions in
   `text_embedding_out`, `ple_value_out`, `attn_out` and `combined_mlp_out` for
   the target plus native MTP, and no Qwen4 profile is published in
   `profiles/` (the operator must supply one).
-- **llama.cpp and the GGUF converter are unchanged.** Both still accept only
-  `qwen35` and `gemma4`; `qwen4exp` is rejected. The local llama.cpp patch is
-  the same feature set ported to a newer llama.cpp base.
+- **Upstream llama.cpp and the GGUF converter are unchanged.** Both still
+  accept only `qwen35` and `gemma4`; `qwen4exp` is rejected upstream. Local
+  CalicoAlign extensions add `llama`, `muse-glimmer`, `qwen35moe` and
+  `qwen4exp` (2D attention/shared-expert/PLE sites), while routed expert
+  tensors remain outside the per-site adapter.
 
 The Qwen4Exp SGLang checkpoint is not the local `Qwen4-35B-A3B` GGUF. The local
 model has architecture `qwen4exp`, hidden 2048, 40 trunk layers plus one MTP
@@ -44,12 +46,13 @@ runtime computes, before the residual add:
 y' = y - request_scale * site_strength * (y @ Q.T) @ Q
 ```
 
-`Q` is `[rank, hidden]`, orthonormal, FP32. The llama.cpp adapter supports
-`gemma4` and `qwen35`; Gemma 4 sites are the attention output projection
-(`attn_output`) and the MLP down projection (`ffn_down`). Qwen3.8 additionally
-supports `token_embd` and `ssm_out`. Rank is limited to 128. A profile is tied
-to the model's hidden width and tensor shapes, so it cannot be moved between
-model sizes.
+`Q` is `[rank, hidden]`, orthonormal, FP32. The patched llama.cpp adapter
+supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
+`qwen4exp`. Dense architectures use `attn_output` and `ffn_down`; Qwen hybrid
+architectures additionally support `token_embd` and `ssm_out`; `qwen35moe` and
+`qwen4exp` support shared-expert `ffn_down_shexp`; `qwen4exp` also supports
+`ple_value`. Rank is limited to 128. A profile is tied to the model's hidden
+width and tensor shapes, so it cannot be moved between model sizes.
 
 Aevonix's runtime stores one scalar site strength per site. A rank-`r` basis
 therefore subtracts an equal amount along each of its `r` directions; it cannot
@@ -88,12 +91,14 @@ gateway/engine protocol and pinned suites.
 `src/calico_align/llamacpp/fit_profile.py` (exposed as `calico-fit-profile`):
 
 1. Read a stock GGUF and an edited GGUF of the same architecture. The fitted
-   architectures are `gemma4` and `qwen35`; `--list-sites` also inspects
-   unsupported layouts (`qwen4exp`, `qwen35moe`) and reports their usable 2D
-   tensors.
+   architectures are `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe`
+   and `qwen4exp`; `--list-sites` reports the usable 2D tensors for any mapped
+   layout.
 2. For every selected output site, dequantize both, compute
-   `D = W_stock - W_edited`. Gemma 4 uses `attn_output` and `ffn_down`; Qwen3.8
-   (`qwen35`) uses `token_embd`, `attn_output`, `ssm_out` and `ffn_down`.
+   `D = W_stock - W_edited`. Dense sites use `attn_output` and `ffn_down`;
+   Qwen3.8 (`qwen35`) uses `token_embd`, `attn_output`, `ssm_out` and
+   `ffn_down`; MoE layouts additionally use shared-expert `ffn_down_shexp`
+   (and `ple_value` for `qwen4exp`).
 3. Power-iterate the dominant output-space singular vector of `D`. For
    `token_embd` the embedding delta is `[vocab, hidden]`, so the fit uses the
    transpose and produces a direction in the hidden output space.
@@ -191,10 +196,11 @@ kept in `llama.cpp-build`) before their `profile.gguf` can load.
 | Local model / architecture | Hidden | Current status | Needed to refit |
 | --- | ---: | --- | --- |
 | Gemma 4 E2B/E4B/12B/31B (`gemma4`) | 1536-5376 | Wired and fitted | Already supported; existing pairs local |
-| Qwen3.8-27B (`qwen35`) | 5120 | Runtime + converter support exist; no local adapter | Fitter now supports it. Download an edited Qwen3.8 GGUF (or use an existing local copy) and fit. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Fitter inspects; runtime/converter reject | Wired llama.cpp patch and converter extension described below |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Fitter inspects; runtime/converter reject | Same MoE extension as Qwen4, plus `LLM_ARCH_QWEN35MOE` |
-| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | Fitter does not map yet; runtime/converter reject | Standard `attn_output`/`ffn_down` names; allowing `LLM_ARCH_LLAMA` in the patch and `llama` in the converter may be enough, then test. |
+| Qwen3.8-27B (`qwen35`) | 5120 | Wired; no local adapter | Download an edited Qwen3.8 GGUF (or use an existing local copy) and fit. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired for attention/shared MLP/PLE; routed experts excluded | Fit/sweep 2D sites, or add a combined-MLP graph hook for routed experts. |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired for attention/shared MLP; routed experts excluded | Fit/sweep 2D sites, or add combined-MLP coverage. |
+| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | Wired for standard dense sites | Needs a matching stock/edited pair (local TheDrummer models are already RP/uncensored). |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired for standard dense sites | Verify matching base revision and fit/sweep an edited pair. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
 
 ### Qwen3.8-27B: the easiest next fit
@@ -218,7 +224,7 @@ Prefer matching the stock quantisation. The local stock is Unsloth
 about 58 GB total, while a Q4 edit against the local stock is a 17-20 GB
 download but may retain quantisation noise. Check disk and ask before either.
 
-### Qwen4-35B-A3B: feasible, but needs a local runtime/converter extension
+### Qwen4-35B-A3B: wired for 2D sites; routed experts remain partial
 
 The local Qwen4-35B-A3B GGUF is `qwen4exp`, hidden 2048, 41 blocks (40 trunk +
 1 MTP), 256 routed experts (`expert_used_count` 8) and shared expert width 512.
@@ -235,22 +241,18 @@ profile instead applies one shared rank-1 basis to the combined MLP writer and
 covers text embeddings and PLE as well; its format and pinned model differ from
 the local GGUF.
 
-To make a local llama.cpp fit possible:
+CalicoAlign now implements the 2D-site path:
 
-1. Extend `patch/flashalign.patch` to allow `LLM_ARCH_QWEN4EXP` (and
-   `LLM_ARCH_QWEN35MOE` if desired), and to accept `.ssm_out.weight` for those
-   architectures plus `.ffn_down_shexp.weight` for the shared expert. The
-   existing `build_lora_mm` hooks already cover `wo` (`attn_output`), `ssm_out`,
-   `ffn_down_shexp` and `ple_value`; routed experts would remain unchanged or
-   need a combined-MLP graph hook.
-2. Extend the external converter (AGPL, never vendored) to emit the same target
-   names for `qwen4exp`: `blk.N.ssm_out.weight`, `blk.N.attn_output.weight`,
-   `blk.N.ffn_down_shexp.weight` (and optionally `token_embd.weight` /
-   `blk.N.ple_value.weight`). Upstream `profile_gguf.py` currently has no site
-   spelling for `ffn_down_shexp` or `ple_value` and rejects the architecture.
-3. Fit shared-expert + attention sites with this fitter once the arch is allowed,
-   then sweep. Expect a partial behavioral fit: routed-expert edits are not
-   represented unless the combined-MLP hook is added.
+1. `patch/flashalign.patch` allows `LLM_ARCH_QWEN4EXP` / `LLM_ARCH_QWEN35MOE`
+   and accepts `.ssm_out.weight`, `.ffn_down_shexp.weight` and (for Qwen4)
+   `.ple_value.weight` alongside the standard attention sites. The existing
+   `build_lora_mm` hooks cover `wo`, `ssm_out`, `ffn_down_shexp` and
+   `ple_value`; routed experts remain unchanged.
+2. The converter emits targets for `ffn_down_shexp` and `ple_value` and accepts
+   both MoE architectures.
+3. Fit shared-expert + attention sites with the fitter, then sweep. Expect a
+   partial behavioral fit: routed-expert edits are not represented unless a
+   combined-MLP graph hook is added.
 
 Candidate local model pair: the current stock is Unsloth
 `Qwen4-35B-A3B-UD-Q4_K_M` (35.18 GB across two shards). Hugging Face has
@@ -261,13 +263,15 @@ about 35 GB and should be requested explicitly before running the refit.
 
 ### Smaller-model alternatives
 
-The local `llama`-architecture small models (Anubis Mini 8B, Rocinante X 12B)
-already expose ordinary `attn_output` and `ffn_down` weight names. Adding
-`LLM_ARCH_LLAMA` to the runtime allow-list and `llama` to the converter is a
-smaller change than Qwen4 MoE support, but it needs an edited GGUF pair and its
-own sweep. If no edited checkpoint is available, a behavioural fit via
-activation-aware collection is a research project (see method 3 above), not a
-weight-delta refit.
+`llama` and `muse-glimmer` are wired in the runtime allow-list, converter and
+fitter for standard dense `attn_output`/`ffn_down` sites. Local `llama`-family
+models (Anubis Mini 8B, Rocinante X 12B) still need a matching edited pair.
+`muse-glimmer` has many `Muse-Glimmer-1.5-30B` edited GGUF candidates; verify
+the local 30B revision matches before fitting. `lfm2moe` still needs a
+`shortconv.out_proj` site and only has partial MLP coverage because most layers
+use routed 3D experts. If no edited checkpoint is available, a behavioural fit
+via activation-aware collection is a research project (see method 3 above),
+not a weight-delta refit.
 
 ## What "gauge" means here
 

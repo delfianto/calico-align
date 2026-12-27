@@ -2,39 +2,48 @@ import hashlib
 import json
 import struct
 
-from calico_align.llamacpp.profile_gguf import read_profile
+from calico_align.llamacpp.profile_gguf import (
+    SUPPORTED_ARCHITECTURES,
+    read_profile,
+    validate_architecture_sites,
+)
 
 
-def _write_profile(path, *, hidden=4):
+def _write_profile(path, *, hidden=4, sites=None):
+    sites = sites or [
+        {
+            "layer": 0,
+            "site": "embedding_out",
+            "tensor": "model.language_model.embed_tokens.weight",
+            "rank": 1,
+            "scale": 0.5,
+        }
+    ]
     path.mkdir()
     manifest = {
         "name": "synthetic-test-profile",
         "model": {"id": "example/model", "revision": "deadbeef"},
         "hidden_size": hidden,
-        "sites": [
-            {
-                "layer": 0,
-                "site": "embedding_out",
-                "tensor": "model.language_model.embed_tokens.weight",
-                "rank": 1,
-                "scale": 0.5,
-            }
-        ],
+        "sites": sites,
     }
     raw_manifest = json.dumps(manifest).encode()
     (path / "profile.json").write_bytes(raw_manifest)
 
-    q = [1.0, *([0.0] * (hidden - 1))]
-    header = json.dumps(
-        {
-            "L0.embedding_out.Q": {
-                "dtype": "F32",
-                "shape": [1, hidden],
-                "data_offsets": [0, hidden * 4],
-            }
+    header = {}
+    payload = b""
+    for site in sites:
+        key = f"L{site['layer']}.{site['site']}.Q"
+        q = [1.0, *([0.0] * (hidden - 1))]
+        start = len(payload)
+        chunk = struct.pack(f"<{hidden}f", *q)
+        payload += chunk
+        header[key] = {
+            "dtype": "F32",
+            "shape": [1, hidden],
+            "data_offsets": [start, start + len(chunk)],
         }
-    ).encode()
-    data = struct.pack("<Q", len(header)) + header + struct.pack(f"<{hidden}f", *q)
+    raw_header = json.dumps(header).encode()
+    data = struct.pack("<Q", len(raw_header)) + raw_header + payload
     (path / "profile.safetensors").write_bytes(data)
 
     (path / "sha256.json").write_text(
@@ -60,3 +69,55 @@ def test_read_profile_accepts_valid_synthetic_profile(tmp_path):
     assert q.shape == (1, 4)
     assert scale == 0.5
     assert len(digest) == 64
+
+
+def test_read_profile_maps_moe_and_ple_sites(tmp_path):
+    profile = tmp_path / "profile"
+    _write_profile(
+        profile,
+        sites=[
+            {
+                "layer": 3,
+                "site": "mlp_out",
+                "tensor": "model.language_model.layers.3.mlp.shared_expert.down_proj.weight",
+                "rank": 1,
+                "scale": 0.5,
+            },
+            {
+                "layer": 1,
+                "site": "ple_value_out",
+                "tensor": "model.language_model.layers.1.ple.value_proj.weight",
+                "rank": 1,
+                "scale": 0.5,
+            },
+        ],
+    )
+
+    _meta, items, _digest = read_profile(profile)
+
+    assert [target for target, _q, _scale in items] == [
+        "blk.3.ffn_down_shexp.weight",
+        "blk.1.ple_value.weight",
+    ]
+
+
+def test_supported_architectures_are_selected_and_validated():
+    assert set(SUPPORTED_ARCHITECTURES) == {
+        "gemma4",
+        "llama",
+        "muse-glimmer",
+        "qwen35",
+        "qwen35moe",
+        "qwen4exp",
+    }
+    import numpy as np
+
+    q = np.zeros((1, 4), dtype=np.float32)
+    validate_architecture_sites("llama", [("blk.0.attn_output.weight", q, 0.5)])
+    validate_architecture_sites("qwen4exp", [("blk.1.ple_value.weight", q, 0.5)])
+    try:
+        validate_architecture_sites("llama", [("blk.0.ssm_out.weight", q, 0.5)])
+    except ValueError as exc:
+        assert "llama profiles support" in str(exc)
+    else:
+        raise AssertionError("expected llama ssm_out to be rejected")

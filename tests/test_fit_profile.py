@@ -4,6 +4,7 @@ from typing import Any
 import numpy as np
 
 from calico_align.llamacpp.fit_profile import (
+    ARCH_SPECS,
     available_sites,
     tensor_layer_and_kind,
     top_direction,
@@ -41,6 +42,34 @@ def test_available_sites_filters_trunk_and_2d_tensors():
         ("blk.3.ssm_out.weight", 3, "ssm_out"),
         ("blk.39.attn_output.weight", 39, "attn_output"),
     ]
+
+
+def test_new_architectures_are_wired():
+    assert ARCH_SPECS["llama"]["wired"] is True
+    assert ARCH_SPECS["muse-glimmer"]["wired"] is True
+    assert ARCH_SPECS["qwen35moe"]["wired"] is True
+    assert ARCH_SPECS["qwen4exp"]["wired"] is True
+    assert "ffn_down_shexp" in ARCH_SPECS["qwen35moe"]["default_sites"]
+    assert "ffn_down_shexp" in ARCH_SPECS["qwen4exp"]["default_sites"]
+    assert "ple_value" in ARCH_SPECS["qwen4exp"]["default_sites"]
+
+
+def test_standard_dense_architectures_map_attention_and_mlp():
+    tensor2d = SimpleNamespace(shape=(4, 8))
+    for arch in ("llama", "muse-glimmer"):
+        model: dict[str, Any] = {
+            "arch": arch,
+            "hidden": 4,
+            "trunk_layers": 2,
+            "tensors": {
+                "blk.0.attn_output.weight": tensor2d,
+                "blk.0.ffn_down.weight": tensor2d,
+            },
+        }
+        assert available_sites(model) == [
+            ("blk.0.attn_output.weight", 0, "attn_output"),
+            ("blk.0.ffn_down.weight", 0, "ffn_down"),
+        ]
 
 
 def test_top_direction_recovers_rank_one_basis():

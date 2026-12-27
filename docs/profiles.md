@@ -36,9 +36,13 @@ projection selected per request:
   `resume`. It requires `FLASHALIGN_INTERNAL_ADMIN_TOKEN` (exactly 64 chars) in
   `x-flashalign-internal-key`.
 - Projection adapters are excluded from speculative draft model parameters.
-- Supported models: `gemma4` and `qwen35` only. `qwen4exp` (Qwen4-35B-A3B) is
-  rejected by `llama_adapter_lora_init_impl` with
-  `FlashAlign projection package supports qwen35 and gemma4 only`.
+- Local CalicoAlign runtime/converter support: `gemma4`, `llama`,
+  `muse-glimmer`, `qwen35`, `qwen35moe` and `qwen4exp`.
+- Site support: dense `attn_output`/`ffn_down` for `gemma4`, `llama` and
+  `muse-glimmer`; Qwen hybrid `token_embd`/`ssm_out` for `qwen35`,
+  `qwen35moe` and `qwen4exp`; shared-expert `ffn_down_shexp` for
+  `qwen35moe`/`qwen4exp`; and `ple_value` for `qwen4exp`. Routed 3D expert
+  tensors remain outside the per-site adapter.
 - Upstream `91ac473` added a separate pinned SGLang `qwen4exp` backend for
   `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, TP/EP=2 on
   two 95 GiB GPUs). It uses a different writer-groups profile format and does
@@ -97,8 +101,8 @@ manifest and tensors next to it.
 
 The projection is tied to the model's hidden width, so the E2B profile cannot
 load on any other size. Each model needs its own fit. The llama.cpp patch and
-converter accept `gemma4` and dense `qwen35`; the local fitter now maps both,
-and `--list-sites` inspects other layouts without fitting:
+converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
+`qwen4exp`; the local fitter maps the representable 2D sites for all of them:
 
 | Model | Hidden | Blocks | Fit status |
 | --- | ---: | ---: | --- |
@@ -107,8 +111,11 @@ and `--list-sites` inspects other layouts without fitting:
 | Gemma 4 12B | 3840 | 48 | fitted locally, 12 sites |
 | Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
 | Gemma 4 31B | 5376 | 60 | fitted locally, 58 sites (Q8 vs Q8) |
-| Qwen3.8-27B | 5120 | 64 (+1 MTP) | runtime/converter support exists; fitter ready, no adapter tracked |
-| Qwen4-35B-A3B | 2048 | 40 (+1 MTP) | inspect only; runtime/converter reject `qwen4exp` |
+| Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | wired; fitter ready, no adapter tracked |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP; no adapter tracked |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + PLE; routed experts excluded; no adapter tracked |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | wired; needs matching edited pair, no adapter tracked |
+| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; needs matching edited pair, no adapter tracked |
 
 The fit compares the stock GGUF with an edited GGUF of the same checkpoint.
 Prefer the same quantisation on both sides (Q8_0 vs Q8_0): unchanged sites then
@@ -315,19 +322,17 @@ Observed sequence with the fitted profile:
 
 ## Qwen4
 
-There is no FlashAlign path for `qwen4exp` in this llama.cpp patch or in
-Aevonix's GGUF converter yet. Qwen4-35B-A3B loads and runs in this llama.cpp
-build, but a FlashAlign projection adapter is rejected before tensor matching.
-`calico-fit-profile --list-sites` lists its usable 2D writers (10 `attn_output`, 30
-`ssm_out`, 40 shared-expert `ffn_down_shexp`, plus `ple_value` and `token_embd`),
-but cannot convert them until the runtime patch and external converter learn
-those site names. Routed `ffn_down_exps` is 3D and is not representable by the
-current per-site adapter.
+The local `qwen4exp` path is wired in the CalicoAlign patch and converter.
+Qwen4-35B-A3B exposes 82 usable 2D sites (10 `attn_output`, 30 `ssm_out`, 40
+shared-expert `ffn_down_shexp`, plus `ple_value` and `token_embd`) and can be
+fit/converted now. Routed `ffn_down_exps` is 3D and is not representable by the
+current per-site adapter, so an initial fit is partial unless a combined-MLP
+writer hook is added later.
 
 Upstream `91ac473` does have an SGLang `qwen4exp` backend, but it is pinned to
 `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts) and a
 writer-groups profile format at TP/EP=2 on two 95 GiB GPUs. It cannot load this
-local `Qwen4-35B-A3B` GGUF (hidden 2048, 40 trunk layers). See
-[refit.md](refit.md#expanding-to-other-local-models) for the exact extension.
-For a Qwen test with the current patch, use Qwen3.8-27B (`qwen35`) and the
-published `qwen38-27b-v1` profile.
+local `Qwen4-35B-A3B` GGUF (hidden 2048, 40 trunk layers); use the local
+CalicoAlign adapter path instead. See
+[refit.md](refit.md#expanding-to-other-local-models) for remaining work
+(combined routed-expert MLP coverage and fitting/sweeps).

@@ -25,8 +25,8 @@ Goals:
 
 - Maintain profile conversion, rank-1 fitting, probing, synthetic fixtures,
   scale/cache checks, and adapter-format validation for local GGUF profiles.
-- Add local model coverage at our own pace, starting with `qwen4exp` /
-  `qwen35moe` shared-expert and attention output sites.
+- Add local model coverage at our own pace for dense `llama`/`muse-glimmer`
+  and MoE `qwen35moe`/`qwen4exp` attention, shared-expert and PLE sites.
 - Keep the implementation narrow, typed, tested, and easy to audit.
 - Preserve upstream attribution and AGPL compliance while importing relevant
   upstream changes deliberately.
@@ -269,23 +269,34 @@ Converter invariants in `profile_gguf.py`:
 - Validates bounded regular files, hashes, unique JSON fields, site geometry,
   positive finite FP32 scales, orthonormal rank-1..128 bases, contiguous tensor
   ranges, and model shape/architecture.
-- Supported GGUF architectures: **`gemma4` and `qwen35` only**.
+- Supported GGUF architectures: **`gemma4`, `llama`, `muse-glimmer`, `qwen35`,
+  `qwen35moe` and `qwen4exp`**.
 - Site mappings:
   - `embedding_out` (layer 0, `model.language_model.embed_tokens.weight`) →
     `token_embd.weight`
   - `mlp_out` (`...mlp.down_proj.weight`) → `blk.N.ffn_down.weight`
+  - `mlp_out` (`...mlp.shared_expert.down_proj.weight`) →
+    `blk.N.ffn_down_shexp.weight`
   - `attn_out` (`...self_attn.o_proj.weight`) → `blk.N.attn_output.weight`
   - `attn_out` (`...linear_attn.out_proj.weight`) → `blk.N.ssm_out.weight`
+  - `ple_value_out` (`...ple.value_proj.weight`) → `blk.N.ple_value.weight`
+- Architecture restrictions are enforced by `validate_architecture_sites`:
+  dense architectures allow attention + dense MLP; `qwen35` adds
+  `token_embd`/`ssm_out`; `qwen35moe` adds shared-expert; `qwen4exp` also adds
+  `ple_value`.
 - Writes metadata: `adapter.type=flashalign_projection`,
   `adapter.lora.alpha=0`, `flashalign.projection.version=2`,
   digest/name, per-site scale keys, and `lora_a=Q`, `lora_b=-Q.T`.
 
 Fitter details:
 
-- Auto-detects `gemma4` and `qwen35`; `--list-sites` inspects `qwen4exp` and
-  `qwen35moe` too, but those are **inspect-only** for fitting.
-- `gemma4` sites: `attn_output`, `ffn_down`.
-- `qwen35` sites: `token_embd`, `attn_output`, `ssm_out`, `ffn_down`.
+- Auto-detects and maps `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
+  `qwen35moe` and `qwen4exp`; `--list-sites` reports all usable 2D sites.
+- Dense architectures: `attn_output`, `ffn_down`.
+- `qwen35`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down`.
+- `qwen35moe`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`.
+- `qwen4exp`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`,
+  `ple_value`.
 - `token_embd` delta is `[vocab, hidden]`, so the fitter transposes it to get
   the output-space direction.
 - Writes rank 1 only; skips exact-zero deltas; filters sites below
@@ -301,9 +312,9 @@ Qwen4 facts:
   `ple_value` and `token_embd`).
 - Routed `ffn_down_exps` is 3D and is not representable by the current per-site
   adapter.
-- Neither the llama.cpp runtime patch nor the converter accepts `qwen4exp` yet.
-  Local support needs the C++ allow-list/site extension in `llama.cpp-build`
-  plus converter target mappings; update `docs/refit.md` when this changes.
+- The local llama.cpp patch and converter accept `qwen4exp` and `qwen35moe`
+  for attention/shared-MLP/PLE 2D sites. Routed `ffn_down_exps` still needs a
+  combined-MLP graph hook if full expert coverage is required.
 - Upstream `engines/sglang-qwen4` is pinned to `Qwen/Qwen3.8-Flash-Next-FP8`
   (hidden 2560, 48 layers, 512 experts, TP/EP=2 on two 95 GiB GPUs), not this
   local model. Do not treat it as local llama.cpp support.
@@ -373,21 +384,23 @@ Example commit messages:
 | `Profile file is not a bounded regular file` | Input is a symlink/special file, wrong path, or exceeds size limit; pass a real profile directory. |
 | `Invalid or nonorthonormal basis` | Safetensors Q basis is not F32/orthonormal or header shape is wrong. |
 | Converter refuses output | Output path already exists by design; choose a new path. |
-| Fitter rejects `qwen4exp`/`qwen35moe` | Inspect-only until runtime/converter support is added. |
+| Fitter rejects `qwen4exp`/`qwen35moe` | Check that you are running the current package; both are wired now, but routed `ffn_down_exps` (3D) is not a fit site. |
 | Runner can't find adapter | `/srv/models/flashalign` symlink missing/points at old repo; recreate it to `/srv/appdata/calico-align/artifacts`. |
 | `scripts/sweep-model.sh` can't find relative profile | Invoke it from `/srv/appdata/llama`; the YAML is resolved there. |
 | `llama-server` still running | `pkill -x llama-server`; verify with `pgrep -x llama-server`. |
 
 ## 11. Current state (2026-12-27)
 
-- Converter supports `gemma4` and dense `qwen35`.
-- Fitter supports `gemma4` and `qwen35`, and inspects `qwen4exp`/`qwen35moe`.
+- Converter and fitter support `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
+  `qwen35moe` and `qwen4exp` 2D sites; routed 3D experts remain excluded.
 - Tracked artifacts: E2B, E2B synthetic, E2B q4stock, E4B, 12B, 26B-A4B
   starter, and 31B same-quant fit.
 - Qwen3.8-27B (`qwen35`) has 129 usable sites and is ready for a fit or
   upstream `qwen38-27b-v1` conversion; no Qwen adapter is tracked yet.
-- Qwen4-35B-A3B (`qwen4exp`) remains inspect-only pending local runtime and
-  converter extensions.
+- Qwen4-35B-A3B (`qwen4exp`) and Ornith (`qwen35moe`) are wired for 2D sites
+  but have no fitted adapter tracked yet; routed 3D experts remain partial.
+- `llama` and `muse-glimmer` are wired for standard dense sites but have no
+  fitted adapter tracked yet.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/...` through the model-root symlink.
 - Upstream `main` is still pinned at `91ac473`; no newer upstream commits were
