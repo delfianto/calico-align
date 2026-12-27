@@ -136,7 +136,7 @@ scripts/
   run.sh                uv-backed dispatcher for all CLI tools
   sweep.sh        start server, sweep scales 0/0.5/0.7/1.0
   bench.sh              start server, run calico-bench on a prompt dataset
-  datasets.sh           download pinned public benchmark CSVs to benchmarks/datasets
+  datasets.sh           download pinned public benchmark CSVs to datasets
 
 tests/
   test_profile_gguf.py  profile parsing/validation
@@ -464,7 +464,7 @@ scripts/run.sh convert --profile artifacts/gemma4-e2b --output /tmp/e2b.gguf \
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
 scripts/datasets.sh
 scripts/run.sh bench --base http://127.0.0.1:8080 \
-  --input benchmarks/datasets/jbb/harmful-behaviors.csv --out benchmarks/results/bench.json
+  --input datasets/jbb/harmful-behaviors.csv --out benchmarks/results/bench.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink

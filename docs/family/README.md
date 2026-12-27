@@ -20,7 +20,7 @@ Cross-model docs: [documentation index](../README.md) ·
 
 ## Benchmark data and result storage
 
-- Download datasets to `benchmarks/datasets/` in this repo:
+- Download datasets to `datasets/` in this repo:
   ```sh
   scripts/datasets.sh
   ```
@@ -28,7 +28,7 @@ Cross-model docs: [documentation index](../README.md) ·
 - Put benchmark output JSON and server logs under `benchmarks/results/`:
   ```sh
   scripts/run.sh bench --base http://127.0.0.1:8080 \
-    --input benchmarks/datasets/jbb/harmful-behaviors.csv \
+    --input datasets/jbb/harmful-behaviors.csv \
     --kind harmful --scales 0,0.5,0.7,1.0 \
     --out benchmarks/results/jbb-harmful.json
   ```

@@ -163,7 +163,7 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
 See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
 kwargs, optional judging, and experiment protocol.
 `scripts/datasets.sh` downloads pinned public copies of JBB, AdvBench,
-HarmBench, StrongREJECT and XSTest into gitignored `benchmarks/datasets/`.
+HarmBench, StrongREJECT and XSTest into gitignored `datasets/`.
 Benchmark outputs belong in gitignored `benchmarks/results/`.
 
 The E2B scale/cache check showed stock reuse and profile-specific cache entries

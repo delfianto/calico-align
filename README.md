@@ -109,7 +109,7 @@ scripts/run.sh fit --stock /path/to/model.gguf --list-sites
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
 scripts/datasets.sh
 scripts/run.sh bench --base http://127.0.0.1:8080 \
-  --input benchmarks/datasets/jbb/harmful-behaviors.csv \
+  --input datasets/jbb/harmful-behaviors.csv \
   --out benchmarks/results/jbb-harmful.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 ```

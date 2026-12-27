@@ -19,3 +19,4 @@ build/
 
 # Local benchmark datasets and results
 benchmarks/
+datasets/
