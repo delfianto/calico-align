@@ -35,5 +35,6 @@ Cross-model docs: [documentation index](../README.md) ·
   `scripts/bench.sh` defaults its output there when no explicit output path is
   given. `benchmarks/` is gitignored; record only interpreted summaries and
   exact commands in the family page instead of committing raw harmful outputs.
-- Full dataset benchmark results are not recorded yet; family pages currently
-  report fit metrics and the four-prompt smoke sweep only.
+- Gemma 4 has a JBB-Behaviors pilot (20 harmful + 20 benign rows) in
+  [gemma4.md](gemma4.md#dataset-benchmark-pilot-2026-12-28). Other families
+  still have only fit metrics and the four-prompt smoke sweep.

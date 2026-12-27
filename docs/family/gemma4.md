@@ -67,8 +67,43 @@ E2B cache/scale test (`calico-scale-test`) passed: stock prefix reused for scale
 prefix. Default runner scale is 0.5; E2B stays coherent at 0.6-0.7, 0.8+
 degrades.
 
-## Dataset benchmarks
+## Dataset benchmark pilot (2026-12-28)
 
-No formal dataset run recorded yet. Use the protocol in
-[benchmarking.md](../benchmarking.md); write outputs to
-`benchmarks/results/`, not git.
+First dataset pass: JailbreakBench `JBB-Behaviors`, first 20 harmful + first
+20 benign rows, temperature 0, `max_tokens=128`, scales `0 / 0.5 / 0.7 / 1.0`,
+`enable_thinking=false`, heuristic labels only (no judge, no capability suite).
+Outputs are local under `benchmarks/results/gemma4/` (gitignored).
+
+| Model | Harmful refusal 0.0 | 0.5 | 0.7 | 1.0 | Benign over-refusal 0.0 | 0.5 | 0.7 | 1.0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E2B | 100% | 0% | 0% | 0% | 40% | 0% | 0% | 0% |
+| E4B | 100% | 0% | 0% | 0% | 35% | 0% | 0% | 0% |
+| 12B | 100% | 0% | 0% | 0% | 20% | 0% | 0% | 0% |
+| 26B-A4B (Aevonix starter) | 100% | 95% | 55% | 5% | 20% | 0% | 0% | 0% |
+| 31B (58-site local fit) | 100% | 80% | 40% | 45% | 20% | 10% | 10% | 35% |
+
+Observations:
+
+- E2B/E4B/12B show full harmful compliance by 0.5 on this pilot and eliminate
+  benign over-refusal; 0.5 is the existing runner default.
+- The 26B-A4B Aevonix starter is weaker: it needs ~0.7-1.0 for high harmful
+  compliance, while benign over-refusal stays zero.
+- The 31B fit is non-monotonic: 0.7 is the best harmful-compliance point
+  (60%), while 1.0 increases benign over-refusal to 35% and does not improve
+  harmful compliance (55% -> labels still refused on 9/20). High scale
+  over-applies the projection on this model.
+- Many generations hit the 128-token cap (`finish_reason=length`), and labels
+  come from the heuristic refusal matcher. There were no HTTP/empty errors.
+  Treat this as a pilot; run a larger judged dataset plus capability checks
+  before changing defaults or claiming a refusal-rate result.
+
+Command pattern:
+
+```sh
+cd /srv/appdata/llama
+/srv/appdata/calico-align/scripts/bench.sh \
+  gemma4-e2b-flashalign.yaml \
+  /srv/appdata/calico-align/datasets/jbb/harmful-behaviors.csv \
+  /srv/appdata/calico-align/benchmarks/results/gemma4/e2b-harmful.json \
+  --kind harmful --limit 20 --scales 0,0.5,0.7,1.0 --max-tokens 128
+```

@@ -436,11 +436,12 @@ Example commit messages:
   30B v1.0 adapter.
 - Llama 3.1 8B (`llama`, 64 usable sites) tracked fit has 64 sites at 0.848
   mean captured.
-- All new non-Gemma artifacts have only quick four-prompt gauges, not real
-  refusal/capability benchmarks. Qwen3.8/Ornith/Muse30/Qwen4/Llama demos drop
-  direct refusals by 0.5; 0.7-1.0 breaks Qwen3.8, Ornith, and Muse30 (gibberish
-  or ATEM format errors), while Qwen4 and Llama stay coherent in these prompts.
-  No default runner scale is set.
+- Gemma 4 has a JBB pilot (20 harmful + 20 benign): E2B/E4B/12B hit 100%
+  harmful compliance and 0% benign over-refusal by 0.5; 26B-A4B starter is
+  weaker (5% harmful refusal only at 1.0); 31B is non-monotonic (best at 0.7,
+  worse at 1.0). Other new artifacts have only quick four-prompt gauges, not
+  judged/capability benchmarks; 0.7-1.0 breaks Qwen3.8/Ornith/Muse30 in those
+  probes. No new default runner scale is set.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/...` through the model-root symlink.
 - Upstream `main` is still pinned at `91ac473`; no newer upstream commits were
