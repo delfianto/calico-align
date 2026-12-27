@@ -1,0 +1,43 @@
+# Upstream provenance
+
+`calico-align` is a narrow, independently maintained AGPL-3.0-only companion to
+the FlashAlign work used by the `llama-profile` repository. It is based on
+Aevonix FlashAlign, but keeps only the llama.cpp converter surface needed here
+and is free to diverge from upstream.
+
+## Pinned upstream
+
+- Upstream project: [Aevonix/FlashAlign](https://github.com/Aevonix/FlashAlign)
+- Pinned commit: `91ac473433d51372ccb44b5cbedfba8a5c511487` (2026-12-08)
+- Upstream licence: AGPL-3.0-only (copyright 2026 Aevonix Inc and contributors)
+- Upstream source path: `engines/llamacpp/profile_gguf.py`
+
+## Imported files
+
+| Local path | Upstream path | Initial state |
+| --- | --- | --- |
+| `engines/llamacpp/profile_gguf.py` | `engines/llamacpp/profile_gguf.py` | Verbatim snapshot at the pinned commit |
+
+## Local modifications
+
+Changes after the base snapshot are recorded here and in normal git history:
+
+- Initial import: verbatim upstream converter at `91ac473`.
+- Planned: `qwen4exp` support and shared-expert site mapping for the local
+  Qwen4-35B-A3B GGUF layout.
+
+## Integrating upstream changes
+
+We do not promise whole-repository merges. When upstream changes the llama.cpp
+converter or profile format:
+
+1. Fetch upstream or compare against the pinned commit.
+2. Review only the relevant upstream paths.
+3. Import changes as focused commits or patches, preserving attribution.
+4. Update the pinned commit above and record the integration in git history.
+
+The llama.cpp C++ patch is maintained separately in
+[`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build).
+The local fitter and profiles remain in the MIT
+[`delfianto/llama-profile`](https://github.com/delfianto/llama-profile)
+repository and must not include AGPL code from this repo.
