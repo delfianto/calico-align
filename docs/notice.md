@@ -8,7 +8,7 @@ This repository contains code derived from
 
 - Original copyright: 2026 Aevonix Inc and the respective contributors.
 - Original licence: GNU Affero General Public License version 3 only
-  (AGPL-3.0-only). The full licence text is in [`LICENSE`](LICENSE).
+  (AGPL-3.0-only). The full licence text is in [`../LICENSE`](../LICENSE).
 - Original file header and copyright notices are retained in derived files.
 
 `calico-align` is not affiliated with, sponsored by, or endorsed by Aevonix.

@@ -11,6 +11,7 @@ and is free to diverge from upstream.
 - Pinned commit: `91ac473433d51372ccb44b5cbedfba8a5c511487` (2026-12-08)
 - Upstream licence: AGPL-3.0-only (copyright 2026 Aevonix Inc and contributors)
 - Upstream source path: `engines/llamacpp/profile_gguf.py`
+- Local licence: [`../LICENSE`](../LICENSE)
 
 ## Imported files
 
