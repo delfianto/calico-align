@@ -32,15 +32,39 @@ profile.
 | `artifacts/gemma4-e4b-abliterated-fit/` | `unsloth/gemma-4-E4B-it-GGUF` | WWTCyberLab Gemma 4 E4B abliterated, quantized by mradermacher | Base/stock Apache-2.0; edited card declares `gemma` |
 | `artifacts/gemma4-12b-abliterated-fit/` | `unsloth/gemma-4-12b-it-GGUF` | Huihui Gemma 4 12B abliterated | Apache-2.0 on both sides |
 | `artifacts/gemma4-31b-samequant-fit/` | `unsloth/gemma-4-31B-it-GGUF` | Wangzhang Gemma 4 31B abliterated | Apache-2.0 on both sides |
+| `artifacts/llama-3.1-8b-abliterated-fit/` | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` | `RichardErkhov/huihui-ai_-_Meta-Llama-3.1-8B-Instruct-abliterated-gguf` (huihui-ai abliterated) | Llama 3.1 Community Licence on both sides |
+| `artifacts/qwen35-27b-abliterated-fit/` | `unsloth/Qwen3.8-27B-GGUF` | `Ji1an/Qwen3.8-27B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
+| `artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` | `PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF` | MIT on both sides |
+| `artifacts/qwen4exp-35b-a3b-abliterated-fit/` | `unsloth/Qwen4-35B-A3B-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
+| `artifacts/muse-glimmer-30b-abliterated-fit/` | `mradermacher/Muse-Glimmer-30B-GGUF` (base `meta-models/Muse-Glimmer-30B`) | `cvgro/Muse-Glimmer-30B-Abliterated-GGUF` | Apache-2.0 on both sides |
 
 The local E2B/E4B fits are derived from edited checkpoints whose cards declare
 `gemma`; the Apache-2.0 declarations of the Google Gemma 4 base and Unsloth
 quantizations do not erase that separate declaration. The 12B and 31B edited
 cards declare Apache-2.0 with the Gemma 4 licence link.
 
-Attribution: Google Gemma 4, Unsloth (stock quantizations), WWTCyberLab,
-Huihui, Wangzhang, OrcaRouter, RedHatAI, and Aevonix (FlashAlign runtime and the
-26B starter profile).
+Attribution: Google Gemma 4, Qwen / Alibaba, Meta Llama, Ornith AI, Meta
+Superintelligence Lab (Muse Glimmer), Unsloth, WWTCyberLab, Huihui, Wangzhang,
+OrcaRouter, RedHatAI, Ji1an, SC117, PocketAI Hub, mradermacher, cvgro,
+RichardErkhov, and Aevonix (FlashAlign runtime and the 26B starter profile).
+
+Source pins for the new non-Gemma artifacts:
+
+- `llama-3.1-8b-abliterated-fit`: stock bartowski revision
+  `bf5b95e96dac0462e2a09145ec66cae9a3f12067`; edited RichardErkhov revision
+  `fffb00ad5cdbcc6c458e0852fa2e59c088a75e15`.
+- `qwen35-27b-abliterated-fit`: stock Unsloth revision
+  `4af51b3542f775b0a8e4b310bfb3f17e01c306c9`; edited Ji1an revision
+  `574d462bd8b22418904c463772bfb58e48bad570`.
+- `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`: stock Ornith AI revision
+  `12393612fd4f730ff5aadc23e9b8f9648aa49ceb`; edited PocketAiHub revision
+  `78c2971382a49b442ce044fd4e17169217b0b36c`.
+- `qwen4exp-35b-a3b-abliterated-fit`: stock Unsloth revision
+  `3260a77d6f04ad2a5b227b1915b6a1d148140fad`; edited SC117 revision
+  `f0341d188c5a9b7b1189705216afc071a94646c7`.
+- `muse-glimmer-30b-abliterated-fit`: stock mradermacher revision
+  `265f0f62067267305997b452afb9f8f228c0b637`; edited cvgro revision
+  `eb5457bc6b23ca0d4ffd7aecf3af9a7967573cb5`.
 
 ## Upstream notices
 

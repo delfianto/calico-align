@@ -121,6 +121,11 @@ an abliterated model are untouched.
 | 12B | Huihui, only layers 23-28 abliterated | 6 layers x 2 = 12 sites; exact layer match |
 | 26B-A4B | OrcaRouter uncensored FP8 vs RedHatAI FP8 | Aevonix starter, 50 sites |
 | 31B | Abliterix Q/K/V/O; MLP down disabled in the optimizer | Initial Q4/Q8 fit: 7 attn + 13 mlp at 0.046 mean. Same-quant refit: 29 layers x 2 = 58 sites at 0.809 mean |
+| Llama 3.1 8B (`llama`) | huihui-ai abliterated converted by RichardErkhov | 32 layers x 2 = 64 sites at 0.848 mean (Q8_0 vs Q8_0) |
+| Qwen3.8-27B (`qwen35`) | Ji1an abliterated `UD-Q4_K_XL`, matching Unsloth tensor types | 62 sites over layers 22-52 at 0.1766 mean; `ssm_out`/`attn_output` ~0.40, `ffn_down` ~0.14 |
+| Qwen4-35B-A3B (`qwen4exp`) | SC117 abliterated `UD-Q4_K_M`, matching Unsloth tensor types | 78 sites over layers 8-33 (26 only-changed layers x 3 writers) at 0.4794 mean |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | PocketAiHub abliterated Q4_K_M vs official Ornith Q4_K_M | 67 sites over layers 15-39 at 0.1216 mean; high-capture routed/shared MLP layers reach ~0.5 |
+| Muse-Glimmer-30B (`muse-glimmer`) | cvgro in-place residual-write abliteration vs mradermacher stock Q4_K_M | 98 sites at 0.1181 mean; layers 0-1 unchanged |
 
 The 31B is the interesting case. The source targets Q/K/V/O and reports MLP
 down disabled, but the final checkpoint's down tensors did change. The initial
@@ -201,11 +206,11 @@ need a small runtime patch (AGPL, kept in `llama.cpp-build`) before their
 | Local model / architecture | Hidden | Current status | Needed to refit |
 | --- | ---: | --- | --- |
 | Gemma 4 E2B/E4B/12B/31B (`gemma4`) | 1536-5376 | Wired and fitted | Already supported; existing pairs local |
-| Qwen3.8-27B (`qwen35`) | 5120 | Wired; no local adapter | Download an edited Qwen3.8 GGUF (or use an existing local copy) and fit. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired for attention/shared MLP/PLE and combined routed-expert output | Fit/sweep all 122 sites from a matching stock/edited pair. |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired for attention/shared MLP and combined routed-expert output | Fit/sweep all 121 sites from a matching stock/edited pair. |
-| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | Wired for standard dense sites | Needs a matching stock/edited pair (local TheDrummer models are already RP/uncensored). |
-| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired for standard dense sites | Verify matching base revision and fit/sweep an edited pair. |
+| Qwen3.8-27B (`qwen35`) | 5120 | Wired and fitted (62 sites) | Tracked `qwen35-27b-abliterated-fit`; behavior sweep pending. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired; fitted all 78 changed sites across 26 layers | Tracked `qwen4exp-35b-a3b-abliterated-fit` including combined routed-expert output; behavior sweep pending. |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired; fitted 67 sites across layers 15-39 | Tracked `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`; behavior sweep pending. |
+| Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | Wired; fitted all 64 sites | Tracked `llama-3.1-8b-abliterated-fit` from huihui-ai Q8 abliterated. Local TheDrummer Anubis/Rocinante models still have no matching stock pair. |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired; fitted 98 sites | Tracked `muse-glimmer-30b-abliterated-fit` from cvgro classic abliteration; behavior sweep pending. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
 
 ### Qwen3.8-27B: the easiest next fit
@@ -229,7 +234,23 @@ Prefer matching the stock quantisation. The local stock is Unsloth
 about 58 GB total, while a Q4 edit against the local stock is a 17-20 GB
 download but may retain quantisation noise. Check disk and ask before either.
 
-### Qwen4-35B-A3B: wired for all writer sites
+### Quantisation pairing pitfall (2026-12-27)
+
+Matching the file extension or dynamic quant label is not enough. The first
+Qwen3.8 pair compared Unsloth `UD-Q4_K_XL` with huihui `UD-Q4_K_XL`; their
+per-tensor quantisation types differed on dozens of tensors, so the fit was
+dominated by quantisation noise (max captured 0.18, mean 0.039). Replacing the
+edited side with Ji1an's `UD-Q4_K_XL`, whose tensor-type layout exactly matches
+Unsloth and which skips unchanged layers on exact-zero deltas, produced a clean
+62-site fit at 0.177 mean. The Ornith pair similarly needed the official Ornith
+Q4_K_M stock to match PocketAiHub's tensor-type layout. For Llama, the first
+mlabonne-derived pair showed ~20% relative weight changes across all tensors
+and only 0.01-0.02 rank-1 captured; the huihui-ai Q8_0 abliterated conversion
+gave 0.848 mean captured on all 64 sites. Muse's KL/BoN model was also not
+rank-1 in weight space; the classic cvgro in-place residual-write abliteration
+was used instead.
+
+### Qwen4-35B-A3B: wired and fitted for all writer sites
 
 The local Qwen4-35B-A3B GGUF is `qwen4exp`, hidden 2048, 41 blocks (40 trunk +
 1 MTP), 256 routed experts (`expert_used_count` 8) and shared expert width 512.

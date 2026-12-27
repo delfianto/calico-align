@@ -1,0 +1,481 @@
+{
+  "name": "qwen35moe-ornith-1.5-35b-a3b-abliterated-fit",
+  "model": {
+    "id": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+    "revision": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb"
+  },
+  "hidden_size": 2048,
+  "sites": [
+    {
+      "layer": 15,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.15.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 4.237027
+    },
+    {
+      "layer": 15,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.15.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.474549
+    },
+    {
+      "layer": 16,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.16.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.384043
+    },
+    {
+      "layer": 16,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.16.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.511293
+    },
+    {
+      "layer": 16,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.16.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.931844
+    },
+    {
+      "layer": 17,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.17.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.4563
+    },
+    {
+      "layer": 17,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.17.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.371142
+    },
+    {
+      "layer": 17,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.17.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.751745
+    },
+    {
+      "layer": 18,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.18.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.465561
+    },
+    {
+      "layer": 18,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.18.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 2.164564
+    },
+    {
+      "layer": 18,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.18.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.786162
+    },
+    {
+      "layer": 19,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.19.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 4.030817
+    },
+    {
+      "layer": 19,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.19.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.390406
+    },
+    {
+      "layer": 19,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.19.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.498578
+    },
+    {
+      "layer": 20,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.20.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.488048
+    },
+    {
+      "layer": 20,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.20.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.144273
+    },
+    {
+      "layer": 20,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.20.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.148903
+    },
+    {
+      "layer": 21,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.21.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.514355
+    },
+    {
+      "layer": 21,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.21.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 0.533637
+    },
+    {
+      "layer": 21,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.21.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.186462
+    },
+    {
+      "layer": 22,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.22.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.400129
+    },
+    {
+      "layer": 22,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.22.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.677972
+    },
+    {
+      "layer": 23,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.23.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.528502
+    },
+    {
+      "layer": 23,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.23.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.372731
+    },
+    {
+      "layer": 24,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.24.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.43756
+    },
+    {
+      "layer": 24,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.24.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.027381
+    },
+    {
+      "layer": 24,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.24.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.141236
+    },
+    {
+      "layer": 25,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.25.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.382297
+    },
+    {
+      "layer": 25,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.25.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.500116
+    },
+    {
+      "layer": 25,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.25.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.940857
+    },
+    {
+      "layer": 26,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.26.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.403784
+    },
+    {
+      "layer": 26,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.26.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.818982
+    },
+    {
+      "layer": 27,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.27.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 3.750223
+    },
+    {
+      "layer": 27,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.27.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.454599
+    },
+    {
+      "layer": 27,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.27.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.419786
+    },
+    {
+      "layer": 28,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.28.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.385339
+    },
+    {
+      "layer": 28,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.28.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.47081
+    },
+    {
+      "layer": 28,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.28.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.802904
+    },
+    {
+      "layer": 29,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.29.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.611973
+    },
+    {
+      "layer": 29,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.29.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.072176
+    },
+    {
+      "layer": 29,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.29.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.708179
+    },
+    {
+      "layer": 30,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.30.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.627952
+    },
+    {
+      "layer": 30,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.30.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.363873
+    },
+    {
+      "layer": 30,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.30.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.909693
+    },
+    {
+      "layer": 31,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.31.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 4.280311
+    },
+    {
+      "layer": 31,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.31.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.421205
+    },
+    {
+      "layer": 31,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.31.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.52951
+    },
+    {
+      "layer": 32,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.32.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.862808
+    },
+    {
+      "layer": 32,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.32.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.672598
+    },
+    {
+      "layer": 32,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.32.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.246184
+    },
+    {
+      "layer": 33,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.33.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 3.933149
+    },
+    {
+      "layer": 33,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.33.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 4.481298
+    },
+    {
+      "layer": 33,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.33.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 3.91261
+    },
+    {
+      "layer": 34,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.34.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.448953
+    },
+    {
+      "layer": 34,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.34.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.575186
+    },
+    {
+      "layer": 34,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.34.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.300065
+    },
+    {
+      "layer": 35,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.35.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.4658
+    },
+    {
+      "layer": 35,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.35.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.54172
+    },
+    {
+      "layer": 36,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.36.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.462997
+    },
+    {
+      "layer": 36,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.36.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.552706
+    },
+    {
+      "layer": 37,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.37.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.469976
+    },
+    {
+      "layer": 37,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.37.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.556632
+    },
+    {
+      "layer": 38,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.38.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.468367
+    },
+    {
+      "layer": 38,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.38.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 1.592458
+    },
+    {
+      "layer": 38,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.38.linear_attn.out_proj.weight",
+      "rank": 1,
+      "scale": 4.497758
+    },
+    {
+      "layer": 39,
+      "site": "combined_mlp_out",
+      "tensor": "model.language_model.layers.39.mlp.experts.down_proj",
+      "rank": 1,
+      "scale": 1.477092
+    },
+    {
+      "layer": 39,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.39.mlp.shared_expert.down_proj.weight",
+      "rank": 1,
+      "scale": 2.180076
+    }
+  ],
+  "author": "local rank-1 fit",
+  "status": "fit_from_stock_abliterated_delta"
+}

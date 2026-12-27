@@ -402,14 +402,21 @@ Example commit messages:
   `qwen35moe` and `qwen4exp`, including MoE routed experts via a shared
   `combined_mlp_out` basis applied to the combined routed-MLP output.
 - Tracked artifacts: E2B, E2B synthetic, E2B q4stock, E4B, 12B, 26B-A4B
-  starter, and 31B same-quant fit.
-- Qwen3.8-27B (`qwen35`) has 129 usable sites and is ready for a fit or
-  upstream `qwen38-27b-v1` conversion; no Qwen adapter is tracked yet.
-- Qwen4-35B-A3B (`qwen4exp`, 122 usable sites) and Ornith (`qwen35moe`, 121
-  usable sites) are wired including routed-expert output coverage, but have no
-  fitted adapter tracked yet.
-- `llama` and `muse-glimmer` are wired for standard dense sites but have no
-  fitted adapter tracked yet.
+  starter, 31B same-quant fit, Llama 3.1 8B abliterated fit, Qwen3.8-27B
+  abliterated fit, Ornith-1.5-35B-A3B abliterated fit, Qwen4-35B-A3B
+  abliterated fit, and Muse-Glimmer-30B abliterated fit.
+- Qwen3.8-27B (`qwen35`) has 129 usable sites; tracked fit has 62 sites over
+  layers 22-52 at 0.1766 mean captured.
+- Qwen4-35B-A3B (`qwen4exp`, 122 usable sites) tracked fit has 78 sites over
+  layers 8-33 (attention/SSM + shared MLP + combined routed-expert MLP) at
+  0.4794 mean captured.
+- Ornith-1.5-35B-A3B (`qwen35moe`, 121 usable sites) tracked fit has 67 sites
+  over layers 15-39 at 0.1216 mean captured.
+- Muse-Glimmer-30B (`muse-glimmer`, 104 usable sites) tracked fit has 98 sites
+  at 0.1181 mean captured; Llama 3.1 8B (`llama`, 64 usable sites) tracked fit
+  has 64 sites at 0.848 mean captured.
+- Behaviour sweeps for the new non-Gemma artifacts have not been run yet; no
+  default runner scale has been set for them.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/...` through the model-root symlink.
 - Upstream `main` is still pinned at `91ac473`; no newer upstream commits were

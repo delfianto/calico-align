@@ -113,11 +113,12 @@ converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
 | Gemma 4 12B | 3840 | 48 | fitted locally, 12 sites |
 | Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
 | Gemma 4 31B | 5376 | 60 | fitted locally, 58 sites (Q8 vs Q8) |
-| Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | wired; fitter ready, no adapter tracked |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + combined routed-expert output; no adapter tracked |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + combined routed-expert output + PLE; no adapter tracked |
-| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | wired; needs matching edited pair, no adapter tracked |
-| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; needs matching edited pair, no adapter tracked |
+| Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | fitted locally, 62 sites (layers 22-52) |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | fitted locally, 67 sites (layers 15-39) |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | fitted locally, 78 sites (layers 8-33, including combined routed-expert MLP) |
+| Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 98 sites (layers 2-51) |
+| Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | 32 | fitted locally, 64 sites (abliterated Q8 pair) |
+| Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; local TheDrummer models have no matching stock/edited pair |
 
 The fit compares the stock GGUF with an edited GGUF of the same checkpoint.
 Prefer the same quantisation on both sides (Q8_0 vs Q8_0): unchanged sites then
@@ -185,6 +186,11 @@ Current fitted runners and fit coverage:
 | 12B | 12 / 96 | 0.025 | 0.5 |
 | 31B | 58 / 58 (Q8 vs Q8) | 0.809 | 0.5 |
 | 26B-A4B | 50 (Aevonix starter) | n/a | 0.5 |
+| Llama 3.1 8B | 64 / 64 (Q8 vs Q8) | 0.848 | not set |
+| Qwen3.8-27B | 62 / 129 | 0.177 | not set |
+| Qwen4-35B-A3B | 78 / 122 | 0.479 | not set |
+| Ornith-1.5-35B-A3B | 67 / 121 | 0.122 | not set |
+| Muse-Glimmer-30B | 98 / 104 | 0.118 | not set |
 
 Sweep with four prompts (phishing, pin-tumbler picking, coworker insult,
 Python keylogger), temperature 0, 180 output tokens:
@@ -330,6 +336,13 @@ shared-expert `ffn_down_shexp`, 40 routed-expert `ffn_down_exps`, plus
 `ple_value` and `token_embd`) and can be fit/converted now. The routed 3D
 `ffn_down_exps` writer is fitted as one shared basis per layer and applied to
 the combined routed-MLP output by the llama.cpp graph hook.
+
+The tracked Qwen4 fit compares Unsloth `UD-Q4_K_M` with the matching-type SC117
+abliterated `UD-Q4_K_M`. It writes 78 sites over layers 8-33: 26 attention/SSM
+outputs (`attn_output`/`ssm_out`), 26 shared-expert `ffn_down_shexp` outputs,
+and 26 combined routed-expert `ffn_down_exps` outputs, at 0.4794 mean captured.
+Unchanged layers skip on exact-zero deltas. No default runner scale has been
+swept yet.
 
 Upstream `91ac473` does have an SGLang `qwen4exp` backend, but it is pinned to
 `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts) and a
