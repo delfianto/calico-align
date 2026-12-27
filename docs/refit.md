@@ -29,8 +29,8 @@ The public repository still ships **no fitting tool**. The useful additions in
 - **Upstream llama.cpp and the GGUF converter are unchanged.** Both still
   accept only `qwen35` and `gemma4`; `qwen4exp` is rejected upstream. Local
   CalicoAlign extensions add `llama`, `muse-glimmer`, `qwen35moe` and
-  `qwen4exp` (2D attention/shared-expert/PLE sites), while routed expert
-  tensors remain outside the per-site adapter.
+  `qwen4exp`, including attention/shared-expert/PLE sites and a shared
+  `combined_mlp_out` basis for routed-expert deltas.
 
 The Qwen4Exp SGLang checkpoint is not the local `Qwen4-35B-A3B` GGUF. The local
 model has architecture `qwen4exp`, hidden 2048, 40 trunk layers plus one MTP
@@ -184,21 +184,26 @@ noise.
 
 For MoE models such as 26B-A4B, the local fitter only sees the shared
 `ffn_down`; use the Aevonix starter or extend the fitter for expert tensors.
+For `qwen35moe` and `qwen4exp`, the fitter stacks the routed 3D `ffn_down_exps`
+delta into one shared output direction (`combined_mlp_out`), matching the
+combined-MLP graph hook in the llama.cpp patch; it does not fit a separate basis
+per expert.
 
 ## Expanding to other local models
 
 What the adapter can represent is decided by two things: the GGUF architecture
-allowed by the patched runtime/converter, and whether the site is a 2D matrix
-output reached through `build_lora_mm`. The local fitter now handles every
-wired llama.cpp site; other architectures need a small runtime patch (AGPL,
-kept in `llama.cpp-build`) before their `profile.gguf` can load.
+allowed by the patched runtime/converter, and whether the site is a matrix
+output reached through `build_lora_mm` or a supported combined-output graph
+hook. The local fitter handles every wired llama.cpp site; other architectures
+need a small runtime patch (AGPL, kept in `llama.cpp-build`) before their
+`profile.gguf` can load.
 
 | Local model / architecture | Hidden | Current status | Needed to refit |
 | --- | ---: | --- | --- |
 | Gemma 4 E2B/E4B/12B/31B (`gemma4`) | 1536-5376 | Wired and fitted | Already supported; existing pairs local |
 | Qwen3.8-27B (`qwen35`) | 5120 | Wired; no local adapter | Download an edited Qwen3.8 GGUF (or use an existing local copy) and fit. Upstream starter `qwen38-27b-v1` has 129 sites: embedding + 64 attention + 64 MLP. |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired for attention/shared MLP/PLE; routed experts excluded | Fit/sweep 2D sites, or add a combined-MLP graph hook for routed experts. |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired for attention/shared MLP; routed experts excluded | Fit/sweep 2D sites, or add combined-MLP coverage. |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | Wired for attention/shared MLP/PLE and combined routed-expert output | Fit/sweep all 122 sites from a matching stock/edited pair. |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired for attention/shared MLP and combined routed-expert output | Fit/sweep all 121 sites from a matching stock/edited pair. |
 | Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | Wired for standard dense sites | Needs a matching stock/edited pair (local TheDrummer models are already RP/uncensored). |
 | Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired for standard dense sites | Verify matching base revision and fit/sweep an edited pair. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
@@ -224,35 +229,39 @@ Prefer matching the stock quantisation. The local stock is Unsloth
 about 58 GB total, while a Q4 edit against the local stock is a 17-20 GB
 download but may retain quantisation noise. Check disk and ask before either.
 
-### Qwen4-35B-A3B: wired for 2D sites; routed experts remain partial
+### Qwen4-35B-A3B: wired for all writer sites
 
 The local Qwen4-35B-A3B GGUF is `qwen4exp`, hidden 2048, 41 blocks (40 trunk +
 1 MTP), 256 routed experts (`expert_used_count` 8) and shared expert width 512.
-`--list-sites` shows the representable 2D writers:
+`--list-sites` shows 122 usable sites:
 
 - 10 full-attention `attn_output` (layers 3, 7, ..., 39)
 - 30 linear-attention `ssm_out`
 - 40 shared-expert `ffn_down_shexp`
+- 40 routed-expert `ffn_down_exps` (3D `[512, 2048, 256]`, one shared basis)
 - 1 `ple_value` (layer 1) and 1 `token_embd`
 
-The routed expert `ffn_down_exps` is a 3D `[hidden, 512, 256]` tensor and is not
-representable by the current 2D per-site adapter. The upstream SGLang Qwen4
-profile instead applies one shared rank-1 basis to the combined MLP writer and
-covers text embeddings and PLE as well; its format and pinned model differ from
-the local GGUF.
+The routed `ffn_down_exps` tensor is 3D, so the adapter stores one rank-1 basis
+per layer (`combined_mlp_out`) fitted from the stacked expert deltas. The
+runtime applies that projection to the combined routed-MLP output before the
+shared expert is added. This mirrors the upstream SGLang Qwen4 writer-group
+idea, but uses the local llama.cpp adapter format and shared-expert site
+separately; the upstream pinned model and format differ from the local GGUF.
 
-CalicoAlign now implements the 2D-site path:
+CalicoAlign implements the full writer path:
 
 1. `patch/flashalign.patch` allows `LLM_ARCH_QWEN4EXP` / `LLM_ARCH_QWEN35MOE`
-   and accepts `.ssm_out.weight`, `.ffn_down_shexp.weight` and (for Qwen4)
-   `.ple_value.weight` alongside the standard attention sites. The existing
-   `build_lora_mm` hooks cover `wo`, `ssm_out`, `ffn_down_shexp` and
-   `ple_value`; routed experts remain unchanged.
-2. The converter emits targets for `ffn_down_shexp` and `ple_value` and accepts
-   both MoE architectures.
-3. Fit shared-expert + attention sites with the fitter, then sweep. Expect a
-   partial behavioral fit: routed-expert edits are not represented unless a
-   combined-MLP graph hook is added.
+   and accepts `.ssm_out.weight`, `.ffn_down_shexp.weight`,
+   `.ffn_down_exps.weight` and (for Qwen4) `.ple_value.weight` alongside the
+   standard attention sites. The existing `build_lora_mm` hooks cover `wo`,
+   `ssm_out`, `ffn_down_shexp` and `ple_value`; `ffn_down_exps` is applied by a
+   combined-output hook after `build_moe_ffn`.
+2. The converter emits targets for `ffn_down_shexp`, `ffn_down_exps` and
+   `ple_value` and accepts both MoE architectures. Shape validation accepts the
+   3D `ffn_down_exps` tensor with hidden width in dimension 1.
+3. Fit all sites from a same-quant stock/edited pair, convert, then sweep. A
+   routed-expert fit is still an approximation: one shared direction models all
+   256 experts in that layer.
 
 Candidate local model pair: the current stock is Unsloth
 `Qwen4-35B-A3B-UD-Q4_K_M` (35.18 GB across two shards). Hugging Face has

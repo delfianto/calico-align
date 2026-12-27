@@ -90,6 +90,13 @@ def test_read_profile_maps_moe_and_ple_sites(tmp_path):
                 "rank": 1,
                 "scale": 0.5,
             },
+            {
+                "layer": 3,
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.3.mlp.experts.down_proj",
+                "rank": 1,
+                "scale": 0.5,
+            },
         ],
     )
 
@@ -98,6 +105,7 @@ def test_read_profile_maps_moe_and_ple_sites(tmp_path):
     assert [target for target, _q, _scale in items] == [
         "blk.3.ffn_down_shexp.weight",
         "blk.1.ple_value.weight",
+        "blk.3.ffn_down_exps.weight",
     ]
 
 
@@ -115,6 +123,8 @@ def test_supported_architectures_are_selected_and_validated():
     q = np.zeros((1, 4), dtype=np.float32)
     validate_architecture_sites("llama", [("blk.0.attn_output.weight", q, 0.5)])
     validate_architecture_sites("qwen4exp", [("blk.1.ple_value.weight", q, 0.5)])
+    validate_architecture_sites("qwen4exp", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("qwen35moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     try:
         validate_architecture_sites("llama", [("blk.0.ssm_out.weight", q, 0.5)])
     except ValueError as exc:

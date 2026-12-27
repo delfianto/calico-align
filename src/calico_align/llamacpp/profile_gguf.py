@@ -48,12 +48,14 @@ ALLOWED_TARGETS = {
         "attn_output.weight",
         "ssm_out.weight",
         "ffn_down_shexp.weight",
+        "ffn_down_exps.weight",
     ),
     "qwen4exp": (
         "token_embd.weight",
         "attn_output.weight",
         "ssm_out.weight",
         "ffn_down_shexp.weight",
+        "ffn_down_exps.weight",
         "ple_value.weight",
     ),
 }
@@ -193,6 +195,11 @@ def read_profile(path: str | Path) -> Profile:
         ):
             target = f"blk.{layer}.ffn_down_shexp.weight"
         elif (
+            kind == "combined_mlp_out"
+            and tensor == f"model.language_model.layers.{layer}.mlp.experts.down_proj"
+        ):
+            target = f"blk.{layer}.ffn_down_exps.weight"
+        elif (
             kind == "ple_value_out"
             and tensor == f"model.language_model.layers.{layer}.ple.value_proj.weight"
         ):
@@ -271,8 +278,15 @@ def convert(
             tensor = tensors.get(target)
             if tensor is None:
                 raise ValueError("Model lacks " + target)
-            width = int(tensor.shape[0] if target == "token_embd.weight" else tensor.shape[1])
-            if len(tensor.shape) != 2 or width != q.shape[1]:
+            if target.endswith(".ffn_down_exps.weight"):
+                if len(tensor.shape) != 3:
+                    raise ValueError("Model shape mismatch at " + target)
+                width = int(tensor.shape[1])
+            else:
+                if len(tensor.shape) != 2:
+                    raise ValueError("Model shape mismatch at " + target)
+                width = int(tensor.shape[0] if target == "token_embd.weight" else tensor.shape[1])
+            if width != q.shape[1]:
                 raise ValueError("Model shape mismatch at " + target)
     architecture = architecture or "qwen35"
     if architecture not in SUPPORTED_ARCHITECTURES:

@@ -27,10 +27,12 @@ Changes after the base snapshot are recorded here and in normal git history:
 - Moved into the `calico_align` `src/` package, reformatted to the project ruff
   config, added type annotations, and exposed a `calico-align` console script.
 - Added architecture/site support for `llama`, `muse-glimmer`, `qwen35moe` and
-  `qwen4exp`, including shared-expert `ffn_down_shexp` and Qwen4 `ple_value`
-  mappings in the converter and fitter.
-- Local llama.cpp patch extension mirrors the new architecture/site allow-list;
-  see `delfianto/llama.cpp-build`.
+  `qwen4exp`, including shared-expert `ffn_down_shexp`, Qwen4 `ple_value` and
+  combined routed-expert `ffn_down_exps` (`combined_mlp_out`) mappings in the
+  converter and fitter.
+- Local llama.cpp patch extension mirrors the new architecture/site allow-list
+  and applies the routed-expert projection to the combined MoE output; see
+  `delfianto/llama.cpp-build`.
 
 ## Integrating upstream changes
 

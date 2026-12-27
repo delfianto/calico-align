@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Fit a rank-1 FlashAlign projection from a stock/edited GGUF pair.
 
-The llama.cpp FlashAlign adapter and Aevonix converter support the `gemma4`
-and dense `qwen35` GGUF architectures. For each selected output site this
-computes
+The llama.cpp FlashAlign adapter and Aevonix converter support `gemma4`,
+`llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and `qwen4exp` GGUF
+architectures. For each selected output site this computes
     D = W_stock - W_edited
 and takes the dominant output-space direction of D as the removed direction.
 For a pure abliteration edit D is approximately c * r * (r^T W), so the same
 projection applied to the stock weights approximates the edited model.
 
+For MoE architectures the fused `ffn_down_exps` site stacks every routed
+expert's down-projection delta and writes one shared basis applied to the
+combined routed-MLP output (`combined_mlp_out`).
+
 This is an approximate fit, not an Aevonix profile. It prints the fraction of
 each delta captured by the rank-1 term so you can judge the result. Use
---list-sites to inspect any GGUF layout, including models such as qwen4exp
-that the current llama.cpp runtime and converter do not wire yet.
+--list-sites to inspect any mapped GGUF layout.
 """
 
 import argparse
@@ -79,11 +82,17 @@ ARCH_SPECS = {
             },
         },
     },
-    # MoE layouts: attention/SSM outputs plus the shared-expert down projection.
-    # Routed expert tensors (ffn_down_exps) are 3D and remain inspect-only.
+    # MoE layouts: attention/SSM outputs, the shared-expert down projection
+    # and the routed experts' combined output projection.
     "qwen35moe": {
         "wired": True,
-        "default_sites": ("token_embd", "attn_output", "ssm_out", "ffn_down_shexp"),
+        "default_sites": (
+            "token_embd",
+            "attn_output",
+            "ssm_out",
+            "ffn_down_shexp",
+            "ffn_down_exps",
+        ),
         "sites": {
             "token_embd": {
                 "site": "embedding_out",
@@ -104,7 +113,7 @@ ARCH_SPECS = {
                 "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
             },
             "ffn_down_exps": {
-                "site": "mlp_out",
+                "site": "combined_mlp_out",
                 "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
                 "fused": True,
             },
@@ -117,6 +126,7 @@ ARCH_SPECS = {
             "attn_output",
             "ssm_out",
             "ffn_down_shexp",
+            "ffn_down_exps",
             "ple_value",
         ),
         "sites": {
@@ -143,7 +153,7 @@ ARCH_SPECS = {
                 "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
             },
             "ffn_down_exps": {
-                "site": "mlp_out",
+                "site": "combined_mlp_out",
                 "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
                 "fused": True,
             },
@@ -194,7 +204,7 @@ def tensor_layer_and_kind(name: str) -> tuple[int, str] | None:
 def available_sites(
     model: dict[str, Any], selected: set[str] | None = None
 ) -> list[tuple[str, int, str]]:
-    """Return [(tensor_name, layer, kind)] for usable 2D site tensors."""
+    """Return [(tensor_name, layer, kind)] for usable output site tensors."""
     spec = ARCH_SPECS.get(model["arch"])
     if spec is None:
         return []
@@ -210,7 +220,9 @@ def available_sites(
             continue
         if model["trunk_layers"] is not None and layer >= model["trunk_layers"]:
             continue
-        if len(model["tensors"][name].shape) != 2:
+        fused = bool(spec["sites"][kind].get("fused"))
+        dims = len(model["tensors"][name].shape)
+        if dims != (3 if fused else 2):
             continue
         rows.append((name, layer, kind))
     rows.sort(key=lambda row: (row[1], row[2], row[0]))
@@ -240,6 +252,28 @@ def top_direction(
             raise RuntimeError("degenerate delta")
         vector /= norm
     projected = delta.T @ vector
+    sigma = float(np.linalg.norm(projected))
+    return vector, sigma
+
+
+def top_direction_fused(
+    delta: np.ndarray, iterations: int = 40, seed: int = 12345
+) -> tuple[np.ndarray, float]:
+    """Dominant left singular vector of stacked expert deltas, shape [E, out, in]."""
+    if delta.ndim != 3:
+        raise ValueError("fused delta must have shape [experts, out, in]")
+    out_dim = delta.shape[1]
+    rng = np.random.default_rng(seed)
+    vector = rng.standard_normal(out_dim).astype(np.float32)
+    vector /= np.linalg.norm(vector)
+    for _ in range(iterations):
+        projected = np.einsum("eoi,o->ei", delta, vector, optimize=True)
+        vector = np.einsum("eoi,ei->o", delta, projected, optimize=True)
+        norm = np.linalg.norm(vector)
+        if not np.isfinite(norm) or norm == 0:
+            raise RuntimeError("degenerate delta")
+        vector /= norm
+    projected = np.einsum("eoi,o->ei", delta, vector, optimize=True)
     sigma = float(np.linalg.norm(projected))
     return vector, sigma
 
@@ -382,12 +416,32 @@ def main(argv: Sequence[str] | None = None) -> None:
     for name, layer, kind in rows:
         site_spec = spec["sites"][kind]
         is_embedding = bool(site_spec.get("embedding"))
+        fused = bool(site_spec.get("fused"))
         ws = dequant(stock[name])
         wa = dequant(abliterated[name])
         if ws.shape != wa.shape:
             print(f"skip {name}: shape {ws.shape} != {wa.shape}")
             continue
-        if is_embedding:
+        if fused:
+            if ws.ndim != 3:
+                print(f"skip {name}: expected 3D fused tensor, got {ws.shape}")
+                continue
+            if ws.shape[1] != hidden:
+                print(f"skip {name}: output width {ws.shape[1]} != {hidden}")
+                continue
+            delta = ws - wa
+            frob = float(np.linalg.norm(delta))
+            if frob == 0.0:
+                print(f"skip {name}: zero delta")
+                continue
+            try:
+                direction, sigma = top_direction_fused(delta)
+            except RuntimeError as exc:
+                print(f"skip {name}: {exc}")
+                continue
+            projected = np.einsum("eoi,o->ei", ws, direction, optimize=True)
+            denom = float(np.linalg.norm(projected))
+        elif is_embedding:
             if ws.shape[1] != hidden:
                 print(f"skip {name}: output width {ws.shape[1]} != {hidden}")
                 continue

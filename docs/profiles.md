@@ -41,8 +41,10 @@ projection selected per request:
 - Site support: dense `attn_output`/`ffn_down` for `gemma4`, `llama` and
   `muse-glimmer`; Qwen hybrid `token_embd`/`ssm_out` for `qwen35`,
   `qwen35moe` and `qwen4exp`; shared-expert `ffn_down_shexp` for
-  `qwen35moe`/`qwen4exp`; and `ple_value` for `qwen4exp`. Routed 3D expert
-  tensors remain outside the per-site adapter.
+  `qwen35moe`/`qwen4exp`; combined routed-expert output `ffn_down_exps` for
+  `qwen35moe`/`qwen4exp`; and `ple_value` for `qwen4exp`. Routed experts use
+  one shared basis per layer applied to the combined MLP output, not one basis
+  per expert.
 - Upstream `91ac473` added a separate pinned SGLang `qwen4exp` backend for
   `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, TP/EP=2 on
   two 95 GiB GPUs). It uses a different writer-groups profile format and does
@@ -102,7 +104,7 @@ manifest and tensors next to it.
 The projection is tied to the model's hidden width, so the E2B profile cannot
 load on any other size. Each model needs its own fit. The llama.cpp patch and
 converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
-`qwen4exp`; the local fitter maps the representable 2D sites for all of them:
+`qwen4exp`; the local fitter maps every usable output site for all of them:
 
 | Model | Hidden | Blocks | Fit status |
 | --- | ---: | ---: | --- |
@@ -112,8 +114,8 @@ converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
 | Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
 | Gemma 4 31B | 5376 | 60 | fitted locally, 58 sites (Q8 vs Q8) |
 | Qwen3.8-27B (`qwen35`) | 5120 | 64 (+1 MTP) | wired; fitter ready, no adapter tracked |
-| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP; no adapter tracked |
-| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + PLE; routed experts excluded; no adapter tracked |
+| Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + combined routed-expert output; no adapter tracked |
+| Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | wired for attention + shared MLP + combined routed-expert output + PLE; no adapter tracked |
 | Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | wired; needs matching edited pair, no adapter tracked |
 | Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; needs matching edited pair, no adapter tracked |
 
@@ -323,16 +325,16 @@ Observed sequence with the fitted profile:
 ## Qwen4
 
 The local `qwen4exp` path is wired in the CalicoAlign patch and converter.
-Qwen4-35B-A3B exposes 82 usable 2D sites (10 `attn_output`, 30 `ssm_out`, 40
-shared-expert `ffn_down_shexp`, plus `ple_value` and `token_embd`) and can be
-fit/converted now. Routed `ffn_down_exps` is 3D and is not representable by the
-current per-site adapter, so an initial fit is partial unless a combined-MLP
-writer hook is added later.
+Qwen4-35B-A3B exposes 122 usable sites (10 `attn_output`, 30 `ssm_out`, 40
+shared-expert `ffn_down_shexp`, 40 routed-expert `ffn_down_exps`, plus
+`ple_value` and `token_embd`) and can be fit/converted now. The routed 3D
+`ffn_down_exps` writer is fitted as one shared basis per layer and applied to
+the combined routed-MLP output by the llama.cpp graph hook.
 
 Upstream `91ac473` does have an SGLang `qwen4exp` backend, but it is pinned to
 `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts) and a
 writer-groups profile format at TP/EP=2 on two 95 GiB GPUs. It cannot load this
 local `Qwen4-35B-A3B` GGUF (hidden 2048, 40 trunk layers); use the local
 CalicoAlign adapter path instead. See
-[refit.md](refit.md#expanding-to-other-local-models) for remaining work
-(combined routed-expert MLP coverage and fitting/sweeps).
+[refit.md](refit.md#expanding-to-other-local-models) for fitting/sweeps from a
+matching stock/edited pair.
