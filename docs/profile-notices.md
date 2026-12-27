@@ -1,5 +1,7 @@
 # FlashAlign profile notices
 
+Documentation index: [README.md](README.md).
+
 `artifacts/` contains FlashAlign profile artifacts, not the FlashAlign runtime.
 This is not legal advice; keep the source declarations with any redistributed
 profile.

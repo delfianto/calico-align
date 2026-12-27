@@ -134,10 +134,12 @@ tests/
   test_scale_test.py    logprob parsing
 
 docs/
+  README.md             documentation index and current short status
+  profiles.md           runtime support, artifact catalog, runner/hot-load usage
+  refit.md              fitting workflow, pair rules, current fit/sweep results
+  research.md           upstream survey, historical cases, rank-r/advanced notes
   upstream.md           pinned upstream commit, imported files, sync workflow
-  notice.md             AGPL attribution, ported MIT code, dependencies
-  profiles.md           profile/runtime notes, qwen4 notes
-  refit.md              fitting methods, model expansion research
+  notice.md             AGPL attribution, ported MIT code, dependencies, terms
   profile-notices.md    per-profile source/model licences
 
 licenses/

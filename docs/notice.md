@@ -1,5 +1,7 @@
 # Notices
 
+Documentation index: [README.md](README.md).
+
 ## FlashAlign attribution
 
 This repository contains code derived from
@@ -41,3 +43,29 @@ The Python tooling expects:
 
 These dependencies are not vendored in this repository. Model weights, profile
 artifacts, and llama.cpp binaries retain their own terms.
+
+## Licensing summary
+
+This is not legal advice.
+
+| Component | Terms |
+| --- | --- |
+| FlashAlign software (patch, converter, runtime) | AGPL-3.0-only, copyright Aevonix; commercial licence available |
+| `llama.cpp` | MIT; the patch keeps `LICENSE.llama.cpp` |
+| CalicoAlign code (fitter, probe, synthetic, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
+| `llama-profile` YAML/config | MIT (its root `LICENSE`) |
+| Aevonix 26B-A4B starter profile | Apache-2.0 (`artifacts/gemma4-26b-a4b-v1/LICENSE`) |
+| Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
+| WWTCyberLab E2B/E4B edits | card declares `gemma` |
+| Huihui 12B edit, Wangzhang 31B edit | Apache-2.0 |
+| Qwen3.8 / Qwen4 / Muse Glimmer stock and edits | Apache-2.0 |
+| Ornith stock and edit | MIT |
+| Llama 3.1 stock and edit | Llama 3.1 Community Licence |
+
+AGPL is a network copyleft licence: if users interact with a modified covered
+program over a network, they must be offered the corresponding source. Running
+it privately does not trigger distribution obligations; shipping a patched
+binary, container, or hosted service does. A commercial option is available for
+closed-source integration or terms AGPL does not suit. See also
+[profile-notices.md](profile-notices.md) for per-artifact source pins and
+declarations.

@@ -1,5 +1,7 @@
 # Upstream provenance
 
+Documentation index: [README.md](README.md).
+
 `calico-align` is a narrow, independently maintained AGPL-3.0-only companion to
 the FlashAlign work used by the `llama-profile` repository. It is based on
 Aevonix FlashAlign, but keeps only the llama.cpp converter surface needed here
