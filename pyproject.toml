@@ -14,6 +14,10 @@ dependencies = [
 
 [project.scripts]
 calico-align = "calico_align.llamacpp.profile_gguf:main"
+calico-fit-profile = "calico_align.llamacpp.fit_profile:main"
+calico-probe = "calico_align.llamacpp.probe:main"
+calico-synthetic = "calico_align.llamacpp.synthetic:main"
+calico-scale-test = "calico_align.llamacpp.scale_test:main"
 
 [dependency-groups]
 dev = [

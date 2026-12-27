@@ -41,6 +41,9 @@ converter or profile format:
 
 The llama.cpp C++ patch is maintained separately in
 [`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build).
-The local fitter and profiles remain in the MIT
+The llama.rs runner profiles and model configuration remain in the MIT
 [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile)
-repository and must not include AGPL code from this repo.
+repository. The FlashAlign-related fitter, probe, synthetic fixture, scale-test,
+and adapter artifacts were ported here from that repository; the ported code
+retains its MIT provenance (see [`notice.md`](notice.md) and
+[`../licenses/mit-llama-profile.txt`](../licenses/mit-llama-profile.txt)).

@@ -45,11 +45,27 @@ src/
     __main__.py
     llamacpp/
       profile_gguf.py   standard profile -> native GGUF adapter converter
+      fit_profile.py    rank-1 stock/edited GGUF profile fitter
+      probe.py          four-prompt behaviour/scale probe
+      synthetic.py      synthetic fixture profile generator
+      scale_test.py     cache/scale exercise against llama-server
+artifacts/              small tracked adapter GGUF/profile bundles
+  gemma4-e2b/ ...
+  gemma4-26b-a4b-v1/
+  ...
+scripts/
+  sweep-model.sh        host sweep helper (run from llama-profile cwd)
 tests/
   test_profile_gguf.py
 docs/
   upstream.md           pinned upstream commit, provenance, sync workflow
   notice.md             attribution, AGPL and dependency notices
+  profiles.md           FlashAlign profile/runtime notes
+  refit.md              fitting and extension research
+  profile-notices.md    model-source and profile-artifact notices
+licenses/
+  apache-2.0.txt        Apache-2.0 text for profile data
+  mit-llama-profile.txt MIT text for code ported from llama-profile
 pyproject.toml          uv project, ruff, basedpyright, pytest config
 uv.lock                 locked dependencies
 .python-version         pinned Python (3.15)
@@ -57,6 +73,8 @@ LICENSE                 AGPL-3.0-only
 ```
 
 ## Usage
+
+Convert a profile:
 
 ```sh
 uv run calico-align \
@@ -66,10 +84,29 @@ uv run calico-align \
   --model /path/to/runtime-model.gguf
 ```
 
-Equivalent module invocation: `uv run python -m calico_align ...`.
+Fit a profile from a stock/edited GGUF pair, or inspect a GGUF layout:
+
+```sh
+uv run calico-fit-profile \
+  --stock /path/to/stock.gguf \
+  --abliterated /path/to/edited.gguf \
+  --out artifacts/my-model-fit \
+  --name my-model-fit
+
+uv run calico-fit-profile --stock /path/to/model.gguf --list-sites
+```
+
+Other entry points:
+
+- `uv run calico-probe` — probe a running server at selected scales.
+- `uv run calico-scale-test` — exercise scale/cache isolation.
+- `uv run calico-synthetic` — build a synthetic fixture profile.
+- `uv run python -m calico_align ...` — module invocation for the converter.
 
 The matching llama.cpp runtime patch is maintained in `llama.cpp-build`; the
-fitter and tracked adapters are in `llama-profile`.
+llama.rs runner profiles remain in `llama-profile`. The `artifacts/` directory
+keeps the small adapter bundles that were previously tracked under
+`llama-profile/flashalign/`; `/srv/models/flashalign` points here.
 
 ## Development
 

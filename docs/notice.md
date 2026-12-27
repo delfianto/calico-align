@@ -14,9 +14,25 @@ This repository contains code derived from
 `calico-align` is not affiliated with, sponsored by, or endorsed by Aevonix.
 No FlashAlign or Aevonix artwork, wordmark, or logo is included here.
 
+## Ported local code
+
+The fitter, probe, synthetic-fixture generator, scale test, and sweep helper
+were ported from [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile),
+which distributes its original code under the MIT licence (see
+[`../licenses/mit-llama-profile.txt`](../licenses/mit-llama-profile.txt)).
+They are maintained here under the repository's AGPL-3.0-only licence with
+upstream MIT provenance retained.
+
+## Profile artifacts
+
+Small adapter bundles and their model-source licence notices live under
+`artifacts/`. Per-model source attribution and terms are recorded in
+[`profile-notices.md`](profile-notices.md); Apache-2.0 text for profile data is
+in [`../licenses/apache-2.0.txt`](../licenses/apache-2.0.txt).
+
 ## Dependencies
 
-The converter expects Python with:
+The Python tooling expects:
 
 - `numpy` (BSD-3-Clause)
 - llama.cpp's `gguf-py` module (MIT), provided externally via `--gguf-python`
