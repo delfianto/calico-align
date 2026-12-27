@@ -54,7 +54,7 @@ if [ "$ok" != 1 ]; then
   exit 1
 fi
 
-uv run --project "$project_root" calico-probe \
+"$project_root/scripts/run.sh" probe \
   --base http://127.0.0.1:8080 \
   --scales 0,0.5,0.7,1.0 \
   --max-tokens 180 \

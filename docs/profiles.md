@@ -121,12 +121,12 @@ transpose so the basis lives in the hidden output space).
 Inspect available sites on any local GGUF before fitting:
 
 ```sh
-PYTHONPATH=/path/to/llama.cpp/gguf-py uv run calico-fit-profile \
+scripts/run.sh fit \
   --stock /srv/models/unsloth/Qwen3.8-27B-UD-Q4_K_XL.gguf --list-sites
 ```
 
 ```sh
-PYTHONPATH=/path/to/llama.cpp/gguf-py uv run calico-fit-profile \
+scripts/run.sh fit \
   --stock /srv/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf \
   --abliterated /srv/models/mradermacher/gemma-4-E4B-it-abliterated.Q8_0.gguf \
   --out artifacts/gemma4-e4b-abliterated-fit \
@@ -147,20 +147,18 @@ Convert the result to the native adapter container with CalicoAlign's
 `calico-align` converter:
 
 ```sh
-uv run calico-align \
+scripts/run.sh convert \
   --profile artifacts/gemma4-e4b-abliterated-fit \
   --output artifacts/gemma4-e4b-abliterated-fit/profile.gguf \
-  --gguf-python /path/to/llama.cpp/gguf-py \
   --model /srv/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
 ```
 
 For 26B-A4B, skip the fit and convert Aevonix's starter profile:
 
 ```sh
-uv run calico-align \
+scripts/run.sh convert \
   --profile /path/to/upstream/FlashAlign/profiles/gemma4-26b-a4b-v1 \
   --output artifacts/gemma4-26b-a4b-v1/profile.gguf \
-  --gguf-python /path/to/llama.cpp/gguf-py \
   --model /srv/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
 ```
 

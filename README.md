@@ -54,6 +54,7 @@ artifacts/              small tracked adapter GGUF/profile bundles
   gemma4-26b-a4b-v1/
   ...
 scripts/
+  run.sh                uv-backed dispatcher for all tools below
   sweep-model.sh        host sweep helper (run from llama-profile cwd)
 tests/
   test_profile_gguf.py
@@ -74,30 +75,34 @@ LICENSE                 AGPL-3.0-only
 
 ## Usage
 
-Convert a profile:
+The recommended entry point is `scripts/run.sh`, which uses the uv project
+environment from any working directory and auto-detects the local `gguf-py`
+path (override with `CALICO_GGUF_PYTHON`):
 
 ```sh
-uv run calico-align \
+scripts/run.sh convert \
   --profile /path/to/profile \
   --output /path/to/profile.gguf \
-  --gguf-python /path/to/llama.cpp/gguf-py \
   --model /path/to/runtime-model.gguf
-```
 
-Fit a profile from a stock/edited GGUF pair, or inspect a GGUF layout:
-
-```sh
-uv run calico-fit-profile \
+scripts/run.sh fit \
   --stock /path/to/stock.gguf \
   --abliterated /path/to/edited.gguf \
   --out artifacts/my-model-fit \
   --name my-model-fit
 
-uv run calico-fit-profile --stock /path/to/model.gguf --list-sites
+scripts/run.sh fit --stock /path/to/model.gguf --list-sites
+scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
+scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 ```
 
-Other entry points:
+Commands: `convert`/`align`, `fit`, `probe`, `synthetic`, `scale-test`,
+`sweep`, and `python` (run Python in the project environment).
 
+Direct uv/console entry points are also available:
+
+- `uv run calico-align` — convert a profile to native GGUF adapter format.
+- `uv run calico-fit-profile` — fit or inspect a GGUF layout.
 - `uv run calico-probe` — probe a running server at selected scales.
 - `uv run calico-scale-test` — exercise scale/cache isolation.
 - `uv run calico-synthetic` — build a synthetic fixture profile.
