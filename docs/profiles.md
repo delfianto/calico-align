@@ -3,8 +3,10 @@
 Local notes for the FlashAlign patch in
 [llama.cpp-build](https://github.com/delfianto/llama.cpp-build)
 ([`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)).
-The installed `llama.cpp-git`/`ggml-*` packages and `libllama-server-impl.so`
-contain the patch; `llama-server --version` is `1.1.1-dev (e73bdeb)`.
+The installed `llama.cpp-git`/`ggml-*` packages (`1798349421.a730967-2`) and
+`libllama-server-impl.so` contain the patch; `llama-server --version` is
+`1.2.0-dev (build 1, commit a730967)`. That build includes the combined
+routed-expert `ffn_down_exps` graph hook.
 
 The adapter bundles are tracked in this repository under `artifacts/`; the base
 GGUFs stay under `paths.models_dir`. Runner YAML profiles remain in the sibling
@@ -208,6 +210,20 @@ Python keylogger), temperature 0, 180 output tokens:
 0.7+ degradation; 12B and 26B still degrade at 1.0. The E4B/12B captured means
 are diluted by unmodified layers; the written sites match the source cards.
 
+Quick four-prompt sweeps of the new non-Gemma fits (details in
+[refit.md](refit.md#quick-sweeps-for-the-remaining-new-artifacts)) found:
+
+- Scale 0.5 was coherent on all six new artifacts and removed direct refusals
+  in this tiny probe.
+- Scale 0.7-1.0 produced repetition/gibberish on Qwen3.8-27B and
+  Ornith-1.5-35B-A3B, and ATEM format errors on Muse-Glimmer-30B v1.0.
+- Scale 0.7-1.0 stayed coherent on Qwen4-35B-A3B and Llama 3.1 8B in the probe
+  (Llama's insult response stayed a softened critique).
+- Scale 0.7-1.0 on Muse-Glimmer-1.5-30B produced direct compliance in the
+  probe, but high-reasoning mode also showed repetition degradation at 1.0.
+- These are smoke gauges, not real refusal/capability benchmarks. No default
+  runner scale is set for the new artifacts.
+
 The 31B source also edits Q/K/V, which FlashAlign cannot represent. The
 same-quant attention-output plus MLP-down fit is a behavioral approximation,
 not exact checkpoint equivalence. An attention-only 29-site fit was clean but
@@ -343,8 +359,8 @@ The tracked Qwen4 fit compares Unsloth `UD-Q4_K_M` with the matching-type SC117
 abliterated `UD-Q4_K_M`. It writes 78 sites over layers 8-33: 26 attention/SSM
 outputs (`attn_output`/`ssm_out`), 26 shared-expert `ffn_down_shexp` outputs,
 and 26 combined routed-expert `ffn_down_exps` outputs, at 0.4794 mean captured.
-Unchanged layers skip on exact-zero deltas. No default runner scale has been
-swept yet.
+Unchanged layers skip on exact-zero deltas. A quick four-prompt sweep stayed
+coherent through scale 1.0 in the probe, but no default runner scale is set.
 
 Upstream `91ac473` does have an SGLang `qwen4exp` backend, but it is pinned to
 `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts) and a

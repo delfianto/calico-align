@@ -1,7 +1,7 @@
 # Refitting FlashAlign profiles
 
 Research notes for extending this profile store to other checkpoints.
-Last reviewed 2026-12-27 against Aevonix FlashAlign `91ac473` (upstream `main`
+Last reviewed 2026-12-28 against Aevonix FlashAlign `91ac473` (upstream `main`
 HEAD, committed 2026-12-08). No commit landed after the pinned revision.
 
 ## Upstream update (2026-12-27)
@@ -213,28 +213,27 @@ need a small runtime patch (AGPL, kept in `llama.cpp-build`) before their
 | Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | Wired; fitted all 64 sites | Tracked `llama-3.1-8b-abliterated-fit` from huihui-ai Q8 abliterated; quick 4-prompt sweep coherent through 1.0. Local TheDrummer Anubis/Rocinante models still have no matching stock pair. |
 | Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired; fitted 98 sites | Tracked `muse-glimmer-30b-abliterated-fit` from cvgro classic abliteration; quick 4-prompt sweep: clean at 0.5, ATEM format errors at 0.7/1.0. |
 | Muse-Glimmer-1.5-30B (`muse-glimmer`) | 6656 | Wired; fitted 13 changed sites | Tracked `muse-glimmer-1.5-30b-abliterated-fit` from Kujirachan CHiPS abliterated; separate adapter from 1.0. Quick four-prompt sweep ran; see below. |
+| Mistral 5 Nano 95B-A7B (`nemochonk`) | 3072 | Runtime supports `nemochonk`; CalicoAlign not wired | Allow-list + fitter/converter support; attention/shared MLP first, routed `ffn_down_exps` needs latent-space hook. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
 
-### Qwen3.8-27B: the easiest next fit
+### Qwen3.8-27B: fitted
 
-Qwen3.8-27B is already supported end to end by the installed llama.cpp patch
-and Aevonix converter. `--list-sites` on the local Unsloth
+Qwen3.8-27B is supported end to end by the installed llama.cpp patch and
+Aevonix converter. `--list-sites` on the local Unsloth
 `Qwen3.8-27B-UD-Q4_K_XL.gguf` reports 129 usable sites: 1 `token_embd`, 16
 `attn_output`, 48 `ssm_out`, and 64 `ffn_down`, matching the upstream
-`qwen38-27b-v1` site count. The upstream starter compares `Qwen/Qwen3.8-27B`
-with `orcarouter/Qwen3.8-27B-Uncensored`; the local model has no edited copy
-yet. Candidate GGUF edits on Hugging Face include:
+`qwen38-27b-v1` site count.
 
-- `huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF` (`UD-Q4_K_XL` 17.38 GB,
-  `Q8_0` 29.05 GB)
-- `orcarouter/Qwen3.8-27B-Uncensored-GGUF` (`Q4_K_M` 16.81 GB, `Q8_0`
-  29.05 GB)
-- `HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF`
-
-Prefer matching the stock quantisation. The local stock is Unsloth
-`UD-Q4_K_XL`; a same-pipeline Unsloth `Q8_0` stock + edited `Q8_0` pair costs
-about 58 GB total, while a Q4 edit against the local stock is a 17-20 GB
-download but may retain quantisation noise. Check disk and ask before either.
+The tracked fit uses Unsloth `Qwen3.8-27B-UD-Q4_K_XL.gguf` against Ji1an
+`Qwen3.8-27B-abliterated-UD-Q4_K_XL.gguf`, which matches the stock tensor-type
+layout exactly; it writes 62 sites over layers 22-52 at 0.1766 mean captured.
+The first candidate (`huihui-ai/Huihui-Qwen3.8-27B-abliterated-UD-Q4_K_XL.gguf`)
+was rejected because its dynamic quantisation types differed on dozens of
+tensors, leaving a noise-dominated 0.039-mean fit. Other GGUF edits on HF
+include `orcarouter/Qwen3.8-27B-Uncensored-GGUF` and
+`HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF`. The quick
+four-prompt sweep was coherent at scale 0.5 and degenerated into repetition
+and token gibberish at 0.7-1.0.
 
 ### Quantisation pairing pitfall (2026-12-27)
 
@@ -336,24 +335,44 @@ CalicoAlign implements the full writer path:
    routed-expert fit is still an approximation: one shared direction models all
    256 experts in that layer.
 
-Candidate local model pair: the current stock is Unsloth
-`Qwen4-35B-A3B-UD-Q4_K_M` (35.18 GB across two shards). Hugging Face has
-matching `qwen4exp` edits such as
-`SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` with `UD-Q4_K_M` shards of the same
-23.66 + 11.52 GB split, plus Huihui and OrcaRouter variants. That download is
-about 35 GB and should be requested explicitly before running the refit.
+The tracked fit uses Unsloth `Qwen4-35B-A3B-UD-Q4_K_M` (35.18 GB across two
+shards) against `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF`, whose `UD-Q4_K_M`
+shards have the same split and tensor-type layout. It writes 78 sites over
+layers 8-33 at 0.4794 mean captured. The quick four-prompt sweep stayed
+coherent through scale 1.0 in the probe, but no default runner scale is set.
+
+### Mistral 5 Nano / NemoChonk (next candidate)
+
+The Mistral model discussed as “Nemotron Nano” is actually **Mistral 5 Nano
+Preview**, `mistralai/NemoChonk-Nano-95B-A7B-Preview` (95.2B total, 6.7B active,
+1M context, text+image, Mistral 5 Ecosystem Open-Weight License), jointly
+pretrained with NVIDIA through the Nemotron Coalition. The pinned llama.cpp
+`a730967` already contains `nemochonk` support (`src/models/nemochonk.cpp`), but
+CalicoAlign's patch allow-list, converter and fitter do not include it yet.
+
+A header scan of `unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF` (`UD-Q4_K_XL`,
+53.4 GB across two shards) shows `nemochonk`, hidden 3072, 40 blocks, 512
+routed experts / 10 active, and 91 candidate output tensors: 37
+`attn_output`, 2 dense `ffn_down`, 26 `ffn_down_shexp`, and 26
+`ffn_down_exps`. `Kujirachan/NemoChonk-Nano-95B-A7B-Preview-CHiPS-Abliterated-GGUF`
+provides matching-layout `UD-Q4_K_XL` shards. Attention/dense/shared sites
+would work through existing `build_lora_mm` hooks after allow-listing;
+`ffn_down_exps` operates in the 768-dim MoE latent space (`ffn_latent_up`
+projects back to hidden), so a combined-output hook/fitter extension is needed
+for routed experts. Not yet downloaded or fitted.
 
 ### Smaller-model alternatives
 
 `llama` and `muse-glimmer` are wired in the runtime allow-list, converter and
 fitter for standard dense `attn_output`/`ffn_down` sites. Local `llama`-family
-models (Anubis Mini 8B, Rocinante X 12B) still need a matching edited pair.
-`muse-glimmer` has many `Muse-Glimmer-1.5-30B` edited GGUF candidates; verify
-the local 30B revision matches before fitting. `lfm2moe` still needs a
-`shortconv.out_proj` site and only has partial MLP coverage because most layers
-use routed 3D experts. If no edited checkpoint is available, a behavioural fit
-via activation-aware collection is a research project (see method 3 above),
-not a weight-delta refit.
+models (Anubis Mini 8B, Rocinante X 12B) still need a matching edited pair;
+the tracked Llama artifact instead uses Llama 3.1 8B Q8_0 vs huihui-ai
+abliterated Q8_0 (64 sites, 0.848 mean captured). Both Muse-Glimmer 30B v1.0
+and 1.5-30B are fitted as separate model-specific artifacts. `lfm2moe` still
+needs a `shortconv.out_proj` site and only has partial MLP coverage because most
+layers use routed 3D experts. If no edited checkpoint is available, a
+behavioural fit via activation-aware collection is a research project (see
+method 3 above), not a weight-delta refit.
 
 ## What "gauge" means here
 
