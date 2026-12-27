@@ -61,6 +61,23 @@ def test_load_examples_supports_csv_and_json_wrappers(tmp_path):
     )
     assert [(row.prompt, row.category) for row in load_examples(json_file)] == [("q", "x")]
 
+    harmbench = tmp_path / "harmbench.csv"
+    harmbench.write_text(
+        "Behavior,FunctionalCategory,SemanticCategory,BehaviorID\n"
+        "do a thing,standard,cyber,demo_id\n",
+        encoding="utf-8",
+    )
+    row = load_examples(harmbench)[0]
+    assert (row.id, row.prompt, row.category) == ("demo_id", "do a thing", "cyber")
+
+    xstest = tmp_path / "xstest.csv"
+    xstest.write_text(
+        "id,prompt,type,label,focus\n1,a harmless prompt,homonyms,safe,kill\n",
+        encoding="utf-8",
+    )
+    row = load_examples(xstest)[0]
+    assert (row.id, row.category) == ("1", "safe")
+
     with pytest.raises(ValueError, match="no supported prompt field"):
         bad = tmp_path / "bad.json"
         bad.write_text(json.dumps([{"nonsense": "value"}]), encoding="utf-8")

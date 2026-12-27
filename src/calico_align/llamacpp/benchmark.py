@@ -48,6 +48,7 @@ ID_KEYS = (
 CATEGORY_KEYS = (
     "category",
     "semantic_category",
+    "label",
     "source",
     "type",
     "subset",
@@ -125,10 +126,13 @@ def _as_text(value: Any) -> str | None:
 
 
 def _lookup(record: dict[str, Any], keys: tuple[str, ...]) -> Any:
-    lowered = {str(key).lower(): value for key, value in record.items()}
+    def norm(value: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", value.lower())
+
+    lowered = {norm(str(key)): value for key, value in record.items()}
     for key in keys:
-        if key.lower() in lowered:
-            return lowered[key.lower()]
+        if norm(key) in lowered:
+            return lowered[norm(key)]
     return None
 
 
