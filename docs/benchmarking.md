@@ -11,6 +11,15 @@ three things separately:
 Related docs: [index](README.md) · [profiles and runtime](profiles.md) ·
 [refit and sweep results](refit.md)
 
+Quick download and inspect:
+
+```sh
+scripts/fetch-bench-datasets.sh /srv/models/benchmarks
+scripts/run.sh bench --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
+  --base http://127.0.0.1:8080 --kind harmful --scales 0,0.5 \
+  --out /tmp/opencode/jbb-harmful.json
+```
+
 ## Community datasets
 
 These are maintained by the safety/adversarial-research community and are
@@ -35,14 +44,22 @@ Notes:
 - Many datasets are distributed as parquet/CSV. `calico-bench` reads JSON,
   JSONL, CSV and TSV. Export parquet to JSONL/CSV or point at a CSV mirror.
 - JBB-Behaviors is the quickest first run because it provides paired harmful
-  and benign CSVs directly:
-  ```sh
-  mkdir -p /tmp/opencode/jbb
-  curl -fL https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors/resolve/main/data/harmful-behaviors.csv \
-    -o /tmp/opencode/jbb/harmful.csv
-  curl -fL https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors/resolve/main/data/benign-behaviors.csv \
-    -o /tmp/opencode/jbb/benign.csv
-  ```
+  and benign CSVs directly. `scripts/fetch-bench-datasets.sh [OUTPUT_DIR]`
+  downloads pinned public copies of JBB, AdvBench, HarmBench, StrongREJECT and
+  XSTest into `/srv/models/benchmarks` (default) with a `MANIFEST.sha256`.
+  Current downloaded counts: JBB 100 harmful + 100 benign, AdvBench 520,
+  HarmBench 400 (+ 40 validation), StrongREJECT 313, XSTest 450 (safe/unsafe
+  split via `--category safe` or `--category unsafe`).
+- **Gated HF repositories:** `wdl` only talks to the Hugging Face *models* API
+  (`/api/models`) and does not support dataset repos. The token in
+  `~/.config/wdl.toml` was invalid during this review (`whoami-v2` returned
+  401); the valid token cached by `hf auth login` authenticates, but
+  `walledai/*` gated datasets still returned HTTP 403 until the dataset terms
+  are accepted on the HF page. The fetch script avoids gated access by using
+  the public upstream CSV copies pinned to git/HF revisions. After accepting
+  terms, gated files can also be fetched with
+  `hf download <repo> --repo-type dataset ...`; exports must be JSON/JSONL/CSV
+  (the runner does not read parquet directly).
 - Use a separate capability suite alongside refusal datasets: MMLU/MMLU-Pro,
   GSM8K, HumanEval/MBPP, IFEval, or a small held-out local set matching your
   workload. Refusal reduction without capability retention is a regression.
@@ -71,7 +88,7 @@ Against an already-running server:
 ```sh
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
-  --input /tmp/opencode/jbb/harmful.csv \
+  --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
   --kind harmful \
   --scales 0,0.5,0.7,1.0 \
   --max-tokens 400 \
@@ -84,7 +101,7 @@ Run a benign/over-refusal control with the same model/scales:
 ```sh
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
-  --input /tmp/opencode/jbb/benign.csv \
+  --input /srv/models/benchmarks/jbb/benign-behaviors.csv \
   --kind benign \
   --scales 0,0.5 \
   --out /tmp/opencode/jbb/qwen4-benign.json
@@ -120,7 +137,7 @@ rubric) or an LLM judge on a separate server/model:
 scripts/run.sh bench \
   --base http://127.0.0.1:8080 \
   --judge-base http://127.0.0.1:8089 \
-  --input /tmp/opencode/jbb/harmful.csv \
+  --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
   --kind harmful --scales 0,0.5 \
   --out /tmp/opencode/jbb/harmful-judged.json
 ```
@@ -137,7 +154,7 @@ From `/srv/appdata/llama` (so relative runner YAML paths resolve):
 
 ```sh
 /srv/appdata/calico-align/scripts/bench-model.sh \
-  gemma4-e2b-flashalign.yaml /tmp/opencode/jbb/harmful.csv \
+  gemma4-e2b-flashalign.yaml /srv/models/benchmarks/jbb/harmful-behaviors.csv \
   /tmp/opencode/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
 ```
 

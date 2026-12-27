@@ -135,6 +135,7 @@ scripts/
   run.sh                uv-backed dispatcher for all CLI tools
   sweep-model.sh        start server, sweep scales 0/0.5/0.7/1.0
   bench-model.sh        start server, run calico-bench on a prompt dataset
+  fetch-bench-datasets.sh  download pinned public benchmark CSVs to /srv/models/benchmarks
 
 tests/
   test_profile_gguf.py  profile parsing/validation
@@ -459,8 +460,9 @@ scripts/run.sh fit --stock /srv/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf --
 scripts/run.sh convert --profile artifacts/gemma4-e2b --output /tmp/e2b.gguf \
   --model /srv/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
+scripts/fetch-bench-datasets.sh /srv/models/benchmarks
 scripts/run.sh bench --base http://127.0.0.1:8080 \
-  --input /tmp/opencode/jbb/harmful.csv --out /tmp/opencode/bench.json
+  --input /srv/models/benchmarks/jbb/harmful-behaviors.csv --out /tmp/opencode/bench.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink

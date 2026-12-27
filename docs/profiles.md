@@ -161,6 +161,8 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
 
 See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
 kwargs, optional judging, and experiment protocol.
+`scripts/fetch-bench-datasets.sh /srv/models/benchmarks` downloads pinned public
+copies of JBB, AdvBench, HarmBench, StrongREJECT and XSTest.
 
 The E2B scale/cache check showed stock reuse and profile-specific cache entries
 isolated correctly. The E2B behavior probe showed scale 0.5 coherent and 0.8+
