@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Download pinned public evaluation datasets for calico-bench.
 #
-# Usage: scripts/fetch-bench-datasets.sh [OUTPUT_DIR]
+# Usage: scripts/datasets.sh [OUTPUT_DIR]
 # Default output: /srv/models/benchmarks
 set -euo pipefail
 

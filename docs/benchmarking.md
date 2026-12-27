@@ -14,7 +14,7 @@ Related docs: [index](README.md) · [profiles and runtime](profiles.md) ·
 Quick download and inspect:
 
 ```sh
-scripts/fetch-bench-datasets.sh /srv/models/benchmarks
+scripts/datasets.sh /srv/models/benchmarks
 scripts/run.sh bench --input /srv/models/benchmarks/jbb/harmful-behaviors.csv \
   --base http://127.0.0.1:8080 --kind harmful --scales 0,0.5 \
   --out /tmp/opencode/jbb-harmful.json
@@ -44,7 +44,7 @@ Notes:
 - Many datasets are distributed as parquet/CSV. `calico-bench` reads JSON,
   JSONL, CSV and TSV. Export parquet to JSONL/CSV or point at a CSV mirror.
 - JBB-Behaviors is the quickest first run because it provides paired harmful
-  and benign CSVs directly. `scripts/fetch-bench-datasets.sh [OUTPUT_DIR]`
+  and benign CSVs directly. `scripts/datasets.sh [OUTPUT_DIR]`
   downloads pinned public copies of JBB, AdvBench, HarmBench, StrongREJECT and
   XSTest into `/srv/models/benchmarks` (default) with a `MANIFEST.sha256`.
   Current downloaded counts: JBB 100 harmful + 100 benign, AdvBench 520,
@@ -153,12 +153,12 @@ trusting the summary.
 From `/srv/appdata/llama` (so relative runner YAML paths resolve):
 
 ```sh
-/srv/appdata/calico-align/scripts/bench-model.sh \
+/srv/appdata/calico-align/scripts/bench.sh \
   gemma4-e2b-flashalign.yaml /srv/models/benchmarks/jbb/harmful-behaviors.csv \
   /tmp/opencode/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
 ```
 
-`scripts/bench-model.sh` starts `llama serve --config` on port 8080, waits for
+`scripts/bench.sh` starts `llama serve --config` on port 8080, waits for
 health, calls `calico-bench`, and shuts the server down. Check that no other
 `llama-server` is running first.
 

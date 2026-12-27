@@ -2,7 +2,7 @@
 # Run a prompt-dataset benchmark against one llama-profile runner config.
 #
 # Usage (run from /srv/appdata/llama so relative runner paths resolve):
-#   scripts/bench-model.sh <profile.yaml> <dataset.json|jsonl|csv> <output.json> [bench args...]
+#   scripts/bench.sh <profile.yaml> <dataset.json|jsonl|csv> <output.json> [bench args...]
 #
 # Starts `llama serve --config`, waits for local health on port 8080, runs
 # calico-bench at the requested scales, then shuts the server down.
