@@ -1,0 +1,103 @@
+{
+  "name": "muse-glimmer-1.5-30b-abliterated-fit",
+  "model": {
+    "id": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+    "revision": "3fd47b689ebdc2e160b537717cae869a85e1811a"
+  },
+  "hidden_size": 6656,
+  "sites": [
+    {
+      "layer": 18,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.18.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 7.416949
+    },
+    {
+      "layer": 19,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.19.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 7.60291
+    },
+    {
+      "layer": 21,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.21.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 22,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.22.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 23,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.23.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 7.965611
+    },
+    {
+      "layer": 23,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.23.mlp.down_proj.weight",
+      "rank": 1,
+      "scale": 7.941266
+    },
+    {
+      "layer": 24,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.24.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 25,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.25.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 26,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.26.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 27,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.27.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 3.87631
+    },
+    {
+      "layer": 28,
+      "site": "mlp_out",
+      "tensor": "model.language_model.layers.28.mlp.down_proj.weight",
+      "rank": 1,
+      "scale": 8.0
+    },
+    {
+      "layer": 30,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.30.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 4.993606
+    },
+    {
+      "layer": 31,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.31.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 3.841154
+    }
+  ],
+  "author": "local rank-1 fit",
+  "status": "fit_from_stock_abliterated_delta"
+}

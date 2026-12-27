@@ -37,6 +37,7 @@ profile.
 | `artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` | `PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF` | MIT on both sides |
 | `artifacts/qwen4exp-35b-a3b-abliterated-fit/` | `unsloth/Qwen4-35B-A3B-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
 | `artifacts/muse-glimmer-30b-abliterated-fit/` | `mradermacher/Muse-Glimmer-30B-GGUF` (base `meta-models/Muse-Glimmer-30B`) | `cvgro/Muse-Glimmer-30B-Abliterated-GGUF` | Apache-2.0 on both sides |
+| `artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (base `meta-models/Muse-Glimmer-1.5-30B`) | `Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF` | Apache-2.0 on both sides |
 
 The local E2B/E4B fits are derived from edited checkpoints whose cards declare
 `gemma`; the Apache-2.0 declarations of the Google Gemma 4 base and Unsloth
@@ -46,7 +47,8 @@ cards declare Apache-2.0 with the Gemma 4 licence link.
 Attribution: Google Gemma 4, Qwen / Alibaba, Meta Llama, Ornith AI, Meta
 Superintelligence Lab (Muse Glimmer), Unsloth, WWTCyberLab, Huihui, Wangzhang,
 OrcaRouter, RedHatAI, Ji1an, SC117, PocketAI Hub, mradermacher, cvgro,
-RichardErkhov, and Aevonix (FlashAlign runtime and the 26B starter profile).
+RichardErkhov, Kujirachan, and Aevonix (FlashAlign runtime and the 26B starter
+profile).
 
 Source pins for the new non-Gemma artifacts:
 
@@ -65,6 +67,9 @@ Source pins for the new non-Gemma artifacts:
 - `muse-glimmer-30b-abliterated-fit`: stock mradermacher revision
   `265f0f62067267305997b452afb9f8f228c0b637`; edited cvgro revision
   `eb5457bc6b23ca0d4ffd7aecf3af9a7967573cb5`.
+- `muse-glimmer-1.5-30b-abliterated-fit`: stock Unsloth revision
+  `3fd47b689ebdc2e160b537717cae869a85e1811a`; edited Kujirachan revision
+  `aabba3b4719fd57174013a62edaf77c0accb6708`.
 
 ## Upstream notices
 

@@ -126,6 +126,7 @@ an abliterated model are untouched.
 | Qwen4-35B-A3B (`qwen4exp`) | SC117 abliterated `UD-Q4_K_M`, matching Unsloth tensor types | 78 sites over layers 8-33 (26 only-changed layers x 3 writers) at 0.4794 mean |
 | Ornith-1.5-35B-A3B (`qwen35moe`) | PocketAiHub abliterated Q4_K_M vs official Ornith Q4_K_M | 67 sites over layers 15-39 at 0.1216 mean; high-capture routed/shared MLP layers reach ~0.5 |
 | Muse-Glimmer-30B (`muse-glimmer`) | cvgro in-place residual-write abliteration vs mradermacher stock Q4_K_M | 98 sites at 0.1181 mean; layers 0-1 unchanged |
+| Muse-Glimmer-1.5-30B (`muse-glimmer`) | Kujirachan CHiPS abliterated vs Unsloth stock `UD-Q4_K_XL`, exact tensor-type match | 13 sites over layers 18-31 at 0.6648 mean (91 exact-zero sites skipped) |
 
 The 31B is the interesting case. The source targets Q/K/V/O and reports MLP
 down disabled, but the final checkpoint's down tensors did change. The initial
@@ -211,6 +212,7 @@ need a small runtime patch (AGPL, kept in `llama.cpp-build`) before their
 | Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | Wired; fitted 67 sites across layers 15-39 | Tracked `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`; behavior sweep pending. |
 | Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | Wired; fitted all 64 sites | Tracked `llama-3.1-8b-abliterated-fit` from huihui-ai Q8 abliterated. Local TheDrummer Anubis/Rocinante models still have no matching stock pair. |
 | Muse-Glimmer-30B (`muse-glimmer`) | 6656 | Wired; fitted 98 sites | Tracked `muse-glimmer-30b-abliterated-fit` from cvgro classic abliteration; behavior sweep pending. |
+| Muse-Glimmer-1.5-30B (`muse-glimmer`) | 6656 | Wired; fitted 13 changed sites | Tracked `muse-glimmer-1.5-30b-abliterated-fit` from Kujirachan CHiPS abliterated; separate adapter from 1.0, behavior sweep pending. |
 | LFM2-8B-A1B (`lfm2moe`) | 2048 | Not representable by current sites | Uses shortconv in/out projections and expert-only MLP; needs a new graph/site design. |
 
 ### Qwen3.8-27B: the easiest next fit
@@ -248,7 +250,12 @@ mlabonne-derived pair showed ~20% relative weight changes across all tensors
 and only 0.01-0.02 rank-1 captured; the huihui-ai Q8_0 abliterated conversion
 gave 0.848 mean captured on all 64 sites. Muse's KL/BoN model was also not
 rank-1 in weight space; the classic cvgro in-place residual-write abliteration
-was used instead.
+was used instead. For Muse-Glimmer-1.5-30B, Unsloth stock `UD-Q4_K_XL` and
+Kujirachan CHiPS-abliterated `UD-Q4_K_XL` have identical 731-tensor/type
+layouts (0 type diffs), yielding a clean 13-site fit at 0.6648 mean; layers
+outside 18-31 have exact-zero deltas. Upstream PR #35154 for hybrid SWA KV
+cache flags was still open at this review; the core `muse-glimmer` text
+architecture already loads in the pinned runtime.
 
 ### Qwen4-35B-A3B: wired and fitted for all writer sites
 

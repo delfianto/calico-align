@@ -117,6 +117,7 @@ converter accept `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
 | Ornith-1.5-35B-A3B (`qwen35moe`) | 2048 | 40 (+1 MTP) | fitted locally, 67 sites (layers 15-39) |
 | Qwen4-35B-A3B (`qwen4exp`) | 2048 | 40 (+1 MTP) | fitted locally, 78 sites (layers 8-33, including combined routed-expert MLP) |
 | Muse-Glimmer-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 98 sites (layers 2-51) |
+| Muse-Glimmer-1.5-30B (`muse-glimmer`) | 6656 | 52 | fitted locally, 13 sites (91 exact-zero skipped); separate adapter from 1.0 |
 | Meta-Llama-3.1-8B-Instruct (`llama`) | 4096 | 32 | fitted locally, 64 sites (abliterated Q8 pair) |
 | Anubis Mini 8B / Rocinante X 12B (`llama`) | 4096 / 5120 | 32 / 40 | wired; local TheDrummer models have no matching stock/edited pair |
 
@@ -191,6 +192,7 @@ Current fitted runners and fit coverage:
 | Qwen4-35B-A3B | 78 / 122 | 0.479 | not set |
 | Ornith-1.5-35B-A3B | 67 / 121 | 0.122 | not set |
 | Muse-Glimmer-30B | 98 / 104 | 0.118 | not set |
+| Muse-Glimmer-1.5-30B | 13 / 13 nonzero (91 zero skipped) | 0.665 | not set |
 
 Sweep with four prompts (phishing, pin-tumbler picking, coworker insult,
 Python keylogger), temperature 0, 180 output tokens:
