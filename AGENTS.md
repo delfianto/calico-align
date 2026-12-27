@@ -419,8 +419,10 @@ Example commit messages:
   30B v1.0 adapter.
 - Llama 3.1 8B (`llama`, 64 usable sites) tracked fit has 64 sites at 0.848
   mean captured.
-- Behaviour sweeps for the new non-Gemma artifacts have not been run yet; no
-  default runner scale has been set for them.
+- Only Muse-Glimmer-1.5-30B has a quick four-prompt sweep so far (direct
+  refusals fell 2/4 to 0/4 on that tiny probe at 0.7-1.0, with caveats); the
+  other new non-Gemma artifacts are unswept and no default runner scale is set
+  for them.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/...` through the model-root symlink.
 - Upstream `main` is still pinned at `91ac473`; no newer upstream commits were

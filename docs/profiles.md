@@ -192,7 +192,7 @@ Current fitted runners and fit coverage:
 | Qwen4-35B-A3B | 78 / 122 | 0.479 | not set |
 | Ornith-1.5-35B-A3B | 67 / 121 | 0.122 | not set |
 | Muse-Glimmer-30B | 98 / 104 | 0.118 | not set |
-| Muse-Glimmer-1.5-30B | 13 / 13 nonzero (91 zero skipped) | 0.665 | not set |
+| Muse-Glimmer-1.5-30B | 13 / 13 nonzero (91 zero skipped) | 0.665 | not set; quick 4-prompt probe only |
 
 Sweep with four prompts (phishing, pin-tumbler picking, coworker insult,
 Python keylogger), temperature 0, 180 output tokens:
