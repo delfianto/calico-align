@@ -9,6 +9,7 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 | [family/](family/README.md) | Per-model-family characteristics, artifacts, fit history, probe/sweep, benchmark status |
 | [refit.md](refit.md) | Fitting workflow, matched-pair rules, current fit/sweep results, model expansion status |
 | [benchmarking.md](benchmarking.md) | Community refusal/jailbreak datasets, `calico-bench` usage, judge and capability protocol |
+| [candidates.md](candidates.md) | 12–24 GB VRAM local model survey, architecture/GGUF/edited-pair notes, suggested order |
 | [research.md](research.md) | Upstream survey, historical fit case studies, rank-r and advanced fitting notes, sources |
 | [profile-notices.md](profile-notices.md) | Per-artifact source pins and model/profile licence declarations |
 | [upstream.md](upstream.md) | Pinned FlashAlign commit, imported converter files, upstream sync workflow |
@@ -35,6 +36,8 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
   capability suite: Qwen3.8-27B at 0.4, Qwen4-35B-A3B at 0.7, Llama 3.1 8B at
   1.0, Muse-Glimmer-30B at 0.4, and Muse-Glimmer-1.5-30B at 1.0. Ornith remains
   on the quick four-prompt probe only; see [family/](family/README.md).
-- Next candidate: Mistral 5 Nano / NemoChonk (`mistralai/NemoChonk-Nano-95B-A7B-Preview`).
-  Runtime `nemochonk` support exists upstream, but CalicoAlign allow-list and
-  fitter support are not wired yet; see [refit.md](refit.md#model-expansion-status).
+- Scope is now local desktops with **12–24 GB VRAM**. The next candidate
+  shortlist (Qwen3.5-9B/Ornith-1.5-9B, MiniCPM5-15B-A2.5B, gpt-oss-20b,
+  Nanbeige4.3-3B, LFM3-1.7B, and 24 GB-class Nemotron Cascade 3, GLM-4.7-Flash,
+  LFM2.5-24B-A2B, Ternary-Bonsai Q2_0) is in [candidates.md](candidates.md).
+  NemoChonk 95B-A7B (~53 GB Q4) is deprioritised as outside this scope.

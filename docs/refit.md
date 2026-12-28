@@ -171,10 +171,16 @@ Findings:
 | [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Next family to profile; clean only at 0.5 in quick probe |
 | [Meta-Llama-3.1-8B-Instruct](family/llama.md) (`llama`) | Wired, fitted (64 sites), profiled | Default 1.0 (judged JBB 3/20 refusal, capability 13/15); local TheDrummer models still need matching pairs |
 | [Muse-Glimmer-30B / 1.5-30B](family/muse-glimmer.md) (`muse-glimmer`) | Wired, fitted separately, profiled | Defaults 0.4 / 1.0; separate adapters and reasoning kwargs |
-| [Mistral 5 Nano 95B-A7B](family/nemochonk.md) (`nemochonk`) | Runtime supports `nemochonk`; CalicoAlign not wired | Allow-list + fitter/converter; attention/shared MLP first; routed latent hook |
+| [Mistral 5 Nano 95B-A7B](family/nemochonk.md) (`nemochonk`) | Out of current 12–24 GB scope (~53 GB Q4); runtime supports upstream | Revisit only if a ≤24 GB quant/pruned variant appears |
 | [LFM2-8B-A1B](family/lfm2moe.md) (`lfm2moe`) | Not representable by current sites | Needs `shortconv.out_proj` graph/site design |
 
-### Mistral 5 Nano / NemoChonk (next candidate)
+### Candidate shortlist (12–24 GB scope)
+
+Future families are chosen from [candidates.md](candidates.md): highest-value
+next additions are Ornith-1.5-9B/Qwen3.5-9B, MiniCPM5-15B-A2.5B, gpt-oss-20b,
+Nanbeige4.3-3B and LFM3-1.7B, followed by 24 GB candidates Nemotron Cascade 3,
+GLM-4.7-Flash, LFM2.5-24B-A2B and Ternary-Bonsai Q2_0. The large NemoChonk
+reference below is kept for architecture notes only.
 
 The model discussed as “Nemotron Nano from Mistral” is **Mistral 5 Nano
 Preview**, `mistralai/NemoChonk-Nano-95B-A7B-Preview` (95.2B total, 6.7B active,

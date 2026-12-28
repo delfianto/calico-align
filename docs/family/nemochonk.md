@@ -1,5 +1,9 @@
 # Mistral 5 Nano / NemoChonk (`nemochonk`)
 
+> **Scope note (2026-12-28):** the local Q4 checkpoint is ~53 GB, outside the
+> repo's new 12–24 GB VRAM desktop scope. Keep this as reference until a
+> ≤24 GB quant/pruned variant is practical; see [candidates.md](../candidates.md).
+
 ## Characteristics
 
 The model sometimes called “Nemotron Nano from Mistral” is **Mistral 5 Nano

@@ -15,7 +15,7 @@ Cross-model docs: [documentation index](../README.md) ·
 | [Qwen4](qwen4exp.md) | `qwen4exp` | Wired, fitted (incl. routed MLP), profiled; default 0.7 | Qwen4-35B-A3B |
 | [Ornith / Qwen3.5 MoE](qwen35moe.md) | `qwen35moe` | Wired, fitted (incl. routed MLP), quick-probed | Ornith-1.5-35B-A3B |
 | [Muse-Glimmer](muse-glimmer.md) | `muse-glimmer` | Wired, fitted separately, profiled; defaults 0.4 / 1.0 | Muse-Glimmer-30B, 1.5-30B |
-| [Mistral 5 Nano / NemoChonk](nemochonk.md) | `nemochonk` | Runtime supports; CalicoAlign not wired yet | none |
+| [Mistral 5 Nano / NemoChonk](nemochonk.md) | `nemochonk` | ~53 GB Q4; outside current 12–24 GB scope (reference only) | none |
 | [LFM2 MoE](lfm2moe.md) | `lfm2moe` | Not representable by current sites | none |
 
 ## Benchmark data and result storage
@@ -39,3 +39,5 @@ Cross-model docs: [documentation index](../README.md) ·
   models have judged JBB-Behaviors sweeps and local capability checks in their
   family pages. Ornith-1.5-35B-A3B still has only fit metrics and the
   four-prompt smoke sweep.
+- Future profiling follows the 12–24 GB VRAM scope and candidate shortlist in
+  [candidates.md](../candidates.md).

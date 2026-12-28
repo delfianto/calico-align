@@ -37,6 +37,9 @@ Non-goals:
 
 - Full upstream FlashAlign product parity, harnesses, admin servers,
   vLLM/SGLang/TensorFold backends, or DeepSeek/GLM native profiles.
+- Model families whose comfortable local quant exceeds ~24 GB VRAM (for
+  example 95B-A7B NemoChonk at ~53 GB Q4, Qwen3-Coder-Next at ~48 GB Q4);
+  keep existing outliers as reference experiments only.
 - Base model weights or llama.cpp binaries. Those live under `/srv/models` and
   in the system/build repository.
 - Automatic whole-repository upstream merges.
