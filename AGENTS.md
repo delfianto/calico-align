@@ -125,6 +125,7 @@ artifacts/              tracked small adapter bundles, one plain model-name dir 
   gemma4-12b/             Gemma 4 12B adapter
   gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (90 sites incl. routed experts)
   gemma4-31b/             Gemma 4 31B adapter (58 sites)
+  gpt-oss-20b/            GPT-OSS-20B adapter (22 sites; Heretic non-ARA)
   llama-3.1-8b/           Llama 3.1 8B adapter (64 sites)
   qwen3.8-27b/            Qwen3.8-27B adapter (62 sites; also Ternary-Bonsai Q2_0)
   qwen3.5-9b/             Qwen3.5-9B adapter (62 sites)
@@ -451,9 +452,10 @@ Example commit messages:
   before using that runner if the host still has an older package.
 - Judged JBB-Behaviors n=20 (plus larger controls where noted) and local
   15-case capability checks are recorded in each artifact README; GPT-OSS-20B
-  and Nanbeige4.3-3B are blocked on input-side/norm-preserving edits; GLM-4.7-
-  Flash and LFM2.5-24B-A2B have verified layouts/site support with paused
-  resumable downloads. See `docs/candidates.md`.
+  is now profiled via the clean output-only Heretic non-ARA edit; Nanbeige4.3-3B
+  remains blocked on its norm-preserving full-rank edit; GLM-4.7-Flash and
+  LFM2.5-24B-A2B have verified layouts/site support with paused downloads. See
+  `docs/candidates.md`.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/<model>/...` through the model-root symlink.
 - Upstream `main` remains pinned at `91ac473`; no newer upstream commits were

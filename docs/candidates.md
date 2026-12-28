@@ -25,7 +25,7 @@ Selection criteria:
 | --- | ---: | --- | --- | --- |
 | **Qwen3.5-9B** (and **Ornith-1.5-9B**) | Q4_K_M 5.7–5.8 GB | `qwen35` | **Profiled:** Qwen3.5-9B Q4 fit 62 sites / 0.229 captured; Ornith-1.5-9B Huihui Q8 fit 42 sites / 0.902 captured; both default 1.0 and use MTP-preserved Q4_K_M runner variants with speculative decoding | Done — see [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) and [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) |
 | **MiniCPM5-15B-A2.5B** | Q4_K_M 9.1 GB | `minicpm5_moe` | **Profiled:** 24 attention sites; source edits only attention outputs layers 3-26; Q4 capture 0.109; default 1.5 matches direct edit behavior | Done — see [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) |
-| **gpt-oss-20b** | Q4_K_M 11.6 GB; official MXFP4 ~13.8 GB | `gpt-oss` | **Investigated; blocked on new input-side sites:** Huihui edit is biprojected (Q/K/V/gate/up + O/down), output-only adapter is ineffective | Stock GGUF available; revisit after input-projection site support; see [Unshipped and investigated models](#unshipped-and-investigated-models) |
+| **gpt-oss-20b** | MXFP4 12.11 GB | `gpt-oss` | **Profiled:** 22-site Heretic non-ARA output fit (19 attention sites 0.93–0.98 captured; 3 weak expert-down sites); default 1.25 with `reasoning_effort=low`; judged JBB n20 0/20 harmful refusal, 0/20 benign, capability 15/15 | Done — see [`gpt-oss-20b`](../artifacts/gpt-oss-20b/README.md) |
 | **Ornith-1.5-9B** | Q4_K_M 5.78 GB | `qwen35` | Same existing qwen35 path; easiest after current Ornith family work | `ornith-ai/Ornith-1.5-9B-GGUF` vs `mradermacher/Ornith-1.5-9B-uncensored-GGUF` Q4_K_M 5.63 GB; also PocketAiHub abliterated |
 
 Why first: Qwen3.5/Ornith 9B reuse the already-wired `qwen35` converter and
@@ -88,24 +88,6 @@ Remaining candidates:
    other Tier 3 watchlist entries when they fit the scope.
 
 ## Unshipped and investigated models
-
-### GPT-OSS-20B (`gpt-oss`)
-
-OpenAI gpt-oss-20b: 21B total / 3.6B active, 24 layers, 32 experts (top-4),
-MXFP4-native with GGUF quants ~11.6–13.8 GB; fits 16–24 GB comfortably and is
-tight but possible on 12 GB with small context. Apache-2.0. `gpt-oss` is
-supported by llama.cpp `a730967`; CalicoAlign added `attn_output.weight` and
-combined routed `ffn_down_exps.weight` (`combined_mlp_out`, applied after
-`build_moe_ffn` in `src/models/openai-moe.cpp`).
-
-The available Q4_K_M stock/edited pair (bartowski stock vs Huihui BF16
-abliterated) is **biprojected**: Q/K/V and output attention matrices, output
-bias, expert gate/up/down weights, biases, and router weights all changed
-across all 24 layers. The 34-site output-only fit (24 attention outputs +
-weakly captured expert-down sites) gave 20/20 harmful refusals at scales 0–1.25
-on JBB n=20 while the direct edited checkpoint reached 10/20 refusals / 10/20
-compliance. GPT-OSS needs an input-side (pre-matmul) projection site format
-plus fitter support before it can be profiled fairly; no artifact is tracked.
 
 ### Nanbeige4.3-3B (`nanbeige`)
 

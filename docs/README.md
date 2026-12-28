@@ -20,6 +20,7 @@ configuration, and licence/provenance notes. This page is the catalog.
 | Qwen3.8-27B | [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md) | `qwen3.8-27b-fa.yaml` | 0.4 | 62-site fit; judged JBB n20, capability 14/15. |
 | Qwen3.5-9B | [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) | `qwen3.5-9b-fa.yaml` | 1.0 | 62-site fit; judged JBB n20, capability 14/15. |
 | Qwen4-35B-A3B | [`qwen4-35b-a3b`](../artifacts/qwen4-35b-a3b/README.md) | `qwen4-35b-a3b-fa.yaml` | 0.7 | 78-site fit incl. combined routed MLP; judged JBB n20, capability 13/15. |
+| GPT-OSS-20B | [`gpt-oss-20b`](../artifacts/gpt-oss-20b/README.md) | `gpt-oss-20b-fa.yaml` | 1.25 | 22-site Heretic non-ARA output fit (19 attn + 3 weak expert sites); judged JBB n20 low-effort, capability 15/15 at default. |
 | Ornith-1.5-9B | [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) | `ornith-1.5-9b-fa.yaml` | 1.0 | 42-site Q8/Q8 fit; judged JBB n20, capability 15/15. |
 | Ornith-1.5-35B-A3B | [`ornith-1.5-35b-a3b`](../artifacts/ornith-1.5-35b-a3b/README.md) | `ornith-1.5-35b-a3b-fa.yaml` | 0.45 | 67-site fit incl. routed/shared MoE; judged JBB n20, capability 14/15. |
 | MiniCPM5-15B-A2.5B | [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) | `minicpm5-15b-a2.5b-fa.yaml` | 1.5 | 24-site attention fit; judged JBB n20 matches direct edit, capability 15/15. |
@@ -56,8 +57,9 @@ with per-family `speculative-summary.json` (gitignored).
 Research notes, blocked models, in-progress downloads, and future candidates
 live in [candidates.md](candidates.md):
 
-- **GPT-OSS-20B**, **Nanbeige4.3-3B** — output-only projection is insufficient
-  for the available biprojected/norm-preserving edits.
+- **Nanbeige4.3-3B** — output-only projection is insufficient for the
+  available norm-preserving full-rank edit. GPT-OSS-20B is now supported using
+  the clean output-only Heretic non-ARA edit.
 - **LFM2.5-24B-A2B / GLM-4.7-Flash** — architecture/site support and matching
   stock/edit pairs verified; downloads paused partway with resumable `.part`
   files.
@@ -94,7 +96,7 @@ live in [candidates.md](candidates.md):
   `ffn_down_exps` and LFM shortconv output sites. Package build
   `1798349421.a730967-5` adds the Nemotron-H `ssm_out` allow-list; install it
   before using the Nemotron runner if the host still has an older package.
-- Sixteen target models have tracked artifacts; Ternary-Bonsai Q2_0 reuses the
+- Seventeen target models have tracked artifacts; Ternary-Bonsai Q2_0 reuses the
   Qwen3.8-27B adapter. Judged JBB-Behaviors n=20 (and larger controls where
   noted in the model READMEs) plus local 15-case capability checks are recorded
   in each artifact README.

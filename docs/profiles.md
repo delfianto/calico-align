@@ -53,7 +53,7 @@ FlashAlign is a fitted output projection selected per request, not a prompt.
 | `qwen35moe` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`, `ffn_down_exps` | Shared + combined routed-expert MLP |
 | `qwen4exp` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`, `ffn_down_exps`, `ple_value` | Adds PLE and combined routed-expert MLP |
 | `minicpm5_moe` | `attn_output`, `ffn_down`, `ffn_down_shexp`, `ffn_down_exps` | Sparse MoE output sites |
-| `gpt-oss` | `attn_output`, `ffn_down_exps` | Combined routed-expert output; biprojected edits need input-side sites |
+| `gpt-oss` | `attn_output`, `ffn_down_exps` | Combined routed-expert output; Heretic non-ARA output-only edit fit; biprojected edits still need input-side sites |
 | `lfm3` | `attn_output`, `ffn_down`, `shortconv.out_proj` | Shortconv output site |
 | `lfm2moe` | `attn_output`, `ffn_down`, `shortconv.out_proj`, `ffn_down_exps` | Site support for LFM2.5; candidate pending |
 | `nemotron_h_moe` | `attn_output`, `ssm_out`, `ffn_down`, `ffn_down_shexp`, `ffn_down_exps` | Mamba + attention + MoE |

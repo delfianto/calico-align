@@ -58,6 +58,7 @@ artifacts/              small tracked adapter bundles, one directory per model
   gemma4-12b/             Gemma 4 12B adapter
   gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (incl. routed experts)
   gemma4-31b/             Gemma 4 31B adapter
+  gpt-oss-20b/            GPT-OSS-20B adapter
   llama-3.1-8b/           Llama 3.1 8B adapter
   qwen3.8-27b/            Qwen3.8-27B adapter (also Ternary-Bonsai Q2_0)
   qwen3.5-9b/             Qwen3.5-9B adapter
