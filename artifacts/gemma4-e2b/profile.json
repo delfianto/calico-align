@@ -1,5 +1,5 @@
 {
-  "name": "gemma4-e2b-abliterated-fit",
+  "name": "gemma4-e2b",
   "model": {
     "id": "unsloth/gemma-4-E2B-it-GGUF",
     "revision": "0314792d7f1f7e229411f620751375812bb9faf2"

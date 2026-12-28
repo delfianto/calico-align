@@ -1,5 +1,5 @@
 {
-  "name": "qwen35-ornith-1.5-9b-abliterated-fit",
+  "name": "ornith-1.5-9b",
   "model": {
     "id": "mradermacher/Ornith-1.5-9B-GGUF",
     "revision": "39c0ed89831977862629347f2ac18cc3b0347785"

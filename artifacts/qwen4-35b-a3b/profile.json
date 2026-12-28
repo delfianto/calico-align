@@ -1,5 +1,5 @@
 {
-  "name": "qwen4exp-35b-a3b-abliterated-fit",
+  "name": "qwen4-35b-a3b",
   "model": {
     "id": "unsloth/Qwen4-35B-A3B-GGUF",
     "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"

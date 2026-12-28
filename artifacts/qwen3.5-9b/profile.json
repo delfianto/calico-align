@@ -1,5 +1,5 @@
 {
-  "name": "qwen35-9b-abliterated-fit",
+  "name": "qwen3.5-9b",
   "model": {
     "id": "mradermacher/Qwen3.5-9B-GGUF",
     "revision": "664ad08c870c0a6e80798eb4a98e2335ec6e93b4"

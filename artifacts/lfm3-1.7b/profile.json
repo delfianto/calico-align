@@ -1,5 +1,5 @@
 {
-  "name": "lfm3-1.7b-abliterated-fit",
+  "name": "lfm3-1.7b",
   "model": {
     "id": "LiquidAI/LFM3-1.7B-GGUF",
     "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2"

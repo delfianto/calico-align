@@ -1,5 +1,5 @@
 {
-  "name": "gemma4-26b-a4b-trevor-fit",
+  "name": "gemma4-26b-a4b",
   "model": {
     "id": "unsloth/gemma-4-26B-A4B-it-GGUF",
     "revision": "c099eb48e663fd284577b04978a94ffccb261841"

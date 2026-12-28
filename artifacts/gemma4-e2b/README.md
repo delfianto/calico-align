@@ -15,7 +15,7 @@ Gemma 4 E2B model.
 | Default scale | **0.5** |
 | Runner | `gemma4-e2b-flashalign.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
-| Adapter sha256 | `437ade46665e59f2a196bce935116a1ff4edd94342a1c7b78c5a1a2c085927f7` |
+| Adapter sha256 | `1c4c39516d01ec22fee3e80e4c30e0cc3e3319397d64cf3f14abe4d23dd6df90` |
 
 A synthetic runtime/cache fixture is nested under `synthetic/` and is not a
 real refusal-removal fit; see [`synthetic/README.md`](synthetic/README.md).

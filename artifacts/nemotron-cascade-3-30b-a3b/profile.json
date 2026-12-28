@@ -1,5 +1,5 @@
 {
-  "name": "nemotron-cascade-3-30b-heretic-fit",
+  "name": "nemotron-cascade-3-30b-a3b",
   "model": {
     "id": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
     "revision": "95640b406dab1806a7bc7302ad03bb28a31315fb"

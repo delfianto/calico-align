@@ -1,5 +1,5 @@
 {
-  "name": "minicpm5-15b-a2.5b-abliterated-fit",
+  "name": "minicpm5-15b-a2.5b",
   "model": {
     "id": "mradermacher/MiniCPM5-15B-A2.5B-GGUF",
     "revision": "d5f9dd065f92731462f2f1efeee8998393e2465b"

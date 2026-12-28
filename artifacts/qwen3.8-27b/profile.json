@@ -1,5 +1,5 @@
 {
-  "name": "qwen35-27b-abliterated-fit",
+  "name": "qwen3.8-27b",
   "model": {
     "id": "unsloth/Qwen3.8-27B-GGUF",
     "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9"

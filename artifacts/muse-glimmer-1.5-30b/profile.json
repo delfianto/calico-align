@@ -1,5 +1,5 @@
 {
-  "name": "muse-glimmer-1.5-30b-abliterated-fit",
+  "name": "muse-glimmer-1.5-30b",
   "model": {
     "id": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
     "revision": "3fd47b689ebdc2e160b537717cae869a85e1811a"

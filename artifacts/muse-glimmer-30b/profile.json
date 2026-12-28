@@ -1,5 +1,5 @@
 {
-  "name": "muse-glimmer-30b-abliterated-fit",
+  "name": "muse-glimmer-30b",
   "model": {
     "id": "mradermacher/Muse-Glimmer-30B-GGUF",
     "revision": "265f0f62067267305997b452afb9f8f228c0b637"
