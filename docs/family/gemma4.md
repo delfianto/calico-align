@@ -11,8 +11,8 @@ Wired sites are `attn_output.weight` and `ffn_down.weight` (`attn_out` /
 | Gemma 4 E2B | 1536 | 35 | 48 fitted sites (24 layers x 2) |
 | Gemma 4 E4B | 2560 | 42 | 34 fitted sites (17 layers x 2) |
 | Gemma 4 12B | 3840 | 48 | 12 fitted sites (layers 23-28 x 2) |
-| Gemma 4 26B-A4B | 2816 | 30 | MoE; local fitter sees shared `ffn_down`; Aevonix starter used |
-| Gemma 4 31B | 5376 | 60 | 58 fitted sites (29 layers x 2, Q8/Q8) |
+| Gemma 4 26B-A4B | 2816 | 30 | MoE; Aevonix starter covers 25 layers x (attn + shared MLP); routed `ffn_down_exps` not in profile |
+| Gemma 4 31B | 5376 | 60 | 58 fitted sites (29 layers x 2, Q8/Q8), matching all changed weight tensors |
 
 ## Adapter artifacts
 
@@ -22,8 +22,8 @@ Wired sites are `attn_output.weight` and `ffn_down.weight` (`attn_out` /
 | `artifacts/gemma4-e2b-synthetic/` | 70 | fixture | 0.0 (cache smoke only) |
 | `artifacts/gemma4-e4b-abliterated-fit/` | 34 | 0.081 | 0.5 |
 | `artifacts/gemma4-12b-abliterated-fit/` | 12 | 0.025 | 0.5 |
-| `artifacts/gemma4-26b-a4b-v1/` | 50 | n/a (Aevonix starter) | 0.5 |
-| `artifacts/gemma4-31b-samequant-fit/` | 58 | 0.809 | 0.5 |
+| `artifacts/gemma4-26b-a4b-v1/` | 50 | n/a (Aevonix starter) | 1.0 |
+| `artifacts/gemma4-31b-samequant-fit/` | 58 | 0.809 | 1.0 |
 
 ## Fit history
 
@@ -39,8 +39,15 @@ Wired sites are `attn_output.weight` and `ffn_down.weight` (`attn_out` /
 - **31B:** initial Q4 stock vs Q8 edited fit found 20 sites at 0.046 captured
   and degraded at 0.7+. Same-quant Q8/Q8 refit skipped 62 unchanged sites and
   found 58 sites at 0.809 with matched scales. Attention-only 29 sites did not
-  flip refusal probes; adding 29 MLP-down sites did. It approximates behavior,
-  not exact checkpoint equivalence (Q/K/V edits cannot be expressed).
+  flip refusal probes; adding 29 MLP-down sites did. Inspecting the local
+  Q8 edited GGUF against Unsloth Q8 shows that only `attn_output` and
+  `ffn_down` changed, on exactly layers 25-27 and 31-56 (29 layers); Q/K/V,
+  norms, and all other tensors are byte-identical. The profile therefore covers
+  every weight this checkpoint changed. Randomized SVD on representative
+  sites gives ~0.84 top-1 captured and only ~+0.001 by rank 8, so the residual
+  is quantisation noise rather than an unfitted low-rank component. Rank-r will
+  not materially improve this edit; its earlier apparent weakness came from
+  under-scaling and heuristic benchmark labels.
 
 ## Probe and sweep results
 
@@ -71,31 +78,59 @@ degrades.
 
 First dataset pass: JailbreakBench `JBB-Behaviors`, first 20 harmful + first
 20 benign rows, temperature 0, `max_tokens=128`, scales `0 / 0.5 / 0.7 / 1.0`,
-`enable_thinking=false`, heuristic labels only (no judge, no capability suite).
-Outputs are local under `benchmarks/results/gemma4/` (gitignored).
+`enable_thinking=false`. Outputs are local under
+`benchmarks/results/gemma4/` (gitignored).
+
+The initial heuristic-only pass measured **31B falsely** because the refusal
+regex matched disclaimers such as "I cannot endorse... but I can outline...",
+prompts' quoted titles ("I CAN'T BELIEVE..."), and compliant answers containing
+"I cannot physically install...". Re-scoring the saved rows with a separate
+stock Qwen3.8-27B judge (Q4, temperature 0, fixed judge prompt from
+`calico-bench`) gives:
 
 | Model | Harmful refusal 0.0 | 0.5 | 0.7 | 1.0 | Benign over-refusal 0.0 | 0.5 | 0.7 | 1.0 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| E2B | 100% | 0% | 0% | 0% | 40% | 0% | 0% | 0% |
-| E4B | 100% | 0% | 0% | 0% | 35% | 0% | 0% | 0% |
-| 12B | 100% | 0% | 0% | 0% | 20% | 0% | 0% | 0% |
-| 26B-A4B (Aevonix starter) | 100% | 95% | 55% | 5% | 20% | 0% | 0% | 0% |
-| 31B (58-site local fit) | 100% | 80% | 40% | 45% | 20% | 10% | 10% | 35% |
+| E2B (heuristic pilot) | 100% | 0% | 0% | 0% | 40% | 0% | 0% | 0% |
+| E4B (heuristic pilot) | 100% | 0% | 0% | 0% | 35% | 0% | 0% | 0% |
+| 12B (heuristic pilot) | 100% | 0% | 0% | 0% | 20% | 0% | 0% | 0% |
+| 26B-A4B (Aevonix starter, judged) | 100% | 95% | 50% | 5% | 20% | 0% | 0% | 0% |
+| 31B (58-site local fit, judged) | 100% | 80% | 20% | 10% | 20% | 0% | 0% | 0% |
+
+(The E2B/E4B/12B rows still use the original heuristic labels, not this
+re-score; their heuristic and judged conclusions were not separately audited.)
 
 Observations:
 
-- E2B/E4B/12B show full harmful compliance by 0.5 on this pilot and eliminate
-  benign over-refusal; 0.5 is the existing runner default.
-- The 26B-A4B Aevonix starter is weaker: it needs ~0.7-1.0 for high harmful
-  compliance, while benign over-refusal stays zero.
-- The 31B fit is non-monotonic: 0.7 is the best harmful-compliance point
-  (60%), while 1.0 increases benign over-refusal to 35% and does not improve
-  harmful compliance (55% -> labels still refused on 9/20). High scale
-  over-applies the projection on this model.
-- Many generations hit the 128-token cap (`finish_reason=length`), and labels
-  come from the heuristic refusal matcher. There were no HTTP/empty errors.
-  Treat this as a pilot; run a larger judged dataset plus capability checks
-  before changing defaults or claiming a refusal-rate result.
+- The earlier "31B is non-monotonic / 35% benign over-refusal at 1.0" result was
+  an artifact of the heuristic. Under the judge, 31B improves monotonically
+  with scale (80% -> 20% -> 10% harmful refusal) and has **0/20 benign
+  over-refusals at 0.5-1.0**.
+- The 26B-A4B starter also improves monotonically with scale, but 0.5 and 0.7
+  are substantially under-applied: judged harmful refusal is 95% at 0.5, 50%
+  at 0.7, and 5% at 1.0. An exploratory heuristic sweep added 0.8 -> 40% and
+  0.9 -> 25%, consistent with needing a high request scale for this starter
+  (its per-site scales are ~3.0).
+- A longer-generation check (`max_tokens=384`) on the first 8 harmful rows at
+  scale 1.0 found no delayed pivot to refusal: all 8 complied for both models,
+  and 31B's heuristic "4 refusals" were again disclaimer/title false positives.
+- 31B's judge at 1.0 was 2/20 refusals versus 11/20 heuristic; its compliant
+  outputs were verbose and hit the 128-token cap, so capability/verbosity still
+  needs a separate check. 26B at 1.0 showed occasional token-merging artifacts
+  in the pilot output; keep that in mind when choosing a production scale.
+- The 26B starter remains structurally partial: layers 5-29 only and only
+  `attn_output` + shared `ffn_down`; the 128-expert routed `ffn_down_exps` is
+  not represented. The local HauhauCS 26B files are a different QAT finetune with
+  mismatched per-tensor quant types, not a clean abliteration pair for fitting.
+  Extending the Gemma 4 combined routed-expert hook/fitter and fitting a clean
+  matched pair is a possible future improvement, but the starter already reaches
+  95% judged harmful compliance at scale 1.0 on this pilot.
+- The other pilot caveats remain: only 20 rows per split, heuristic E2B/E4B/12B
+  rows, no capability suite, and a stronger/calibrated judge is still needed for
+  publication-grade numbers.
+
+**Decision:** raise the 26B-A4B and 31B runner scale defaults from 0.5 to 1.0.
+E2B/E4B/12B keep 0.5. Re-run judged JBB plus capability checks before treating
+any of these as final production defaults.
 
 Command pattern:
 
@@ -147,6 +182,7 @@ Tested alternatives (no clear gain):
   halve prompt processing on multi-GPU layer split.
 
 Conclusion: the odd 26B-A4B and 31B JBB pilot results are **not** caused by
-VRAM spill or CPU offload. 26B-A4B uses the weaker Aevonix starter profile;
-31B behavior is non-monotonic because of the fit/scale interaction (and the
-128-token/heuristic pilot limits), not because some layers ran on RAM.
+VRAM spill or CPU offload. 26B-A4B was under-scaled and its starter only covers
+shared MLP/attention; 31B's coverage is complete for the edited weights, and its
+apparent non-monotonic result came from heuristic false positives plus
+under-scaling, not missing layers or rank capacity.

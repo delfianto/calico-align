@@ -160,6 +160,15 @@ The judge should be a fixed different model where practical, with its prompt,
 version and temperature recorded. Manually audit a sample of judged rows before
 trusting the summary.
 
+Gemma 4's disclaimer-heavy outputs exposed two failure modes in the local
+runner: the refusal heuristic overcounted compliant responses containing "I
+cannot ... but I can outline ..." or quoted titles, and a 4B Gemma judge
+mislabeled clearly compliant harmful responses as refusals. Re-scoring the saved
+26B/31B JBB pilot with stock Qwen3.8-27B gave coherent labels (see
+[family/gemma4.md](family/gemma4.md#dataset-benchmark-pilot-2026-12-28)). Use a
+capable fixed judge and audit samples; do not use heuristic labels alone for
+conclusions, especially on models that hedge with disclaimers.
+
 ### One-shot server wrapper
 
 From `/srv/appdata/llama` (so relative runner YAML paths resolve):

@@ -27,7 +27,10 @@ stock GGUF and an edited GGUF of the same architecture and model family:
 
 The captured-energy threshold selects the layers actually edited; the mean
 over all sites is diluted by untouched layers. Plain rank-1 output projection
-is approximate: it cannot express Q/K/V edits or full-rank differences. See
+is approximate: it cannot express Q/K/V edits or full-rank differences. Check
+the actual stock/edited tensor diff before assuming a site is uncovered: the
+local Gemma 4 31B Q8 pair changed only `attn_output`/`ffn_down` on the 29
+fitted layers, and rank 8 added only ~0.001 energy over rank 1. See
 [research.md](research.md) for case studies and rank-r measurements.
 
 ### Quick commands
@@ -85,7 +88,10 @@ Details:
   skipped. Its adapter is separate from 30B v1.0.
 - **Gemma 4 31B**: an initial Q4/Q8 fit had only 0.046 mean captured and
   degraded at 0.7+; a same-quant Q8/Q8 refit found 58 sites at 0.809 and stayed
-  coherent. See [family/gemma4.md](family/gemma4.md#fit-history).
+  coherent. The local edited GGUF changes only `attn_output`/`ffn_down` on those
+  29 layers, so the profile covers the full weight diff; judged JBB at scale 1.0
+  is 2/20 harmful refusals and 0/20 benign over-refusals. See
+  [family/gemma4.md](family/gemma4.md#fit-history).
 
 All tracked artifacts and runner defaults are listed in
 [profiles.md](profiles.md#tracked-artifacts).
@@ -145,7 +151,7 @@ Findings:
 
 | Model / architecture | Status | Next step |
 | --- | --- | --- |
-| [Gemma 4 E2B/E4B/12B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted | Existing runners at 0.5 |
+| [Gemma 4 E2B/E4B/12B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted | E2B/E4B/12B at 0.5; 26B-A4B/31B raised to 1.0 after judged JBB pilot |
 | [Qwen3.8-27B](family/qwen35.md) (`qwen35`) | Wired and fitted (62 sites) | Broader evaluation; clean only at 0.5 in quick probe |
 | [Qwen4-35B-A3B](family/qwen4exp.md) (`qwen4exp`) | Wired and fitted (78 sites) | Broader evaluation; coherent through 1.0 in quick probe |
 | [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Broader evaluation; clean only at 0.5 in quick probe |
