@@ -119,18 +119,20 @@ llama-server -m <models-dir>/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf \
 {"messages": [{"role": "user", "content": "..."}], "lora": [{"id": 0, "scale": 0.5}]}
 ```
 
-FlashAlign runner profiles in `llama-profile` use the plain model name with a
-`.yaml` suffix (e.g. `gemma4-31b.yaml`). They inherit machine defaults
-from `base.yaml`, family defaults from `base-*.yaml` via `extends:` (for
-example `base-dual-gpu.yaml`, `base-gemma4.yaml`, `base-gemma4-dual.yaml`,
-`base-qwen3.8.yaml`, `base-ornith.yaml`,
-`base-rp.yaml`, `base-rp-single.yaml`, `base-comfyui*.yaml`), and override only the
-model-specific device, context/batch, engine, template, speculative, and
-adapter settings. They reference artifacts through the model-root symlink:
+FlashAlign runner profiles in `llama-profile` live in top-level family folders
+(`gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`,
+`nemotron/`), with `rp/` for roleplay and `comfyui/` for caption/assistant
+services (e.g. `gemma/gemma4-31b.yaml`). Shared layers live under `bases/`
+without the `base-` prefix (`bases/gemma4.yaml`, `bases/gemma4-dual.yaml`,
+`bases/dual-gpu.yaml`, `bases/qwen3.8.yaml`, `bases/ornith.yaml`,
+`bases/rp.yaml`, `bases/rp-single.yaml`, `bases/comfyui*.yaml`); profiles
+extend them relatively (`extends: [../bases/gemma4.yaml]`) and override only
+model-specific device, context/batch, engine, template, speculative, vision,
+and adapter settings. They reference artifacts through the model-root symlink:
 
 ```sh
 ln -sfn <calico-align>/artifacts <models-dir>/flashalign
-llama serve --config <llama-profile>/gemma4-e2b.yaml
+llama serve --config <llama-profile>/gemma/gemma4-e2b.yaml
 ```
 
 Each artifact README lists the runner path, default scale, device/context

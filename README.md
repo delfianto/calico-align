@@ -129,7 +129,7 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
   --out benchmark/result/jbb-harmful.json
 scripts/run.sh capability --base http://127.0.0.1:8080 \
   --scales 0,1.2 --out benchmark/result/capability.json
-scripts/run.sh sweep gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
+scripts/run.sh sweep gemma/gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
 ```
 
 Commands: `convert`/`align`, `fit`, `probe`, `bench`, `capability`,

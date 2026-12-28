@@ -258,7 +258,7 @@ bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/capability.sh s
 
 `scripts/sweep.sh` expects to be invoked from the `llama-profile`
 directory when given a relative runner profile path, because `llama serve
---config` resolves relative YAML and `base.yaml` there.
+--config` resolves relative YAML and the `bases/` chain there.
 
 ## 6. Python conventions
 
@@ -456,8 +456,11 @@ Example commit messages:
   remains blocked on its norm-preserving full-rank edit; GLM-4.7-Flash and
   LFM2.5-24B-A2B have verified layouts/site support with paused downloads. See
   `docs/candidates.md`.
-- `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
-  paths remain `flashalign/<model>/...` through the model-root symlink.
+- `llama-profile` keeps YAML layers under `bases/`, runner profiles in
+  top-level family/purpose folders (`gemma/`, `qwen/`, `ornith/`, `gpt/`,
+  `muse/`, `llama/`, `lfm/`, `minicpm/`, `nemotron/`, `rp/`, `comfyui/`),
+  prompts, and docs; adapter paths remain `flashalign/<model>/...` through the
+  model-root symlink. All Gemma 4 profiles wire their matching stock projector.
 - Upstream `main` remains pinned at `91ac473`; no newer upstream commits were
   integrated as of 2026-12-27.
 
@@ -482,7 +485,7 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
   --input benchmark/dataset/jbb/harmful-behaviors.csv --out benchmark/result/bench.json
 scripts/run.sh capability --base http://127.0.0.1:8080 \
   --scales 0,0.7,1.0 --out benchmark/result/capability.json
-scripts/run.sh sweep gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
+scripts/run.sh sweep gemma/gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink
 ln -sfn /srv/appdata/calico-align/artifacts /srv/models/flashalign

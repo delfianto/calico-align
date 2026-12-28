@@ -14,7 +14,7 @@
 | Captured mean | **0.118** |
 | Site scales | 1.963–6.848 |
 | Default scale | **0.4** |
-| Runner | `muse-glimmer-30b.yaml` |
+| Runner | `muse/muse-glimmer-30b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -50,7 +50,7 @@ outputs: `benchmark/result/muse-glimmer/`.
 
 ## Runner
 
-`muse-glimmer-30b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
+`muse/muse-glimmer-30b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 context 16384, `ubatch_size: 256`, `--chat-template-kwargs
 '{"reasoning_strength": "low"}'`, default **0.4**.
 

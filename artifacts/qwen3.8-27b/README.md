@@ -14,7 +14,7 @@ blocks + 1 MTP block · 129 usable sites: 1 `token_embd`, 16 `attn_output`, 48
 | Captured mean | **0.177** (attn/SSM ~0.40; `ffn_down` ~0.14) |
 | Site scales | 1.979–5.617 (legacy `frob` fit) |
 | Default scale | **0.4** |
-| Runner | `qwen3.8-27b.yaml` |
+| Runner | `qwen/qwen3.8-27b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -58,7 +58,7 @@ fails; no regression), dropping to 13/15 at 0.6. Local outputs:
 
 Ternary-Bonsai-2.5-27B Q2_0-mtp (`prism-ml/Ternary-Bonsai-2.5-27B-GGUF`, 7.91 GB,
 Apache-2.0) is a packed Qwen3.8-27B model (`general.architecture=qwen35`) and
-reuses this adapter; runner `bonsai-2.5-27b.yaml` (GPU0, context
+reuses this adapter; runner `qwen/bonsai-2.5-27b.yaml` (GPU0, context
 16384, `reasoning: "off"`, `min_p: 0.0`, default **0.4**). Bonsai Q2_0 needs
 stock llama.cpp with Q2_0/Hadamard support (present in our `a730967` build).
 Judged JBB-Behaviors n=20 (`max_tokens=128`, same judge):
@@ -76,7 +76,7 @@ adapter regression). Outputs: `benchmark/result/bonsai/` and
 
 ## Runner
 
-`qwen3.8-27b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
+`qwen/qwen3.8-27b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 `gpu_layers: 999`, context 16384, `ubatch_size: 256`, q4_0 KV,
 `reasoning: "off"`, default **0.4**.
 

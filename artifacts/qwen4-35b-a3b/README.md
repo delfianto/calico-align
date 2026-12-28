@@ -15,7 +15,7 @@ full-attention `attn_output`, 30 linear-attention `ssm_out`, 40 shared-expert
 | Captured mean | **0.479** |
 | Site scales | 2.004–3.250 (legacy `frob` fit) |
 | Default scale | **0.7** |
-| Runner | `qwen4-35b-a3b.yaml` |
+| Runner | `qwen/qwen4-35b-a3b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 Routed `ffn_down_exps` is 3D `[512, 2048, 256]`; FlashAlign stores one shared
@@ -60,7 +60,7 @@ the legacy fitter scale. Local outputs: `benchmark/result/qwen4exp/`.
 
 ## Runner and memory
 
-`qwen4-35b-a3b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
+`qwen/qwen4-35b-a3b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 `gpu_layers: 999`, context 16384, `ubatch_size: 256`, `n_cpu_moe: 30`,
 `reasoning: "off"`, default **0.7**. The model is ~34 GB Q4 because of the
 11.5 GB per-layer token embedding, so `n_cpu_moe: 30` keeps the first 30

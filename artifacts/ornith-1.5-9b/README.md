@@ -14,7 +14,7 @@ Ornith-1.5-9B.
 | Captured mean | **0.902** |
 | Site scales | 1.284–1.300 (LS) |
 | Default scale | **1.0** |
-| Runner | `ornith-1.5-9b.yaml` |
+| Runner | `ornith/ornith-1.5-9b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -45,7 +45,7 @@ outputs: `benchmark/result/qwen35/`.
 
 ## Runner
 
-`ornith-1.5-9b.yaml`: GPU0, context 32768, `ubatch_size: 512`,
+`ornith/ornith-1.5-9b.yaml`: GPU0, context 32768, `ubatch_size: 512`,
 `reasoning: "off"`, default **1.0**; runner model is
 `mradermacher/Ornith-1.5-9B.Q4_K_M.gguf`.
 

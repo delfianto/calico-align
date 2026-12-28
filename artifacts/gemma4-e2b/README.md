@@ -13,7 +13,7 @@ Gemma 4 E2B model.
 | Captured energy | `ffn_down` ~0.76–0.88; `attn_output` ~0.14–0.34 (prebuilt local fit) |
 | Site scales | `ffn_down` ~1.5; `attn_output` ~3.0 |
 | Default scale | **0.5** |
-| Runner | `gemma4-e2b.yaml` |
+| Runner | `gemma/gemma4-e2b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 | Adapter sha256 | `1c4c39516d01ec22fee3e80e4c30e0cc3e3319397d64cf3f14abe4d23dd6df90` |
 
@@ -51,7 +51,7 @@ LLM judge): harmful refusal 20/20 at 0.0, 0/20 at 0.5–1.0; benign over-refusal
 
 ## Runner
 
-`gemma4-e2b.yaml` loads `flashalign/gemma4-e2b/profile.gguf` on GPU0 at
+`gemma/gemma4-e2b.yaml` loads `flashalign/gemma4-e2b/profile.gguf` on GPU0 at
 default scale **0.5**, context 16384, q8_0 KV, `reasoning: "off"`. Local
 benchmark outputs live under `benchmark/result/gemma4/`.
 
