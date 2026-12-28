@@ -12,7 +12,7 @@ Gemma 4 12B model.
 | Sites | 12 (`attn_out` 6, `mlp_out` 6; layers 23–28 × 2) |
 | Captured mean | 0.025 (only 6 changed layers out of 48) |
 | Default scale | **0.5** |
-| Runner | `gemma4-12b-fa.yaml` |
+| Runner | `gemma4-12b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -41,7 +41,7 @@ LLM judge): harmful refusal 20/20 at 0.0, 0/20 at 0.5–1.0; benign over-refusal
 
 ## Runner
 
-`gemma4-12b-fa.yaml` loads `flashalign/gemma4-12b/profile.gguf` on GPU0
+`gemma4-12b.yaml` loads `flashalign/gemma4-12b/profile.gguf` on GPU0
 at default **0.5**, context 16384, q4_0 KV, `reasoning: "off"`. Local outputs:
 `benchmark/result/gemma4/`.
 

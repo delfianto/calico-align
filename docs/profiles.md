@@ -120,7 +120,7 @@ llama-server -m <models-dir>/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf \
 ```
 
 FlashAlign runner profiles in `llama-profile` use the plain model name with a
-`-fa.yaml` suffix (e.g. `gemma4-31b-fa.yaml`). They inherit machine defaults
+`.yaml` suffix (e.g. `gemma4-31b.yaml`). They inherit machine defaults
 from `base.yaml`, family defaults from `base-*.yaml` via `extends:` (for
 example `base-dual-gpu.yaml`, `base-gemma4.yaml`, `base-gemma4-dual.yaml`,
 `base-qwen3.8.yaml`, `base-ornith.yaml`,
@@ -130,7 +130,7 @@ adapter settings. They reference artifacts through the model-root symlink:
 
 ```sh
 ln -sfn <calico-align>/artifacts <models-dir>/flashalign
-llama serve --config <llama-profile>/gemma4-e2b-fa.yaml
+llama serve --config <llama-profile>/gemma4-e2b.yaml
 ```
 
 Each artifact README lists the runner path, default scale, device/context

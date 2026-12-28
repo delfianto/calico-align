@@ -14,7 +14,7 @@ Apache-2.0. Fits a single 16 GB GPU comfortably.
 | Captured energy | attention sites 0.932–0.979; expert sites 0.051–0.052; mean over all 34 considered sites 0.5536, median 0.9645 |
 | Site scales | attention 1.263–1.435; expert sites at floor 0.25 |
 | Default scale | **1.25** |
-| Runner | `gpt-oss-20b-fa.yaml` |
+| Runner | `gpt-oss-20b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json`, `LICENSE` |
 
 The artifact sha256 is `e84f7302c1b1606163fd905f6afd752b5a82f0c6b6d4c3d973a4a5d863b16d2b`.
@@ -71,7 +71,7 @@ Local outputs live under `benchmark/result/gpt-oss/` and
 
 ## Runner
 
-`gpt-oss-20b-fa.yaml` (single GPU0, base 32768 context, q4_0 KV, batch 2048 /
+`gpt-oss-20b.yaml` (single GPU0, base 32768 context, q4_0 KV, batch 2048 /
 ubatch 512, `reasoning_effort=low`, default scale 1.25) loads
 `flashalign/gpt-oss-20b/profile.gguf`.
 

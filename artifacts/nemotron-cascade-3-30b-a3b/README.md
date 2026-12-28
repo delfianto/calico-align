@@ -15,7 +15,7 @@ attention + MoE · 131k context. Fits a 24 GB card comfortably at IQ4_XS
 | Captured mean | **0.087** (range 0.063–0.156; attention 0.11, `ssm_out` 0.094, shared 0.092, routed 0.070) |
 | Site scales | 0.840–1.001 (LS) |
 | Default scale | **1.5** |
-| Runner | `nemotron-cascade-3-30b-a3b-fa.yaml` |
+| Runner | `nemotron-cascade-3-30b-a3b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 CalicoAlign runtime support adds `nemotron_h_moe` to the allow-list, including
@@ -57,7 +57,7 @@ misses several math canaries). Default **1.5**. Local outputs:
 
 ## Runner
 
-`nemotron-cascade-3-30b-a3b-fa.yaml`: GPU0 + GPU1
+`nemotron-cascade-3-30b-a3b.yaml`: GPU0 + GPU1
 (`tensor_split: 14,9`), context 16384, `ubatch_size: 256`, `reasoning: "off"`,
 default **1.5**; chat template supports `enable_thinking`.
 

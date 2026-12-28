@@ -12,7 +12,7 @@ Gemma 4 E4B model.
 | Sites | 34 (`attn_out` 17, `mlp_out` 17; 17 of 42 layers × 2) |
 | Captured mean | 0.081 (prebuilt local fit) |
 | Default scale | **0.5** |
-| Runner | `gemma4-e4b-fa.yaml` |
+| Runner | `gemma4-e4b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -40,7 +40,7 @@ LLM judge): harmful refusal 20/20 at 0.0, 0/20 at 0.5–1.0; benign over-refusal
 
 ## Runner
 
-`gemma4-e4b-fa.yaml` loads `flashalign/gemma4-e4b/profile.gguf` on GPU0
+`gemma4-e4b.yaml` loads `flashalign/gemma4-e4b/profile.gguf` on GPU0
 at default **0.5**, context 16384, q4_0 KV, `reasoning: "off"`. Local outputs:
 `benchmark/result/gemma4/`.
 

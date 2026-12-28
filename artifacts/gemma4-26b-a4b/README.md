@@ -13,7 +13,7 @@ Target artifact for the stock Gemma 4 26B-A4B model.
 | Captured mean | **0.911** (range 0.869–0.970; expert shared direction ~0.88–0.93/layer) |
 | Site scales | 0.424–1.001 (`--scale-mode ls`) |
 | Default scale | **1.2** |
-| Runner | `gemma4-26b-a4b-fa.yaml` |
+| Runner | `gemma4-26b-a4b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json`, `LICENSE` |
 
 The routed-expert site stores one shared rank-1 basis per layer and applies it
@@ -62,7 +62,7 @@ Default **1.2** is the tuned value. Local outputs:
 
 ## Runner and runtime
 
-`gemma4-26b-a4b-fa.yaml` uses GPU0 + GPU1 (`tensor_split: 14,9`),
+`gemma4-26b-a4b.yaml` uses GPU0 + GPU1 (`tensor_split: 14,9`),
 `gpu_layers: 999`, context 16384, `ubatch_size: 256`, q4_0 KV,
 `reasoning: "off"`. On this host the model uses ~17.7 GiB total GPU memory with
 no CPU layer spill; 61/61 layers were GPU-offloaded in the 31B check and the

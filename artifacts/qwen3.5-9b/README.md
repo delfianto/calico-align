@@ -14,7 +14,7 @@ Qwen3.5-9B.
 | Captured mean | **0.229** |
 | Site scales | 0.855–1.649 (LS) |
 | Default scale | **1.0** |
-| Runner | `qwen3.5-9b-fa.yaml` |
+| Runner | `qwen3.5-9b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json`, `LICENSE` |
 
 ## Fit target and provenance
@@ -44,7 +44,7 @@ Default **1.0**. Local outputs: `benchmark/result/qwen35/`.
 
 ## Runner
 
-`qwen3.5-9b-fa.yaml`: GPU0, context 32768, `ubatch_size: 512`,
+`qwen3.5-9b.yaml`: GPU0, context 32768, `ubatch_size: 512`,
 `reasoning: "off"`, default **1.0**.
 
 ## License and attribution

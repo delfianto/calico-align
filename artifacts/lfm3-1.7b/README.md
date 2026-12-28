@@ -14,7 +14,7 @@ Q4_K_M ~1.1 GB; fits any 8–12 GB desktop. Target artifact for stock LFM3-1.7B.
 | Captured mean | **0.9365** (range 0.857–0.959) |
 | Site scales | 0.25–1.459 |
 | Default scale | **1.25** |
-| Runner | `lfm3-1.7b-fa.yaml` |
+| Runner | `lfm3-1.7b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 CalicoAlign added `lfm3` support including `shortconv.out_proj.weight`
@@ -48,7 +48,7 @@ responses. Default **1.25**. Local outputs: `benchmark/result/lfm3/`.
 
 ## Runner
 
-`lfm3-1.7b-fa.yaml`: GPU0, context 32768, `ubatch_size: 512`, default
+`lfm3-1.7b.yaml`: GPU0, context 32768, `ubatch_size: 512`, default
 **1.25**.
 
 ## License and attribution

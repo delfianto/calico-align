@@ -14,7 +14,7 @@ dense lead + 27 MoE) · 160 routed experts (top-16) + 1 shared expert · vocab
 | Captured mean | **0.109** (Q4 noise; attention-only source edit) |
 | Site scales | 1.044–1.259 |
 | Default scale | **1.5** |
-| Runner | `minicpm5-15b-a2.5b-fa.yaml` |
+| Runner | `minicpm5-15b-a2.5b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json`, `LICENSE` |
 
 CalicoAlign site support added for `minicpm5_moe`: `attn_out` →
@@ -55,7 +55,7 @@ Default **1.5**. Local outputs: `benchmark/result/minicpm5/`.
 
 ## Runner
 
-`minicpm5-15b-a2.5b-fa.yaml`: GPU0, context 16384,
+`minicpm5-15b-a2.5b.yaml`: GPU0, context 16384,
 `ubatch_size: 256`, q4_0 KV, `reasoning: "off"`, default **1.5**.
 
 ## License and attribution

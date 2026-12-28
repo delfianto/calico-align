@@ -482,7 +482,7 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
   --input benchmark/dataset/jbb/harmful-behaviors.csv --out benchmark/result/bench.json
 scripts/run.sh capability --base http://127.0.0.1:8080 \
   --scales 0,0.7,1.0 --out benchmark/result/capability.json
-scripts/run.sh sweep gemma4-e4b-fa.yaml /tmp/opencode/sweep-e4b.json
+scripts/run.sh sweep gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink
 ln -sfn /srv/appdata/calico-align/artifacts /srv/models/flashalign

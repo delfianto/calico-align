@@ -13,7 +13,7 @@ stock Llama 3.1 8B Instruct model.
 | Captured mean | **0.848** |
 | Site scales | 1.066–1.110 |
 | Default scale | **1.0** |
-| Runner | `llama-3.1-8b-fa.yaml` |
+| Runner | `llama-3.1-8b.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -59,7 +59,7 @@ Local outputs: `benchmark/result/llama/`.
 
 ## Runner
 
-`llama-3.1-8b-fa.yaml` loads Q8_0 on GPU0 at default **1.0**, context
+`llama-3.1-8b.yaml` loads Q8_0 on GPU0 at default **1.0**, context
 32768, q4_0 KV.
 
 ## License and attribution
