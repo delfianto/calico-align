@@ -29,11 +29,13 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 - Runner defaults: Gemma E2B/E4B/12B 0.5, 31B 1.0, 26B-A4B 1.2; Qwen3.8-27B
   0.4, Qwen3.5-9B 1.0, Qwen4 0.7; Llama 1.0; Muse-Glimmer 0.4/1.0; Ornith
   35B 0.45, Ornith 9B 1.0; MiniCPM5-15B 1.5; LFM3-1.7B 1.25; Ternary-Bonsai
-  Q2_0 0.4.
+  Q2_0 0.4; Nemotron-Cascade-3-30B-A3B 1.5.
 - Judged JBB n=20 sweeps and local capability checks exist for Gemma 4, the
   Qwen models, Ornith, MiniCPM5, LFM3, Bonsai, Llama, and Muse-Glimmer.
-  GPT-OSS and Nanbeige are documented as blocked on biprojection/norm-preserving
-  full-rank edits. Remaining 12–24 GB candidates are in
+  Nemotron-Cascade-3-30B-A3B is profiled in the 24 GB tier. GPT-OSS and
+  Nanbeige are documented as blocked on biprojection/norm-preserving full-rank
+  edits; GLM-4.7-Flash and LFM2.5-24B-A2B pairs are partially downloaded.
+  Remaining candidates are in
   [candidates.md](candidates.md); see [family/](family/README.md).
 - Scope is now local desktops with **12–24 GB VRAM**. The next candidate
   shortlist (Qwen3.5-9B/Ornith-1.5-9B, MiniCPM5-15B-A2.5B, gpt-oss-20b,

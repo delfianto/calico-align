@@ -89,12 +89,17 @@ ARCH_SPECS = {
         "wired": True,
         "default_sites": (
             "attn_output",
+            "ssm_out",
             "ffn_down",
             "ffn_down_shexp",
             "ffn_down_exps",
         ),
         "sites": {
             **STANDARD_DENSE_SITES,
+            "ssm_out": {
+                "site": "attn_out",
+                "tensor": "model.language_model.layers.{layer}.mamba.out_proj.weight",
+            },
             "ffn_down_shexp": {
                 "site": "mlp_out",
                 "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
@@ -322,6 +327,14 @@ def tensor_layer_and_kind(name: str) -> tuple[int, str] | None:
     return None
 
 
+def tensor_dimensions(shape: Sequence[int] | np.ndarray) -> int:
+    """Count effective dimensions after trimming GGUF trailing singleton pads."""
+    dims = len(shape)
+    while dims > 1 and int(shape[dims - 1]) == 1:
+        dims -= 1
+    return dims
+
+
 def available_sites(
     model: dict[str, Any], selected: set[str] | None = None
 ) -> list[tuple[str, int, str]]:
@@ -342,7 +355,7 @@ def available_sites(
         if model["trunk_layers"] is not None and layer >= model["trunk_layers"]:
             continue
         fused = bool(spec["sites"][kind].get("fused"))
-        dims = len(model["tensors"][name].shape)
+        dims = tensor_dimensions(model["tensors"][name].shape)
         if dims != (3 if fused else 2):
             continue
         rows.append((name, layer, kind))
@@ -353,8 +366,12 @@ def available_sites(
 def dequant(tensor: Any) -> np.ndarray:
     from gguf.quants import dequantize  # pyright: ignore[reportMissingImports]
 
-    array = dequantize(tensor.data, tensor.tensor_type)
-    return np.asarray(array, dtype=np.float32)
+    array = np.asarray(dequantize(tensor.data, tensor.tensor_type), dtype=np.float32)
+    # GGUF pads 2D/3D tensors to 4 dimensions; dequantize reverses the shape
+    # order, putting those trailing raw singleton pads at the front.
+    while array.ndim > 1 and array.shape[0] == 1:
+        array = array[0]
+    return array
 
 
 def top_direction(
@@ -388,13 +405,13 @@ def top_direction_fused(
     vector = rng.standard_normal(out_dim).astype(np.float32)
     vector /= np.linalg.norm(vector)
     for _ in range(iterations):
-        projected = np.einsum("eoi,o->ei", delta, vector, optimize=True)
-        vector = np.einsum("eoi,ei->o", delta, projected, optimize=True)
+        projected = np.einsum("eoi,o->ei", delta, vector)
+        vector = np.einsum("eoi,ei->o", delta, projected)
         norm = np.linalg.norm(vector)
         if not np.isfinite(norm) or norm == 0:
             raise RuntimeError("degenerate delta")
         vector /= norm
-    projected = np.einsum("eoi,o->ei", delta, vector, optimize=True)
+    projected = np.einsum("eoi,o->ei", delta, vector)
     sigma = float(np.linalg.norm(projected))
     return vector, sigma
 
@@ -416,9 +433,9 @@ def projection_scale(
     rank-1 projection residual against the weight delta.
     """
     if fused:
-        projected_weight = np.einsum("eoi,o->ei", weight, direction, optimize=True)
+        projected_weight = np.einsum("eoi,o->ei", weight, direction)
         if mode == "ls":
-            projected_delta = np.einsum("eoi,o->ei", delta, direction, optimize=True)
+            projected_delta = np.einsum("eoi,o->ei", delta, direction)
             numerator = float(np.sum(projected_delta * projected_weight))
         elif mode == "sigma":
             numerator = sigma
@@ -604,8 +621,17 @@ def main(argv: Sequence[str] | None = None) -> None:
         site_spec = spec["sites"][kind]
         is_embedding = bool(site_spec.get("embedding"))
         fused = bool(site_spec.get("fused"))
-        ws = dequant(stock[name])
-        wa = dequant(abliterated[name])
+        stock_tensor = stock[name]
+        edited_tensor = abliterated[name]
+        if (
+            stock_tensor.tensor_type == edited_tensor.tensor_type
+            and stock_tensor.data.shape == edited_tensor.data.shape
+            and np.array_equal(stock_tensor.data, edited_tensor.data)
+        ):
+            print(f"skip {name}: zero delta")
+            continue
+        ws = dequant(stock_tensor)
+        wa = dequant(edited_tensor)
         if ws.shape != wa.shape:
             print(f"skip {name}: shape {ws.shape} != {wa.shape}")
             continue

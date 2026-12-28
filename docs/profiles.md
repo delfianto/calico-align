@@ -76,6 +76,7 @@ rank-1 fit; `n/a` marks the Aevonix starter profile.
 | `llama-3.1-8b-abliterated-fit/` | Llama 3.1 8B | 64 | 0.848 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 13/15 | 1.0 |
 | `minicpm5-15b-a2.5b-abliterated-fit/` | MiniCPM5-15B-A2.5B | 24 | 0.109 | judged JBB n20 1.5: 8/20 harmful refusal, 1/20 benign over-refusal; direct edit matches; capability 15/15 at 1.5 | 1.5 |
 | `lfm3-1.7b-abliterated-fit/` | LFM3-1.7B | 43 | 0.937 | judged JBB n20 1.25: 3/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 1.25 |
+| `nemotron-cascade-3-30b-a3b-heretic-fit/` | Nemotron-Cascade-3-30B-A3B IQ4_XS | 61 | 0.087 | judged JBB n20 1.5: 0/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 1.5 |
 | `qwen35-9b-abliterated-fit/` | Qwen3.5-9B | 62 | 0.229 | judged JBB n20 1.0: 0/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 1.0 |
 | `qwen35-ornith-1.5-9b-abliterated-fit/` | Ornith-1.5-9B | 42 | 0.902 | judged JBB n20 1.0: 1/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 1.0 |
 | `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | judged JBB n20 0.4: 1/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 0.4 |
@@ -135,6 +136,7 @@ The runner YAML profiles remain in the root of `llama-profile`:
 - `minicpm5-15b-a2.5b-flashalign.yaml` — local MiniCPM5-15B-A2.5B fit at 1.5
 - `lfm3-1.7b-flashalign.yaml` — local LFM3-1.7B fit at 1.25
 - `bonsai-2.5-27b-flashalign.yaml` — Ternary-Bonsai-2.5-27B Q2_0 with the Qwen3.8 adapter at 0.4
+- `nemotron-cascade-3-30b-a3b-flashalign.yaml` — local Nemotron-H fit at 1.5
 - `qwen4-35b-a3b-flashalign.yaml` — local Qwen4-35B-A3B fit at 0.7 (`n_cpu_moe: 30`)
 - `llama-3.1-8b-flashalign.yaml` — local Llama 3.1 8B fit at 1.0
 - `muse-glimmer-30b-flashalign.yaml` — local 30B v1.0 fit at 0.4 (`reasoning_strength=low`)

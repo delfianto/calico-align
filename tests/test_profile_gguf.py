@@ -4,6 +4,7 @@ import struct
 
 from calico_align.llamacpp.profile_gguf import (
     SUPPORTED_ARCHITECTURES,
+    effective_tensor_shape,
     read_profile,
     validate_architecture_sites,
 )
@@ -54,6 +55,12 @@ def _write_profile(path, *, hidden=4, sites=None):
             }
         )
     )
+
+
+def test_effective_tensor_shape_trims_gguf_padding():
+    assert effective_tensor_shape([4096, 2688, 1, 1]) == [4096, 2688]
+    assert effective_tensor_shape([1856, 2688, 128, 1]) == [1856, 2688, 128]
+    assert effective_tensor_shape([4, 1]) == [4]
 
 
 def test_read_profile_accepts_valid_synthetic_profile(tmp_path):
@@ -143,6 +150,7 @@ def test_supported_architectures_are_selected_and_validated():
     validate_architecture_sites("deepseek2", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     validate_architecture_sites("lfm2moe", [("blk.1.shortconv.out_proj.weight", q, 0.5)])
     validate_architecture_sites("nemotron_h_moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("nemotron_h_moe", [("blk.1.ssm_out.weight", q, 0.5)])
     try:
         validate_architecture_sites("llama", [("blk.0.ssm_out.weight", q, 0.5)])
     except ValueError as exc:

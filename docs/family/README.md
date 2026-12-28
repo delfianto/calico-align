@@ -19,6 +19,7 @@ Cross-model docs: [documentation index](../README.md) ·
 | [LFM3](lfm3.md) | `lfm3` | Wired incl. `shortconv.out_proj`, fitted, profiled; default 1.25 | LFM3-1.7B |
 | [Ternary-Bonsai](bonsai.md) | `qwen35` (Q2_0) | Existing Qwen3.8 adapter works; profiled at 0.4 | Ternary-Bonsai-2.5-27B |
 | [Nanbeige](nanbeige.md) | `nanbeige` | Wired allow-list; norm-preserving full-rank edit blocks output-only fit | none |
+| [Nemotron Cascade 3](nemotron.md) | `nemotron_h_moe` | Wired Mamba `ssm_out` + MoE sites; 61-site fit, default 1.5 | Nemotron-Cascade-3-30B-A3B |
 | [Muse-Glimmer](muse-glimmer.md) | `muse-glimmer` | Wired, fitted separately, profiled; defaults 0.4 / 1.0 | Muse-Glimmer-30B, 1.5-30B |
 | [Mistral 5 Nano / NemoChonk](nemochonk.md) | `nemochonk` | ~53 GB Q4; outside current 12–24 GB scope (reference only) | none |
 | [LFM2 MoE](lfm2moe.md) | `lfm2moe` | Site support extended for LFM2.5 (shortconv + routed experts); candidate profile pending | none yet |
@@ -42,7 +43,7 @@ Cross-model docs: [documentation index](../README.md) ·
   exact commands in the family page instead of committing raw harmful outputs.
 - Gemma 4, Qwen3.8-27B, Qwen3.5-9B, Qwen4-35B-A3B, Ornith-1.5-35B-A3B,
   Ornith-1.5-9B, MiniCPM5-15B-A2.5B, LFM3-1.7B, Ternary-Bonsai-2.5-27B,
-  Llama 3.1 8B and both Muse-Glimmer models have judged JBB-Behaviors sweeps
-  and local capability checks.
+  Nemotron-Cascade-3-30B-A3B, Llama 3.1 8B and both Muse-Glimmer models have
+  judged JBB-Behaviors sweeps and local capability checks.
 - Future profiling follows the 12–24 GB VRAM scope and candidate shortlist in
   [candidates.md](../candidates.md).

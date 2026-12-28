@@ -45,6 +45,7 @@ profile.
 | `artifacts/qwen35-9b-abliterated-fit/` | `mradermacher/Qwen3.5-9B-GGUF` | `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` | Apache-2.0 |
 | `artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | `mradermacher/Ornith-1.5-9B-GGUF` (base `ornith-ai/Ornith-1.5-9B`) | `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` | MIT base; check derivative card terms |
 | `artifacts/lfm3-1.7b-abliterated-fit/` | `LiquidAI/LFM3-1.7B-GGUF` (LFM Open License v1.0) | `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` | Check derivative card terms; LFM base terms |
+| `artifacts/nemotron-cascade-3-30b-a3b-heretic-fit/` | `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-GGUF` (base `nvidia/Nemotron-Labs-Cascade-3-30B-A3B`, OpenMDW-1.1) | `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF` (base `synthetic0x/...-Heretic`) | Upstream card lists license: other (OpenMDW-1.1 family); check derivative terms |
 
 The local E2B/E4B fits are derived from edited checkpoints whose cards declare
 `gemma`; the Apache-2.0 declarations of the Google Gemma 4 base and Unsloth
@@ -59,6 +60,11 @@ starter profile).
 
 Source pins for the new artifacts:
 
+- `nemotron-cascade-3-30b-a3b-heretic-fit`: stock
+  `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-GGUF` revision
+  `95640b406dab1806a7bc7302ad03bb28a31315fb`; edited
+  `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF` revision
+  `974d4bf9f503a0836e6bf64c444cae0e27320550` (IQ4_XS pair, exact layout match).
 - `lfm3-1.7b-abliterated-fit`: stock `LiquidAI/LFM3-1.7B-GGUF` revision
   `cd0c74c575b5c416f3011b5b4c298077f26ca8c2`; edited
   `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` revision

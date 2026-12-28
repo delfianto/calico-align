@@ -58,6 +58,7 @@ ALLOWED_TARGETS = {
     "lfm3": ("attn_output.weight", "ffn_down.weight", "shortconv.out_proj.weight"),
     "nemotron_h_moe": (
         "attn_output.weight",
+        "ssm_out.weight",
         "ffn_down.weight",
         "ffn_down_shexp.weight",
         "ffn_down_exps.weight",
@@ -93,6 +94,14 @@ ALLOWED_TARGETS = {
         "ple_value.weight",
     ),
 }
+
+
+def effective_tensor_shape(shape: Sequence[int] | Any) -> list[int]:
+    """Trim GGUF trailing singleton padding dimensions."""
+    dims = [int(value) for value in shape]
+    while len(dims) > 1 and dims[-1] == 1:
+        dims.pop()
+    return dims
 
 
 def validate_architecture_sites(
@@ -218,9 +227,9 @@ def read_profile(path: str | Path) -> Profile:
             and tensor == f"model.language_model.layers.{layer}.self_attn.o_proj.weight"
         ):
             target = f"blk.{layer}.attn_output.weight"
-        elif (
-            kind == "attn_out"
-            and tensor == f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
+        elif kind == "attn_out" and tensor in (
+            f"model.language_model.layers.{layer}.linear_attn.out_proj.weight",
+            f"model.language_model.layers.{layer}.mamba.out_proj.weight",
         ):
             target = f"blk.{layer}.ssm_out.weight"
         elif (
@@ -317,14 +326,15 @@ def convert(
             tensor = tensors.get(target)
             if tensor is None:
                 raise ValueError("Model lacks " + target)
+            shape = effective_tensor_shape(tensor.shape)
             if target.endswith(".ffn_down_exps.weight"):
-                if len(tensor.shape) != 3:
+                if len(shape) != 3:
                     raise ValueError("Model shape mismatch at " + target)
-                width = int(tensor.shape[1])
+                width = shape[1]
             else:
-                if len(tensor.shape) != 2:
+                if len(shape) != 2:
                     raise ValueError("Model shape mismatch at " + target)
-                width = int(tensor.shape[0] if target == "token_embd.weight" else tensor.shape[1])
+                width = shape[0] if target == "token_embd.weight" else shape[1]
             if width != q.shape[1]:
                 raise ValueError("Model shape mismatch at " + target)
     architecture = architecture or "qwen35"

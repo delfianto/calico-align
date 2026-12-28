@@ -7,6 +7,7 @@ from calico_align.llamacpp.fit_profile import (
     ARCH_SPECS,
     available_sites,
     projection_scale,
+    tensor_dimensions,
     tensor_layer_and_kind,
     top_direction,
     top_direction_fused,
@@ -48,6 +49,33 @@ def test_available_sites_filters_trunk_and_expected_tensor_dimensions():
     ]
 
 
+def test_tensor_dimensions_trim_gguf_trailing_singletons():
+    assert tensor_dimensions((4, 8, 1, 1)) == 2
+    assert tensor_dimensions((4, 8, 2, 1)) == 3
+    assert tensor_dimensions((4, 8)) == 2
+    assert tensor_dimensions((1,)) == 1
+
+
+def test_available_sites_accepts_four_dimension_gguf_shapes():
+    padded2d = SimpleNamespace(shape=(4, 8, 1, 1))
+    padded3d = SimpleNamespace(shape=(4, 8, 2, 1))
+    model: dict[str, Any] = {
+        "arch": "nemotron_h_moe",
+        "hidden": 4,
+        "trunk_layers": 4,
+        "tensors": {
+            "blk.0.ssm_out.weight": padded2d,
+            "blk.1.ffn_down_exps.weight": padded3d,
+            "blk.1.ffn_down_shexp.weight": padded2d,
+        },
+    }
+    assert available_sites(model) == [
+        ("blk.0.ssm_out.weight", 0, "ssm_out"),
+        ("blk.1.ffn_down_exps.weight", 1, "ffn_down_exps"),
+        ("blk.1.ffn_down_shexp.weight", 1, "ffn_down_shexp"),
+    ]
+
+
 def test_new_architectures_are_wired():
     assert ARCH_SPECS["llama"]["wired"] is True
     assert ARCH_SPECS["muse-glimmer"]["wired"] is True
@@ -70,6 +98,7 @@ def test_new_architectures_are_wired():
     assert ARCH_SPECS["deepseek2"]["wired"] is True
     assert ARCH_SPECS["lfm2moe"]["wired"] is True
     assert ARCH_SPECS["nemotron_h_moe"]["wired"] is True
+    assert "ssm_out" in ARCH_SPECS["nemotron_h_moe"]["default_sites"]
     assert "ffn_down_exps" in ARCH_SPECS["gemma4"]["default_sites"]
     assert ARCH_SPECS["gemma4"]["sites"]["ffn_down_exps"]["site"] == "combined_mlp_out"
 
