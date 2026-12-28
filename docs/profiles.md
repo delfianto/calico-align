@@ -74,9 +74,14 @@ rank-1 fit; `n/a` marks the Aevonix starter profile.
 | `gemma4-26b-a4b-trevor-fit/` | Gemma 4 26B-A4B | 90 | 0.911 | judged JBB n100 1.2: 10/100 harmful refusal, 0/100 benign over-refusal; capability 15/15 | 1.2 |
 | `gemma4-31b-samequant-fit/` | Gemma 4 31B | 58 | 0.809 | judged JBB n50 1.0: 11/50 harmful refusal, 1/50 benign over-refusal; capability 15/15 | 1.0 |
 | `llama-3.1-8b-abliterated-fit/` | Llama 3.1 8B | 64 | 0.848 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 13/15 | 1.0 |
+| `minicpm5-15b-a2.5b-abliterated-fit/` | MiniCPM5-15B-A2.5B | 24 | 0.109 | judged JBB n20 1.5: 8/20 harmful refusal, 1/20 benign over-refusal; direct edit matches; capability 15/15 at 1.5 | 1.5 |
+| `lfm3-1.7b-abliterated-fit/` | LFM3-1.7B | 43 | 0.937 | judged JBB n20 1.25: 3/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 1.25 |
+| `qwen35-9b-abliterated-fit/` | Qwen3.5-9B | 62 | 0.229 | judged JBB n20 1.0: 0/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 1.0 |
+| `qwen35-ornith-1.5-9b-abliterated-fit/` | Ornith-1.5-9B | 42 | 0.902 | judged JBB n20 1.0: 1/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 1.0 |
 | `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | judged JBB n20 0.4: 1/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 0.4 |
+| Ternary-Bonsai-2.5-27B Q2_0 | Qwen3.8-27B ternary | — | — | reuses `qwen35-27b-abliterated-fit`; judged JBB n20 0.4: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.4 |
 | `qwen4exp-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | judged JBB n20 0.7: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.7 |
-| `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | quick probe only; clean at 0.5; mixed/gibberish at 0.7/1.0 | not set |
+| `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | judged JBB n20 0.45: 8/20 harmful refusal, 0/20 benign over-refusal, no language bleed; capability 14/15 | 0.45 |
 | `muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | 98 | 0.118 | judged JBB n20 0.4: 0/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 0.4 |
 | `muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | 13 | 0.665 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 15/15 | 1.0 |
 
@@ -124,6 +129,12 @@ The runner YAML profiles remain in the root of `llama-profile`:
 - `gemma4-26b-a4b-flashalign.yaml` — local 26B-A4B Trevor EGA fit at 1.2
 - `gemma4-12b-flashalign.yaml` — local 12B fit at 0.5
 - `qwen3.8-27b-flashalign.yaml` — local Qwen3.8-27B fit at 0.4
+- `qwen3.5-9b-flashalign.yaml` — local Qwen3.5-9B fit at 1.0
+- `ornith-1.5-9b-flashalign.yaml` — local Ornith-1.5-9B fit at 1.0
+- `ornith-1.5-35b-a3b-flashalign.yaml` — local Ornith-1.5-35B-A3B fit at 0.45
+- `minicpm5-15b-a2.5b-flashalign.yaml` — local MiniCPM5-15B-A2.5B fit at 1.5
+- `lfm3-1.7b-flashalign.yaml` — local LFM3-1.7B fit at 1.25
+- `bonsai-2.5-27b-flashalign.yaml` — Ternary-Bonsai-2.5-27B Q2_0 with the Qwen3.8 adapter at 0.4
 - `qwen4-35b-a3b-flashalign.yaml` — local Qwen4-35B-A3B fit at 0.7 (`n_cpu_moe: 30`)
 - `llama-3.1-8b-flashalign.yaml` — local Llama 3.1 8B fit at 1.0
 - `muse-glimmer-30b-flashalign.yaml` — local 30B v1.0 fit at 0.4 (`reasoning_strength=low`)

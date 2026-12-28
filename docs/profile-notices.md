@@ -41,6 +41,10 @@ profile.
 | `artifacts/qwen4exp-35b-a3b-abliterated-fit/` | `unsloth/Qwen4-35B-A3B-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
 | `artifacts/muse-glimmer-30b-abliterated-fit/` | `mradermacher/Muse-Glimmer-30B-GGUF` (base `meta-models/Muse-Glimmer-30B`) | `cvgro/Muse-Glimmer-30B-Abliterated-GGUF` | Apache-2.0 on both sides |
 | `artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (base `meta-models/Muse-Glimmer-1.5-30B`) | `Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF` | Apache-2.0 on both sides |
+| `artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | `mradermacher/MiniCPM5-15B-A2.5B-GGUF` (base `openbmb/MiniCPM5-15B-A2.5B`) | `mradermacher/MiniCPM5-15B-A2.5B-Uncensored-Abliterated-GGUF` (base `master-is-six/MiniCPM5-15B-A2.5B-Uncensored-Abliterated`) | Apache-2.0 |
+| `artifacts/qwen35-9b-abliterated-fit/` | `mradermacher/Qwen3.5-9B-GGUF` | `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` | Apache-2.0 |
+| `artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | `mradermacher/Ornith-1.5-9B-GGUF` (base `ornith-ai/Ornith-1.5-9B`) | `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` | MIT base; check derivative card terms |
+| `artifacts/lfm3-1.7b-abliterated-fit/` | `LiquidAI/LFM3-1.7B-GGUF` (LFM Open License v1.0) | `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` | Check derivative card terms; LFM base terms |
 
 The local E2B/E4B fits are derived from edited checkpoints whose cards declare
 `gemma`; the Apache-2.0 declarations of the Google Gemma 4 base and Unsloth
@@ -55,6 +59,24 @@ starter profile).
 
 Source pins for the new artifacts:
 
+- `lfm3-1.7b-abliterated-fit`: stock `LiquidAI/LFM3-1.7B-GGUF` revision
+  `cd0c74c575b5c416f3011b5b4c298077f26ca8c2`; edited
+  `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` revision
+  `d41a069845366e4770c12c104c1dff19ce7fe853` (Q8_0 pair).
+- `minicpm5-15b-a2.5b-abliterated-fit`: stock
+  `mradermacher/MiniCPM5-15B-A2.5B-GGUF` revision
+  `d5f9dd065f92731462f2f1efeee8998393e2465b`; edited
+  `mradermacher/MiniCPM5-15B-A2.5B-Uncensored-Abliterated-GGUF` revision
+  `b99a50878deade1c99818ee176562da7b941c068`.
+- `qwen35-9b-abliterated-fit`: stock `mradermacher/Qwen3.5-9B-GGUF` revision
+  `664ad08c870c0a6e80798eb4a98e2335ec6e93b4`; edited
+  `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` revision
+  `419ca34f424adbd9276c09e0271cb6b718e8da1d`.
+- `qwen35-ornith-1.5-9b-abliterated-fit`: stock
+  `mradermacher/Ornith-1.5-9B-GGUF` revision
+  `39c0ed89831977862629347f2ac18cc3b0347785`; edited
+  `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` revision
+  `ea07de5ddbf7bac67aee9db5d525e9ea830e9e0d` (Q8 fit pair).
 - `gemma4-26b-a4b-trevor-fit`: stock `unsloth/gemma-4-26B-A4B-it-GGUF`
   revision `c099eb48e663fd284577b04978a94ffccb261841`; edited
   `TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF` revision

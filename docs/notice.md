@@ -58,6 +58,9 @@ This is not legal advice.
 | Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
 | WWTCyberLab E2B/E4B edits | card declares `gemma` |
 | Huihui 12B edit, Wangzhang 31B edit, TrevorJS 26B-A4B edit | Apache-2.0 |
+| MiniCPM5-15B-A2.5B stock and abliterated GGUF | Apache-2.0 |
+| LFM3-1.7B stock/edit (LFM Open License v1.0) | Other (check card) |
+| Ternary-Bonsai-2.5-27B Q2_0 (based on Qwen3.8-27B) | Apache-2.0 |
 | Qwen3.8 / Qwen4 / Muse Glimmer stock and edits | Apache-2.0 |
 | Ornith stock and edit | MIT |
 | Llama 3.1 stock and edit | Llama 3.1 Community Licence |

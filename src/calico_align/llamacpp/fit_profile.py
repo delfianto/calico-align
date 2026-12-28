@@ -43,6 +43,69 @@ STANDARD_DENSE_SITES = {
 }
 
 ARCH_SPECS = {
+    "deepseek2": {
+        "wired": True,
+        "default_sites": (
+            "attn_output",
+            "ffn_down",
+            "ffn_down_shexp",
+            "ffn_down_exps",
+        ),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "ffn_down_shexp": {
+                "site": "mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
+            },
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
+    },
+    "lfm2moe": {
+        "wired": True,
+        "default_sites": (
+            "attn_output",
+            "ffn_down",
+            "shortconv_out",
+            "ffn_down_exps",
+        ),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "shortconv_out": {
+                "site": "shortconv_out",
+                "tensor": "model.language_model.layers.{layer}.conv.out_proj.weight",
+            },
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
+    },
+    "nemotron_h_moe": {
+        "wired": True,
+        "default_sites": (
+            "attn_output",
+            "ffn_down",
+            "ffn_down_shexp",
+            "ffn_down_exps",
+        ),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "ffn_down_shexp": {
+                "site": "mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
+            },
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
+    },
     "gemma4": {
         "wired": True,
         "default_sites": ("attn_output", "ffn_down", "ffn_down_exps"),
@@ -55,10 +118,59 @@ ARCH_SPECS = {
             },
         },
     },
+    "gpt-oss": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down_exps"),
+        "sites": {
+            "attn_output": STANDARD_DENSE_SITES["attn_output"],
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
+    },
+    "lfm3": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down", "shortconv_out"),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "shortconv_out": {
+                "site": "shortconv_out",
+                "tensor": "model.language_model.layers.{layer}.conv.out_proj.weight",
+            },
+        },
+    },
+    "nanbeige": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down"),
+        "sites": STANDARD_DENSE_SITES,
+    },
     "llama": {
         "wired": True,
         "default_sites": ("attn_output", "ffn_down"),
         "sites": STANDARD_DENSE_SITES,
+    },
+    "minicpm5_moe": {
+        "wired": True,
+        "default_sites": (
+            "attn_output",
+            "ffn_down",
+            "ffn_down_shexp",
+            "ffn_down_exps",
+        ),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "ffn_down_shexp": {
+                "site": "mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight",
+            },
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
     },
     "muse-glimmer": {
         "wired": True,
@@ -203,9 +315,11 @@ def tensor_layer_and_kind(name: str) -> tuple[int, str] | None:
     if not name.startswith("blk.") or not name.endswith(".weight"):
         return None
     parts = name.split(".")
-    if len(parts) != 4:
-        return None
-    return int(parts[1]), parts[2]
+    if len(parts) == 4:
+        return int(parts[1]), parts[2]
+    if len(parts) == 5 and parts[2:4] == ["shortconv", "out_proj"]:
+        return int(parts[1]), "shortconv_out"
+    return None
 
 
 def available_sites(

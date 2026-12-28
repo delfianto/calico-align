@@ -26,7 +26,14 @@ Profile = tuple[dict[str, Any], list[tuple[str, np.ndarray, float]], str]
 
 SUPPORTED_ARCHITECTURES = (
     "gemma4",
+    "deepseek2",
+    "gpt-oss",
+    "lfm2moe",
+    "lfm3",
     "llama",
+    "minicpm5_moe",
+    "nanbeige",
+    "nemotron_h_moe",
     "muse-glimmer",
     "qwen35",
     "qwen35moe",
@@ -35,7 +42,34 @@ SUPPORTED_ARCHITECTURES = (
 
 ALLOWED_TARGETS = {
     "gemma4": ("attn_output.weight", "ffn_down.weight", "ffn_down_exps.weight"),
+    "deepseek2": (
+        "attn_output.weight",
+        "ffn_down.weight",
+        "ffn_down_shexp.weight",
+        "ffn_down_exps.weight",
+    ),
+    "gpt-oss": ("attn_output.weight", "ffn_down_exps.weight"),
+    "lfm2moe": (
+        "attn_output.weight",
+        "ffn_down.weight",
+        "shortconv.out_proj.weight",
+        "ffn_down_exps.weight",
+    ),
+    "lfm3": ("attn_output.weight", "ffn_down.weight", "shortconv.out_proj.weight"),
+    "nemotron_h_moe": (
+        "attn_output.weight",
+        "ffn_down.weight",
+        "ffn_down_shexp.weight",
+        "ffn_down_exps.weight",
+    ),
     "llama": ("attn_output.weight", "ffn_down.weight"),
+    "nanbeige": ("attn_output.weight", "ffn_down.weight"),
+    "minicpm5_moe": (
+        "attn_output.weight",
+        "ffn_down.weight",
+        "ffn_down_shexp.weight",
+        "ffn_down_exps.weight",
+    ),
     "muse-glimmer": ("attn_output.weight", "ffn_down.weight"),
     "qwen35": (
         "token_embd.weight",
@@ -189,6 +223,11 @@ def read_profile(path: str | Path) -> Profile:
             and tensor == f"model.language_model.layers.{layer}.linear_attn.out_proj.weight"
         ):
             target = f"blk.{layer}.ssm_out.weight"
+        elif (
+            kind == "shortconv_out"
+            and tensor == f"model.language_model.layers.{layer}.conv.out_proj.weight"
+        ):
+            target = f"blk.{layer}.shortconv.out_proj.weight"
         elif (
             kind == "mlp_out"
             and tensor == f"model.language_model.layers.{layer}.mlp.shared_expert.down_proj.weight"

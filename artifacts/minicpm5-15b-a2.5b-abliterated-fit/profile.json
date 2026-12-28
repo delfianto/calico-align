@@ -1,0 +1,180 @@
+{
+  "name": "minicpm5-15b-a2.5b-abliterated-fit",
+  "model": {
+    "id": "mradermacher/MiniCPM5-15B-A2.5B-GGUF",
+    "revision": "d5f9dd065f92731462f2f1efeee8998393e2465b"
+  },
+  "hidden_size": 2048,
+  "sites": [
+    {
+      "layer": 3,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.3.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.146551
+    },
+    {
+      "layer": 4,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.4.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.255548
+    },
+    {
+      "layer": 5,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.5.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.059126
+    },
+    {
+      "layer": 6,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.6.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.051526
+    },
+    {
+      "layer": 7,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.7.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.072298
+    },
+    {
+      "layer": 8,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.8.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.174059
+    },
+    {
+      "layer": 9,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.9.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.200196
+    },
+    {
+      "layer": 10,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.10.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.075677
+    },
+    {
+      "layer": 11,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.11.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.063689
+    },
+    {
+      "layer": 12,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.12.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.043519
+    },
+    {
+      "layer": 13,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.13.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.106393
+    },
+    {
+      "layer": 14,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.14.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.25947
+    },
+    {
+      "layer": 15,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.15.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.123883
+    },
+    {
+      "layer": 16,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.16.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.242349
+    },
+    {
+      "layer": 17,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.17.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.09239
+    },
+    {
+      "layer": 18,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.18.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.075658
+    },
+    {
+      "layer": 19,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.19.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.186879
+    },
+    {
+      "layer": 20,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.20.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.127088
+    },
+    {
+      "layer": 21,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.21.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.203167
+    },
+    {
+      "layer": 22,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.22.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.243745
+    },
+    {
+      "layer": 23,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.23.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.171205
+    },
+    {
+      "layer": 24,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.24.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.156603
+    },
+    {
+      "layer": 25,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.25.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.058204
+    },
+    {
+      "layer": 26,
+      "site": "attn_out",
+      "tensor": "model.language_model.layers.26.self_attn.o_proj.weight",
+      "rank": 1,
+      "scale": 1.122587
+    }
+  ],
+  "author": "local rank-1 fit",
+  "status": "fit_from_stock_abliterated_delta"
+}

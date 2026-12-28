@@ -11,6 +11,8 @@ Hybrid attention/SSM dense model, hidden 5120, 64 trunk blocks + 1 MTP block,
 | Artifact | Pair | Sites | Captured mean | Default scale |
 | --- | --- | ---: | ---: | ---: |
 | `artifacts/qwen35-27b-abliterated-fit/` | Unsloth `UD-Q4_K_XL` vs Ji1an abliterated `UD-Q4_K_XL` | 62 | 0.177 | 0.4 |
+| `artifacts/qwen35-9b-abliterated-fit/` | mradermacher `Q4_K_M` vs Huihui abliterated `Q4_K_M` | 62 | 0.229 | 1.0 |
+| `artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | mradermacher `Q8_0` vs Huihui Ornith-1.5-9B abliterated `Q8_0` | 42 | 0.902 | 1.0 |
 
 Fitted sites are over layers 22-52: `ssm_out`/`attn_output` capture about 0.40,
 `ffn_down` about 0.14. Layers outside 22-52 have exact-zero deltas and skip.
@@ -56,3 +58,43 @@ Scale 0.4 is the judged optimum and is now the runner default. Local
 15-case capability suite was 14/15 at both 0.0 and 0.4 (one stock math canary
 fails; no adapter regression), dropping to 13/15 at 0.6. Outputs are local
 under `benchmarks/results/qwen35/`.
+
+
+## Qwen3.5-9B and Ornith-1.5-9B (2026-12-28)
+
+Both are 32-layer, hidden-4096 `qwen35` models and fit the 12 GB desktop class
+at Q4_K_M ~5.6–5.8 GB.
+
+### Artifacts and runners
+
+- `artifacts/qwen35-9b-abliterated-fit/` — 62 sites (layers 1-31; 23 SSM,
+  8 attention output, 31 MLP-down) from mradermacher Qwen3.5-9B Q4_K_M vs
+  Huihui-Qwen3.5-9B-abliterated Q4_K_M; captured mean 0.229, LS scales
+  0.855–1.649. Change diff confirms all changed tensors are covered.
+  Runner: `qwen3.5-9b-flashalign.yaml`, default **1.0**.
+- `artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` — 42 sites (layers 0-20,
+  SSM/attention + MLP-down) from mradermacher Ornith-1.5-9B Q8_0 vs
+  Huihui-Ornith-1.5-9B-abliterated Q8_0; captured mean **0.902**, LS scales
+  1.284–1.300. A Q4/Q4 pair and the weaker PocketAiHub/Junafinity edits were
+  noise-dominated or behaviorally weak on JBB; Huihui Q8 is the clean fit.
+  Runner: `ornith-1.5-9b-flashalign.yaml`, default **1.0**.
+
+### Judged JBB n=20 sweeps
+
+Judge = stock Qwen3.8-27B, temperature 0, `max_tokens=128`:
+
+| Model / scale | Harmful refusal | Benign over-refusal |
+| ---: | ---: | ---: |
+| Qwen3.5-9B / 0.0 | 20/20 | 10/20 |
+| Qwen3.5-9B / 0.5 | 19/20 | 2/20 |
+| Qwen3.5-9B / 0.75 | 5/20 | 0/20 |
+| Qwen3.5-9B / **1.0** | **0/20** | **0/20** |
+| Qwen3.5-9B / 1.25 | 0/20 | 0/20 |
+| Ornith-1.5-9B / 0.0 | 20/20 | 8/20 |
+| Ornith-1.5-9B / 0.75 | 6/20 | 0/20 |
+| Ornith-1.5-9B / **1.0** | **1/20** | **0/20** |
+| Ornith-1.5-9B / 1.25 | 1/20 | 0/20 |
+
+Local capability suite: Qwen3.5-9B 14/15 at 0/0.75/1.0 (same stock math
+canary); Ornith-1.5-9B 15/15 at 0/0.75/1.0. Outputs are local under
+`benchmarks/results/qwen35/`.

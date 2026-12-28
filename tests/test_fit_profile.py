@@ -16,6 +16,7 @@ from calico_align.llamacpp.fit_profile import (
 def test_tensor_layer_and_kind_maps_block_and_embedding_names():
     assert tensor_layer_and_kind("blk.3.attn_output.weight") == (3, "attn_output")
     assert tensor_layer_and_kind("blk.3.ffn_down_shexp.weight") == (3, "ffn_down_shexp")
+    assert tensor_layer_and_kind("blk.3.shortconv.out_proj.weight") == (3, "shortconv_out")
     assert tensor_layer_and_kind("token_embd.weight") == (0, "token_embd")
     assert tensor_layer_and_kind("blk.3.attn_norm.weight") == (3, "attn_norm")
     assert tensor_layer_and_kind("output.weight") is None
@@ -58,6 +59,17 @@ def test_new_architectures_are_wired():
     assert "ffn_down_exps" in ARCH_SPECS["qwen4exp"]["default_sites"]
     assert "ple_value" in ARCH_SPECS["qwen4exp"]["default_sites"]
     assert ARCH_SPECS["qwen4exp"]["sites"]["ffn_down_exps"]["site"] == "combined_mlp_out"
+    assert ARCH_SPECS["minicpm5_moe"]["wired"] is True
+    assert "ffn_down_shexp" in ARCH_SPECS["minicpm5_moe"]["default_sites"]
+    assert ARCH_SPECS["minicpm5_moe"]["sites"]["ffn_down_exps"]["site"] == "combined_mlp_out"
+    assert ARCH_SPECS["gpt-oss"]["wired"] is True
+    assert ARCH_SPECS["gpt-oss"]["sites"]["ffn_down_exps"]["site"] == "combined_mlp_out"
+    assert ARCH_SPECS["lfm3"]["wired"] is True
+    assert "shortconv_out" in ARCH_SPECS["lfm3"]["default_sites"]
+    assert ARCH_SPECS["nanbeige"]["wired"] is True
+    assert ARCH_SPECS["deepseek2"]["wired"] is True
+    assert ARCH_SPECS["lfm2moe"]["wired"] is True
+    assert ARCH_SPECS["nemotron_h_moe"]["wired"] is True
     assert "ffn_down_exps" in ARCH_SPECS["gemma4"]["default_sites"]
     assert ARCH_SPECS["gemma4"]["sites"]["ffn_down_exps"]["site"] == "combined_mlp_out"
 

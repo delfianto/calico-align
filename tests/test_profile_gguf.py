@@ -112,7 +112,14 @@ def test_read_profile_maps_moe_and_ple_sites(tmp_path):
 def test_supported_architectures_are_selected_and_validated():
     assert set(SUPPORTED_ARCHITECTURES) == {
         "gemma4",
+        "deepseek2",
+        "gpt-oss",
+        "lfm2moe",
+        "lfm3",
         "llama",
+        "minicpm5_moe",
+        "nanbeige",
+        "nemotron_h_moe",
         "muse-glimmer",
         "qwen35",
         "qwen35moe",
@@ -126,6 +133,16 @@ def test_supported_architectures_are_selected_and_validated():
     validate_architecture_sites("qwen4exp", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     validate_architecture_sites("qwen35moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     validate_architecture_sites("gemma4", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("minicpm5_moe", [("blk.1.ffn_down_shexp.weight", q, 0.5)])
+    validate_architecture_sites("minicpm5_moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("gpt-oss", [("blk.1.attn_output.weight", q, 0.5)])
+    validate_architecture_sites("gpt-oss", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("lfm3", [("blk.1.attn_output.weight", q, 0.5)])
+    validate_architecture_sites("lfm3", [("blk.1.shortconv.out_proj.weight", q, 0.5)])
+    validate_architecture_sites("nanbeige", [("blk.1.ffn_down.weight", q, 0.5)])
+    validate_architecture_sites("deepseek2", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("lfm2moe", [("blk.1.shortconv.out_proj.weight", q, 0.5)])
+    validate_architecture_sites("nemotron_h_moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     try:
         validate_architecture_sites("llama", [("blk.0.ssm_out.weight", q, 0.5)])
     except ValueError as exc:
