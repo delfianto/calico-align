@@ -11,7 +11,7 @@ configuration, and licence/provenance notes. This page is the catalog.
 
 | Model | Artifact | Runner (`llama-profile`) | Default scale | Status |
 | --- | --- | --- | ---: | --- |
-| Gemma 4 E2B | [`gemma4-e2b`](../artifacts/gemma4-e2b/README.md) | `gemma4-e2b-fa.yaml` | 0.5 | Fitted; quick probe/cache tested; heuristic JBB pilot only. Synthetic runtime fixture lives in `gemma4-e2b/synthetic/`. |
+| Gemma 4 E2B | [`gemma4-e2b`](../artifacts/gemma4-e2b/README.md) | `gemma4-e2b-fa.yaml` | 0.5 | Fitted; quick probe/cache tested; heuristic JBB pilot only. |
 | Gemma 4 E4B | [`gemma4-e4b`](../artifacts/gemma4-e4b/README.md) | `gemma4-e4b-fa.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
 | Gemma 4 12B | [`gemma4-12b`](../artifacts/gemma4-12b/README.md) | `gemma4-12b-fa.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
 | Gemma 4 26B-A4B | [`gemma4-26b-a4b`](../artifacts/gemma4-26b-a4b/README.md) | `gemma4-26b-a4b-fa.yaml` | 1.2 | 90-site fit incl. routed experts; judged JBB n100, capability 15/15. |
@@ -30,8 +30,6 @@ configuration, and licence/provenance notes. This page is the catalog.
 | Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `bonsai-2.5-27b-fa.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
 
 Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
-directory per target model. The synthetic runtime fixture is nested at
-`artifacts/gemma4-e2b/synthetic/` and is not a refusal-removal profile.
 
 ## Speculative decoding
 

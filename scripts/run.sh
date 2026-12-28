@@ -19,7 +19,6 @@ commands:
   probe               Probe a running server at selected scales
   bench               Run a prompt dataset benchmark against a running server
   capability          Run the local capability-retention suite against a running server
-  synthetic           Build a synthetic fixture profile
   scale-test          Exercise scale/cache isolation against llama-server
   sweep               Run the standard sweep helper (profile.yaml output.json)
   python              Run Python inside the project environment
@@ -81,10 +80,6 @@ case "$command" in
     ;;
   capability)
     run_uv calico-capability "$@"
-    ;;
-  synthetic)
-    export_gguf_python
-    run_uv calico-synthetic "$@"
     ;;
   scale-test)
     run_uv calico-scale-test "$@"

@@ -22,7 +22,7 @@ def _write_profile(path, *, hidden=4, sites=None):
     ]
     path.mkdir()
     manifest = {
-        "name": "synthetic-test-profile",
+        "name": "test-profile",
         "model": {"id": "example/model", "revision": "deadbeef"},
         "hidden_size": hidden,
         "sites": sites,
@@ -63,13 +63,13 @@ def test_effective_tensor_shape_trims_gguf_padding():
     assert effective_tensor_shape([4, 1]) == [4]
 
 
-def test_read_profile_accepts_valid_synthetic_profile(tmp_path):
+def test_read_profile_accepts_valid_test_profile(tmp_path):
     profile = tmp_path / "profile"
     _write_profile(profile)
 
     meta, items, digest = read_profile(profile)
 
-    assert meta["name"] == "synthetic-test-profile"
+    assert meta["name"] == "test-profile"
     assert len(items) == 1
     target, q, scale = items[0]
     assert target == "token_embd.weight"

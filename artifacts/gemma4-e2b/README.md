@@ -17,8 +17,6 @@ Gemma 4 E2B model.
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 | Adapter sha256 | `1c4c39516d01ec22fee3e80e4c30e0cc3e3319397d64cf3f14abe4d23dd6df90` |
 
-A synthetic runtime/cache fixture is nested under `synthetic/` and is not a
-real refusal-removal fit; see [`synthetic/README.md`](synthetic/README.md).
 
 ## Fit target and provenance
 
@@ -53,11 +51,9 @@ LLM judge): harmful refusal 20/20 at 0.0, 0/20 at 0.5–1.0; benign over-refusal
 
 ## Runner
 
-`gemma4-e2b-fa.yaml` loads
-`flashalign/gemma4-e2b/profile.gguf` on GPU0 at default scale **0.5**,
-context 16384, q8_0 KV, `reasoning: "off"`. Synthetic smoke runner:
-`gemma4-e2b-synthetic-fa.yaml` → `flashalign/gemma4-e2b/synthetic/profile.gguf`
-(scale 0.0). Local benchmark outputs live under `benchmark/result/gemma4/`.
+`gemma4-e2b-fa.yaml` loads `flashalign/gemma4-e2b/profile.gguf` on GPU0 at
+default scale **0.5**, context 16384, q8_0 KV, `reasoning: "off"`. Local
+benchmark outputs live under `benchmark/result/gemma4/`.
 
 ## License and attribution
 

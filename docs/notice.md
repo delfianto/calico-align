@@ -18,7 +18,7 @@ No FlashAlign or Aevonix artwork, wordmark, or logo is included here.
 
 ## Ported local code
 
-The fitter, probe, synthetic-fixture generator, scale test, and sweep helper
+The fitter, probe, scale test, and sweep helper
 were ported from [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile),
 which distributes its original code under the MIT licence (see
 [`../licenses/mit-llama-profile.txt`](../licenses/mit-llama-profile.txt)).
@@ -30,8 +30,7 @@ upstream MIT provenance retained.
 Small adapter bundles and their model-source notices live under
 `artifacts/<model>/`. Each artifact's `README.md` records the target model,
 stock/edited source pins, declared terms, and attribution; start at the
-[model catalog](README.md#model-catalog). `artifacts/gemma4-e2b/synthetic/`
-is a local runtime test fixture, not a model fit.
+[model catalog](README.md#model-catalog).
 
 Apache-2.0 text for profile data is in
 [`../licenses/apache-2.0.txt`](../licenses/apache-2.0.txt).
@@ -64,7 +63,7 @@ This is not legal advice.
 | --- | --- |
 | FlashAlign software (patch, converter, runtime) | AGPL-3.0-only, copyright Aevonix; commercial licence available |
 | `llama.cpp` | MIT; the patch keeps `LICENSE.llama.cpp` |
-| CalicoAlign code (fitter, probe, benchmark, synthetic, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
+| CalicoAlign code (fitter, probe, benchmark, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
 | `llama-profile` YAML/config | MIT (its root `LICENSE`) |
 | Model-specific profile data | See each `artifacts/<model>/README.md` and any local `LICENSE` file; terms vary by base model and edit (Apache-2.0, MIT, Llama 3.1 Community Licence, LFM Open License, OpenMDW/other) |
 

@@ -17,12 +17,11 @@ The sibling projects are:
 ## Goals
 
 - Provide a maintainable local implementation of FlashAlign profile
-  conversion, rank-1 fitting, probing, synthetic fixtures, scale/cache checks,
-  and adapter-format validation for GGUF/runtime profiles.
+  conversion, rank-1 fitting, probing, benchmark/capability checks, and
+  adapter-format validation for GGUF/runtime profiles.
 - Extend support to local model layouts that upstream does not prioritise yet,
   starting with `qwen4exp` shared-expert and attention output sites.
-- Keep the converter narrow and easy to audit, with focused tests and clear
-  synthetic fixtures.
+- Keep the converter narrow and easy to audit, with focused tests.
 - Preserve upstream provenance, attribution, and AGPL compliance while
   integrating relevant upstream changes selectively.
 - Keep the AGPL boundary clean: no AGPL converter code is vendored into the
@@ -52,10 +51,9 @@ src/
       probe.py          four-prompt behaviour/scale probe
       benchmark.py      dataset benchmark runner (JSON/JSONL/CSV + optional judge)
       capability.py     local deterministic capability-retention suite
-      synthetic.py      synthetic fixture profile generator
       scale_test.py     cache/scale exercise against llama-server
 artifacts/              small tracked adapter bundles, one directory per model
-  gemma4-e2b/             Gemma 4 E2B adapter (+ synthetic/ fixture)
+  gemma4-e2b/             Gemma 4 E2B adapter
   gemma4-e4b/             Gemma 4 E4B adapter
   gemma4-12b/             Gemma 4 12B adapter
   gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (incl. routed experts)
@@ -134,8 +132,7 @@ scripts/run.sh sweep gemma4-e4b-fa.yaml /tmp/opencode/sweep-e4b.json
 ```
 
 Commands: `convert`/`align`, `fit`, `probe`, `bench`, `capability`,
-`synthetic`, `scale-test`, `sweep`, and `python` (run Python in the project
-environment).
+`scale-test`, `sweep`, and `python` (run Python in the project environment).
 
 Direct uv/console entry points are also available:
 
@@ -145,7 +142,6 @@ Direct uv/console entry points are also available:
 - `uv run calico-bench` — run a prompt dataset benchmark (optional judge).
 - `uv run calico-capability` — run the local capability-retention suite.
 - `uv run calico-scale-test` — exercise scale/cache isolation.
-- `uv run calico-synthetic` — build a synthetic fixture profile.
 - `uv run python -m calico_align ...` — module invocation for the converter.
 
 The matching llama.cpp runtime patch is maintained in `llama.cpp-build`; the

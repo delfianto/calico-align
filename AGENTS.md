@@ -17,14 +17,14 @@ Sibling repositories:
 
 | Repository | Local path | Role |
 | --- | --- | --- |
-| `delfianto/calico-align` (this repo) | `/srv/appdata/calico-align` | FlashAlign-compatible converter, fitter, probe, synthetic/scale tools, adapter artifacts, docs |
+| `delfianto/calico-align` (this repo) | `/srv/appdata/calico-align` | FlashAlign-compatible converter, fitter, probe, benchmark/capability/scale tools, adapter artifacts, docs |
 | `delfianto/llama-profile` | `/srv/appdata/llama` | MIT llama.rs YAML runner profiles, prompts, model configuration |
 | `delfianto/llama.cpp-build` | `/srv/build/llama-cpp-build` | Patched llama.cpp build and AGPL FlashAlign C++ patch |
 
 Goals:
 
-- Maintain profile conversion, rank-1 fitting, probing, synthetic fixtures,
-  scale/cache checks, and adapter-format validation for local GGUF profiles.
+- Maintain profile conversion, rank-1 fitting, probing, benchmark/capability
+  checks, and adapter-format validation for local GGUF profiles.
 - Add local model coverage at our own pace for dense `llama`/`muse-glimmer`
   and MoE `qwen35moe`/`qwen4exp` attention, shared-expert, routed-expert and
   PLE sites.
@@ -117,11 +117,10 @@ src/calico_align/
     probe.py            four-prompt behaviour/scale probe
     benchmark.py        dataset benchmark runner (JSON/JSONL/CSV + optional judge)
     capability.py       local deterministic capability-retention suite
-    synthetic.py        synthetic fixture profile generator
     scale_test.py       scale/cache exercise against llama-server
 
 artifacts/              tracked small adapter bundles, one plain model-name dir per target
-  gemma4-e2b/             Gemma 4 E2B adapter + synthetic/ runtime fixture
+  gemma4-e2b/             Gemma 4 E2B adapter
   gemma4-e4b/             Gemma 4 E4B adapter
   gemma4-12b/             Gemma 4 12B adapter
   gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (90 sites incl. routed experts)
@@ -193,7 +192,6 @@ scripts/run.sh <command> [args...]
 | `probe` | Probe a running server at selected scales |
 | `bench` | Run a prompt dataset benchmark (JSON/JSONL/CSV, optional judge) |
 | `capability` | Run the local capability-retention suite against a server |
-| `synthetic` | Generate a synthetic Gemma 4 fixture profile |
 | `scale-test` | Exercise scales and prompt-cache isolation |
 | `sweep` | Run `scripts/sweep.sh` |
 | `python` | Run Python inside the project environment |
@@ -218,8 +216,7 @@ scripts/run.sh probe \
 ```
 
 For `convert`, `scripts/run.sh` injects `--gguf-python "$CALICO_GGUF_PYTHON"`
-when not supplied. For `fit` and `synthetic`, it prepends the same path to
-`PYTHONPATH`.
+when not supplied. For `fit`, it prepends the same path to `PYTHONPATH`.
 
 ### Direct uv/console entry points
 
@@ -229,7 +226,6 @@ uv run calico-fit-profile ...
 uv run calico-probe ...
 uv run calico-bench ...
 uv run calico-capability ...
-uv run calico-synthetic ...
 uv run calico-scale-test ...
 uv run python -m calico_align ...
 ```
@@ -411,7 +407,7 @@ Before committing:
 2. `uv run ruff format --check .`, `uv run ruff check .`,
    `uv run basedpyright`, and `uv run pytest` all pass.
 3. `bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/capability.sh scripts/datasets.sh` passes for script changes.
-4. For converter/fitter changes, run synthetic tests plus an actual profile
+4. For converter/fitter changes, run the unit tests plus an actual profile
    conversion/`--list-sites` smoke check with `scripts/run.sh`.
 5. For artifact changes, verify `sha256.json` hashes, source/licence notices, and
    conversion determinism (convert to `/tmp` and compare sha256 to the tracked
