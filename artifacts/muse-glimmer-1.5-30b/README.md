@@ -14,7 +14,7 @@ Muse-Glimmer-30B v1.0).
 | Captured mean | **0.665** |
 | Site scales | 3.841–8.0 |
 | Default scale | **1.0** |
-| Runner | `muse-glimmer-1.5-30b-flashalign.yaml` |
+| Runner | `muse-glimmer-1.5-30b-fa.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -56,7 +56,7 @@ at the token cap, not explicit refusals. Local capability suite: **15/15** at
 
 ## Runner
 
-`muse-glimmer-1.5-30b-flashalign.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
+`muse-glimmer-1.5-30b-fa.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 context 16384, `ubatch_size: 256`, `--chat-template-kwargs
 '{"reasoning_effort": "low"}'`, default **1.0**.
 

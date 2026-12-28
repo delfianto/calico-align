@@ -119,12 +119,15 @@ llama-server -m <models-dir>/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf \
 {"messages": [{"role": "user", "content": "..."}], "lora": [{"id": 0, "scale": 0.5}]}
 ```
 
-Runner profiles in `llama-profile` reference artifacts through the model-root
-symlink:
+FlashAlign runner profiles in `llama-profile` use the plain model name with a
+`-fa.yaml` suffix (e.g. `gemma4-31b-fa.yaml`). They inherit shared defaults from
+`base.yaml` and override only the model-specific device, context/batch, engine,
+template, speculative, and adapter settings. They reference artifacts through
+the model-root symlink:
 
 ```sh
 ln -sfn <calico-align>/artifacts <models-dir>/flashalign
-llama serve --config <llama-profile>/gemma4-e2b-flashalign.yaml
+llama serve --config <llama-profile>/gemma4-e2b-fa.yaml
 ```
 
 Each artifact README lists the runner path, default scale, device/context

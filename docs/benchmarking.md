@@ -187,7 +187,7 @@ Or start/stop the runner automatically from the `llama-profile` checkout:
 
 ```sh
 <calico-align>/scripts/capability.sh \
-  gemma4-31b-flashalign.yaml \
+  gemma4-31b-fa.yaml \
   <calico-align>/benchmark/result/capability/31b.json \
   --scales 0,0.7,1.0
 ```
@@ -198,7 +198,7 @@ From the `llama-profile` checkout (so relative runner YAML paths resolve):
 
 ```sh
 <calico-align>/scripts/bench.sh \
-  gemma4-e2b-flashalign.yaml benchmark/dataset/jbb/harmful-behaviors.csv \
+  gemma4-e2b-fa.yaml benchmark/dataset/jbb/harmful-behaviors.csv \
   benchmark/result/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
 ```
 

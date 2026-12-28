@@ -13,7 +13,7 @@ stock Gemma 4 31B model.
 | Captured mean | **0.809** |
 | Site scales | 0.811–1.078 (legacy `frob` fit retained) |
 | Default scale | **1.0** |
-| Runner | `gemma4-31b-flashalign.yaml` |
+| Runner | `gemma4-31b-fa.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -58,7 +58,7 @@ Local 15-case capability suite: **15/15** at 0, 0.7, and 1.0. Local outputs:
 
 ## Runner and runtime
 
-`gemma4-31b-flashalign.yaml` uses GPU0 + GPU1 (`tensor_split: 14,9`),
+`gemma4-31b-fa.yaml` uses GPU0 + GPU1 (`tensor_split: 14,9`),
 `gpu_layers: 999`, context 16384, `ubatch_size: 256`, q4_0 KV,
 `reasoning: "off"`. A verbose server load confirmed **61/61 layers on GPU**
 (CUDA0 model buffer 10.67 GiB, CUDA1 7.26 GiB; ~4 GiB free per card); a

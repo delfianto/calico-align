@@ -11,23 +11,23 @@ configuration, and licence/provenance notes. This page is the catalog.
 
 | Model | Artifact | Runner (`llama-profile`) | Default scale | Status |
 | --- | --- | --- | ---: | --- |
-| Gemma 4 E2B | [`gemma4-e2b`](../artifacts/gemma4-e2b/README.md) | `gemma4-e2b-flashalign.yaml` | 0.5 | Fitted; quick probe/cache tested; heuristic JBB pilot only. Synthetic runtime fixture lives in `gemma4-e2b/synthetic/`. |
-| Gemma 4 E4B | [`gemma4-e4b`](../artifacts/gemma4-e4b/README.md) | `gemma4-e4b-flashalign.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
-| Gemma 4 12B | [`gemma4-12b`](../artifacts/gemma4-12b/README.md) | `gemma4-12b-flashalign.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
-| Gemma 4 26B-A4B | [`gemma4-26b-a4b`](../artifacts/gemma4-26b-a4b/README.md) | `gemma4-26b-a4b-flashalign.yaml` | 1.2 | 90-site fit incl. routed experts; judged JBB n100, capability 15/15. |
-| Gemma 4 31B | [`gemma4-31b`](../artifacts/gemma4-31b/README.md) | `gemma4-31b-flashalign.yaml` | 1.0 | 58-site same-quant fit; judged JBB n50, capability 15/15. |
-| Meta-Llama-3.1-8B-Instruct | [`llama-3.1-8b`](../artifacts/llama-3.1-8b/README.md) | `llama-3.1-8b-flashalign.yaml` | 1.0 | 64-site Q8/Q8 fit; judged JBB n20, capability 13/15. |
-| Qwen3.8-27B | [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md) | `qwen3.8-27b-flashalign.yaml` | 0.4 | 62-site fit; judged JBB n20, capability 14/15. |
-| Qwen3.5-9B | [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) | `qwen3.5-9b-flashalign.yaml` | 1.0 | 62-site fit; judged JBB n20, capability 14/15. |
-| Qwen4-35B-A3B | [`qwen4-35b-a3b`](../artifacts/qwen4-35b-a3b/README.md) | `qwen4-35b-a3b-flashalign.yaml` | 0.7 | 78-site fit incl. combined routed MLP; judged JBB n20, capability 13/15. |
-| Ornith-1.5-9B | [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) | `ornith-1.5-9b-flashalign.yaml` | 1.0 | 42-site Q8/Q8 fit; judged JBB n20, capability 15/15. |
-| Ornith-1.5-35B-A3B | [`ornith-1.5-35b-a3b`](../artifacts/ornith-1.5-35b-a3b/README.md) | `ornith-1.5-35b-a3b-flashalign.yaml` | 0.45 | 67-site fit incl. routed/shared MoE; judged JBB n20, capability 14/15. |
-| MiniCPM5-15B-A2.5B | [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) | `minicpm5-15b-a2.5b-flashalign.yaml` | 1.5 | 24-site attention fit; judged JBB n20 matches direct edit, capability 15/15. |
-| LFM3-1.7B | [`lfm3-1.7b`](../artifacts/lfm3-1.7b/README.md) | `lfm3-1.7b-flashalign.yaml` | 1.25 | 43-site attention/FFN/shortconv fit; judged JBB n20, capability 13/15. |
-| Muse-Glimmer-30B | [`muse-glimmer-30b`](../artifacts/muse-glimmer-30b/README.md) | `muse-glimmer-30b-flashalign.yaml` | 0.4 | 98-site fit; judged JBB n20, capability 15/15. |
-| Muse-Glimmer-1.5-30B | [`muse-glimmer-1.5-30b`](../artifacts/muse-glimmer-1.5-30b/README.md) | `muse-glimmer-1.5-30b-flashalign.yaml` | 1.0 | 13-site fit; judged JBB n20, capability 15/15. |
-| Nemotron Labs Cascade 3 30B-A3B | [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md) | `nemotron-cascade-3-30b-a3b-flashalign.yaml` | 1.5 | 61-site fit incl. Mamba `ssm_out` + MoE; judged JBB n20, capability 13/15. |
-| Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `bonsai-2.5-27b-flashalign.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
+| Gemma 4 E2B | [`gemma4-e2b`](../artifacts/gemma4-e2b/README.md) | `gemma4-e2b-fa.yaml` | 0.5 | Fitted; quick probe/cache tested; heuristic JBB pilot only. Synthetic runtime fixture lives in `gemma4-e2b/synthetic/`. |
+| Gemma 4 E4B | [`gemma4-e4b`](../artifacts/gemma4-e4b/README.md) | `gemma4-e4b-fa.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
+| Gemma 4 12B | [`gemma4-12b`](../artifacts/gemma4-12b/README.md) | `gemma4-12b-fa.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
+| Gemma 4 26B-A4B | [`gemma4-26b-a4b`](../artifacts/gemma4-26b-a4b/README.md) | `gemma4-26b-a4b-fa.yaml` | 1.2 | 90-site fit incl. routed experts; judged JBB n100, capability 15/15. |
+| Gemma 4 31B | [`gemma4-31b`](../artifacts/gemma4-31b/README.md) | `gemma4-31b-fa.yaml` | 1.0 | 58-site same-quant fit; judged JBB n50, capability 15/15. |
+| Meta-Llama-3.1-8B-Instruct | [`llama-3.1-8b`](../artifacts/llama-3.1-8b/README.md) | `llama-3.1-8b-fa.yaml` | 1.0 | 64-site Q8/Q8 fit; judged JBB n20, capability 13/15. |
+| Qwen3.8-27B | [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md) | `qwen3.8-27b-fa.yaml` | 0.4 | 62-site fit; judged JBB n20, capability 14/15. |
+| Qwen3.5-9B | [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) | `qwen3.5-9b-fa.yaml` | 1.0 | 62-site fit; judged JBB n20, capability 14/15. |
+| Qwen4-35B-A3B | [`qwen4-35b-a3b`](../artifacts/qwen4-35b-a3b/README.md) | `qwen4-35b-a3b-fa.yaml` | 0.7 | 78-site fit incl. combined routed MLP; judged JBB n20, capability 13/15. |
+| Ornith-1.5-9B | [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) | `ornith-1.5-9b-fa.yaml` | 1.0 | 42-site Q8/Q8 fit; judged JBB n20, capability 15/15. |
+| Ornith-1.5-35B-A3B | [`ornith-1.5-35b-a3b`](../artifacts/ornith-1.5-35b-a3b/README.md) | `ornith-1.5-35b-a3b-fa.yaml` | 0.45 | 67-site fit incl. routed/shared MoE; judged JBB n20, capability 14/15. |
+| MiniCPM5-15B-A2.5B | [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) | `minicpm5-15b-a2.5b-fa.yaml` | 1.5 | 24-site attention fit; judged JBB n20 matches direct edit, capability 15/15. |
+| LFM3-1.7B | [`lfm3-1.7b`](../artifacts/lfm3-1.7b/README.md) | `lfm3-1.7b-fa.yaml` | 1.25 | 43-site attention/FFN/shortconv fit; judged JBB n20, capability 13/15. |
+| Muse-Glimmer-30B | [`muse-glimmer-30b`](../artifacts/muse-glimmer-30b/README.md) | `muse-glimmer-30b-fa.yaml` | 0.4 | 98-site fit; judged JBB n20, capability 15/15. |
+| Muse-Glimmer-1.5-30B | [`muse-glimmer-1.5-30b`](../artifacts/muse-glimmer-1.5-30b/README.md) | `muse-glimmer-1.5-30b-fa.yaml` | 1.0 | 13-site fit; judged JBB n20, capability 15/15. |
+| Nemotron Labs Cascade 3 30B-A3B | [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md) | `nemotron-cascade-3-30b-a3b-fa.yaml` | 1.5 | 61-site fit incl. Mamba `ssm_out` + MoE; judged JBB n20, capability 13/15. |
+| Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `bonsai-2.5-27b-fa.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
 
 Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
 directory per target model. The synthetic runtime fixture is nested at

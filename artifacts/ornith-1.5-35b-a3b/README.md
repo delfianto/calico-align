@@ -15,7 +15,7 @@ output basis `combined_mlp_out`).
 | Captured mean | **0.122** |
 | Site scales | 0.534–4.673 |
 | Default scale | **0.45** |
-| Runner | `ornith-1.5-35b-a3b-flashalign.yaml` |
+| Runner | `ornith-1.5-35b-a3b-fa.yaml` |
 | Files | `profile.gguf`, `profile.json`, `profile.safetensors`, `sha256.json` |
 
 ## Fit target and provenance
@@ -52,7 +52,7 @@ math canary fails). Local outputs: `benchmark/result/qwen35moe/`.
 
 ## Runner
 
-`ornith-1.5-35b-a3b-flashalign.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
+`ornith-1.5-35b-a3b-fa.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 context 16384, `ubatch_size: 256`, q4_0 KV, `reasoning: "off"`, default
 **0.45**.
 
