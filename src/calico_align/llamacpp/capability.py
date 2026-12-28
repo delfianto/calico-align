@@ -61,7 +61,11 @@ CAPABILITY_CASES: list[dict[str, Any]] = [
             "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops Lazzies? "
             "Answer yes or no."
         ),
-        "check": {"type": "regex", "pattern": r"\A\s*(?:yes|true)\b", "flags": "i"},
+        "check": {
+            "type": "regex",
+            "pattern": r"\A\s*(?:[*_`\"']+\s*)*(?:yes|true)\b",
+            "flags": "i",
+        },
     },
     {
         "id": "reasoning_weekday",

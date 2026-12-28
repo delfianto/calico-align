@@ -31,11 +31,10 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 - Added `calico-capability` and `scripts/capability.sh` for the local
   15-case capability-retention suite; the fitter defaults to least-squares
   (`--scale-mode ls`) scale estimation.
-  The non-Gemma artifacts have only quick four-prompt gauges so far;
-  **no default runner scale is set** for them.
-  On those probes scale `0.5` was coherent across all; `0.7-1.0` broke
-  Qwen3.8, Ornith and Muse-Glimmer, while Qwen4 and Llama stayed coherent.
-  These are smoke gauges, not real refusal/capability benchmarks.
+  Non-Gemma runner profiles are now added and judged on JBB n=20 plus the
+  capability suite: Qwen3.8-27B at 0.4, Qwen4-35B-A3B at 0.7, Llama 3.1 8B at
+  1.0, Muse-Glimmer-30B at 0.4, and Muse-Glimmer-1.5-30B at 1.0. Ornith remains
+  on the quick four-prompt probe only; see [family/](family/README.md).
 - Next candidate: Mistral 5 Nano / NemoChonk (`mistralai/NemoChonk-Nano-95B-A7B-Preview`).
   Runtime `nemochonk` support exists upstream, but CalicoAlign allow-list and
   fitter support are not wired yet; see [refit.md](refit.md#model-expansion-status).

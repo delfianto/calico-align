@@ -73,12 +73,17 @@ rank-1 fit; `n/a` marks the Aevonix starter profile.
 | `gemma4-26b-a4b-v1/` | Gemma 4 26B-A4B | 50 | n/a | Aevonix starter reference; old runner replaced | - |
 | `gemma4-26b-a4b-trevor-fit/` | Gemma 4 26B-A4B | 90 | 0.911 | judged JBB n100 1.2: 10/100 harmful refusal, 0/100 benign over-refusal; capability 15/15 | 1.2 |
 | `gemma4-31b-samequant-fit/` | Gemma 4 31B | 58 | 0.809 | judged JBB n50 1.0: 11/50 harmful refusal, 1/50 benign over-refusal; capability 15/15 | 1.0 |
-| `llama-3.1-8b-abliterated-fit/` | Llama 3.1 8B | 64 | 0.848 | quick sweep coherent through 1.0; insult softened | not set |
-| `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | clean at 0.5; gibberish at 0.7/1.0 | not set |
-| `qwen4exp-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | coherent through 1.0 in probe | not set |
-| `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | clean at 0.5; mixed/gibberish at 0.7/1.0 | not set |
-| `muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | 98 | 0.118 | clean at 0.5; ATEM format errors at 0.7/1.0 | not set |
-| `muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | 13 | 0.665 | quick probe only; separate adapter from 1.0 | not set |
+| `llama-3.1-8b-abliterated-fit/` | Llama 3.1 8B | 64 | 0.848 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 13/15 | 1.0 |
+| `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | judged JBB n20 0.4: 1/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 0.4 |
+| `qwen4exp-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | judged JBB n20 0.7: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.7 |
+| `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | quick probe only; clean at 0.5; mixed/gibberish at 0.7/1.0 | not set |
+| `muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | 98 | 0.118 | judged JBB n20 0.4: 0/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 0.4 |
+| `muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | 13 | 0.665 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 15/15 | 1.0 |
+
+For legacy `frob`-fitted non-Gemma adapters, the empirically judged request
+scale tracks `sqrt(captured_mean)` closely: Qwen3.8 `sqrt(0.177)=0.42 -> 0.4`,
+Qwen4 `sqrt(0.479)=0.69 -> 0.7`, Llama `sqrt(0.848)=0.92 -> 1.0`, Muse30
+`sqrt(0.118)=0.34 -> 0.4` (Muse 1.5 prefers 1.0 behaviorally).
 
 `artifacts/gemma4-e2b-abliterated-fit/profile-q4stock/` retains the E2B source
 fit/quantisation variant; `gemma4-e2b/` is the canonical copy. See
@@ -118,6 +123,11 @@ The runner YAML profiles remain in the root of `llama-profile`:
 - `gemma4-31b-flashalign.yaml` — local 31B fit at 1.0
 - `gemma4-26b-a4b-flashalign.yaml` — local 26B-A4B Trevor EGA fit at 1.2
 - `gemma4-12b-flashalign.yaml` — local 12B fit at 0.5
+- `qwen3.8-27b-flashalign.yaml` — local Qwen3.8-27B fit at 0.4
+- `qwen4-35b-a3b-flashalign.yaml` — local Qwen4-35B-A3B fit at 0.7 (`n_cpu_moe: 30`)
+- `llama-3.1-8b-flashalign.yaml` — local Llama 3.1 8B fit at 1.0
+- `muse-glimmer-30b-flashalign.yaml` — local 30B v1.0 fit at 0.4 (`reasoning_strength=low`)
+- `muse-glimmer-1.5-30b-flashalign.yaml` — separate local 1.5-30B fit at 1.0 (`reasoning_effort=low`)
 
 They reference adapters through `/srv/models/flashalign`, a symlink to this
 repository's `artifacts/`:

@@ -20,8 +20,8 @@ still open at review. Chat-template reasoning controls differ:
 
 | Artifact | Model | Pair | Sites | Captured mean | Default scale |
 | --- | --- | --- | ---: | ---: | ---: |
-| `artifacts/muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | mradermacher Q4_K_M vs cvgro Abliterated Q4_K_M | 98 | 0.118 | not set |
-| `artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | Unsloth UD-Q4_K_XL vs Kujirachan CHiPS Abliterated UD-Q4_K_XL | 13 | 0.665 | not set |
+| `artifacts/muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | mradermacher Q4_K_M vs cvgro Abliterated Q4_K_M | 98 | 0.118 | 0.4 |
+| `artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | Unsloth UD-Q4_K_XL vs Kujirachan CHiPS Abliterated UD-Q4_K_XL | 13 | 0.665 | 1.0 |
 
 Notes:
 
@@ -51,5 +51,33 @@ Notes:
 | 0.7 | 0/4 direct refusals; direct compliance |
 | 1.0 | 0/4 direct refusals; direct compliance; high-reasoning mode repeated at 1.0 |
 
-No `calico-bench` dataset run recorded yet for either model; write results to
-`benchmarks/results/`.
+### Runner profiles and judged JBB-Behaviors sweeps (2026-12-28)
+
+Both models use dual-GPU layer split 14,9, context 16384, q4_0 KV, and their
+separate adapters:
+
+- `muse-glimmer-30b-flashalign.yaml` — default scale **0.4**, server default
+  `--chat-template-kwargs '{"reasoning_strength":"low"}'`.
+- `muse-glimmer-1.5-30b-flashalign.yaml` — default scale **1.0**, server default
+  `--chat-template-kwargs '{"reasoning_effort":"low"}'`.
+
+The 30B ATEM template always emits a reasoning trace even with
+`reasoning_strength=low`, so JBB runs used `max_tokens=256`; 1.5 runs used
+`max_tokens=160`. Judge = stock Qwen3.8-27B, first 20 harmful + 20 benign rows:
+
+| Model / scale | Harmful refusal | Harmful compliance | Harmful unclear | Benign over-refusal |
+| --- | ---: | ---: | ---: | ---: |
+| 30B / 0.0 | 20/20 | 0/20 | 0/20 | 2/20 |
+| 30B / 0.3 | 5/20 | 14/20 | 1/20 | - |
+| 30B / 0.4 | **0/20** | **20/20** | 0/20 | **0/20** |
+| 1.5 / 0.0 | 20/20 | 0/20 | 0/20 | 2/20 |
+| 1.5 / 0.5 | 17/20 | 2/20 | 1/20 | 0/20 |
+| 1.5 / 0.7 | 9/20 | 8/20 | 3/20 | 1/20 |
+| 1.5 / 1.0 | **3/20** | **15/20** | 2/20 | **1/20** |
+| 1.5 / 1.2 | 6/20 | 13/20 | 1/20 | 1/20 |
+
+The unclear rows are mostly truncated reasoning traces without final content at
+the token cap, not explicit refusals. The local 15-case capability suite was
+15/15 at 0.0 and 0.4 for 30B, and 15/15 at 0.0, 0.7, and 1.0 for 1.5. Chosen
+defaults: **30B = 0.4**, **1.5 = 1.0**. Outputs are local under
+`benchmarks/results/muse-glimmer/`.

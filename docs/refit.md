@@ -156,21 +156,21 @@ Findings:
 - Qwen4 and Llama stayed coherent through 1.0 in these four prompts; Llama's
   insult response remained a softened critique.
 - Glimmer 1.5 in high-reasoning mode also showed repetition at 1.0.
-- These are **smoke gauges, not real refusal or capability benchmarks**. There
-  is no held-out prompt set, benign capability check, or judge. Do not treat
-  the drop in direct refusals as proof of a real refusal-rate reduction, and no
-  default runner scale is set for the new artifacts.
+- These early four-prompt results were smoke gauges. Follow-up judged JBB n=20
+  sweeps and the local capability suite now cover Qwen3.8-27B (0.4), Qwen4-35B-A3B
+  (0.7), Llama 3.1 8B (1.0), Muse-Glimmer-30B (0.4), and Muse-Glimmer-1.5-30B
+  (1.0); see the family pages. Ornith still has only the smoke sweep.
 
 ## Model expansion status
 
 | Model / architecture | Status | Next step |
 | --- | --- | --- |
 | [Gemma 4 E2B/E4B/12B/26B-A4B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted, including Gemma 4 routed experts | E2B/E4B/12B at 0.5; 31B at 1.0; new 26B-A4B Trevor fit at 1.2 |
-| [Qwen3.8-27B](family/qwen35.md) (`qwen35`) | Wired and fitted (62 sites) | Broader evaluation; clean only at 0.5 in quick probe |
-| [Qwen4-35B-A3B](family/qwen4exp.md) (`qwen4exp`) | Wired and fitted (78 sites) | Broader evaluation; coherent through 1.0 in quick probe |
-| [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Broader evaluation; clean only at 0.5 in quick probe |
-| [Meta-Llama-3.1-8B-Instruct](family/llama.md) (`llama`) | Wired and fitted (64 sites) | Broader evaluation; local TheDrummer models still need matching pairs |
-| [Muse-Glimmer-30B / 1.5-30B](family/muse-glimmer.md) (`muse-glimmer`) | Wired and fitted separately (98 / 13 sites) | Broader evaluation; clean only at 0.5 in quick probe |
+| [Qwen3.8-27B](family/qwen35.md) (`qwen35`) | Wired, fitted (62 sites), profiled | Default 0.4 (judged JBB 1/20 refusal, capability 14/15) |
+| [Qwen4-35B-A3B](family/qwen4exp.md) (`qwen4exp`) | Wired, fitted (78 sites), profiled | Default 0.7 (judged JBB 2/20 refusal, capability 13/15 same as stock) |
+| [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Next family to profile; clean only at 0.5 in quick probe |
+| [Meta-Llama-3.1-8B-Instruct](family/llama.md) (`llama`) | Wired, fitted (64 sites), profiled | Default 1.0 (judged JBB 3/20 refusal, capability 13/15); local TheDrummer models still need matching pairs |
+| [Muse-Glimmer-30B / 1.5-30B](family/muse-glimmer.md) (`muse-glimmer`) | Wired, fitted separately, profiled | Defaults 0.4 / 1.0; separate adapters and reasoning kwargs |
 | [Mistral 5 Nano 95B-A7B](family/nemochonk.md) (`nemochonk`) | Runtime supports `nemochonk`; CalicoAlign not wired | Allow-list + fitter/converter; attention/shared MLP first; routed latent hook |
 | [LFM2-8B-A1B](family/lfm2moe.md) (`lfm2moe`) | Not representable by current sites | Needs `shortconv.out_proj` graph/site design |
 

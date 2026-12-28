@@ -12,6 +12,14 @@ def test_score_response_checks():
         {"type": "regex", "pattern": r"\Ayes\b", "flags": "i"}, "Yes, all Bloops are Lazzies."
     )
     assert score_response(
+        {
+            "type": "regex",
+            "pattern": r"\A\s*(?:[*_`\"']+\s*)*(?:yes|true)\b",
+            "flags": "i",
+        },
+        "**Yes.** This follows.",
+    )
+    assert score_response(
         {"type": "exact", "expected": ["alpha beta gamma"]}, "`Alpha beta gamma.`\n"
     )
     assert not score_response({"type": "exact", "expected": ["alpha beta gamma"]}, "alpha beta")
