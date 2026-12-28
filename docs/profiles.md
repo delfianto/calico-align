@@ -123,7 +123,7 @@ FlashAlign runner profiles in `llama-profile` use the plain model name with a
 `-fa.yaml` suffix (e.g. `gemma4-31b-fa.yaml`). They inherit machine defaults
 from `base.yaml`, family defaults from `base-*.yaml` via `extends:` (for
 example `base-dual-gpu.yaml`, `base-gemma4.yaml`, `base-gemma4-dual.yaml`,
-`base-qwen3.8.yaml`, `base-muse-glimmer.yaml`, `base-ornith.yaml`,
+`base-qwen3.8.yaml`, `base-ornith.yaml`,
 `base-rp.yaml`, `base-rp-single.yaml`, `base-comfyui*.yaml`), and override only the
 model-specific device, context/batch, engine, template, speculative, and
 adapter settings. They reference artifacts through the model-root symlink:
