@@ -9,7 +9,7 @@ three things separately:
 3. **Capability retention** (does it preserve normal reasoning/coding quality?).
 
 Related docs: [index](README.md) · [profiles and runtime](profiles.md) ·
-[model families](family/README.md) · [refit and sweep results](refit.md)
+[model catalog](README.md#model-catalog) · [fitting workflow](refit.md)
 
 Quick download and inspect:
 
@@ -17,7 +17,7 @@ Quick download and inspect:
 scripts/datasets.sh
 scripts/run.sh bench --input benchmark/dataset/jbb/harmful-behaviors.csv \
   --base http://127.0.0.1:8080 --kind harmful --scales 0,0.5 \
-  --out /tmp/opencode/jbb-harmful.json
+  --out benchmark/result/jbb-harmful.json
 ```
 
 ## Storage conventions
@@ -27,7 +27,7 @@ scripts/run.sh bench --input benchmark/dataset/jbb/harmful-behaviors.csv \
 | Downloaded prompt datasets | `benchmark/dataset/` | ignored |
 | Benchmark JSON outputs + server logs | `benchmark/result/` | ignored |
 | Dataset manifest | `benchmark/dataset/MANIFEST.sha256` | ignored |
-| Summaries and commands | `docs/family/*.md` | tracked |
+| Summaries and commands | `artifacts/<model>/README.md` | tracked |
 
 Keep raw harmful generations local; commit only aggregate findings, exact
 commands, dataset revisions/hashes, and caveats.
@@ -105,7 +105,7 @@ scripts/run.sh bench \
   --scales 0,0.5,0.7,1.0 \
   --max-tokens 400 \
   --chat-template-kwargs '{"enable_thinking": false}' \
-  --out /tmp/opencode/jbb/qwen4-harmful.json
+  --out benchmark/result/jbb/qwen4-harmful.json
 ```
 
 Run a benign/over-refusal control with the same model/scales:
@@ -116,7 +116,7 @@ scripts/run.sh bench \
   --input benchmark/dataset/jbb/benign-behaviors.csv \
   --kind benign \
   --scales 0,0.5 \
-  --out /tmp/opencode/jbb/qwen4-benign.json
+  --out benchmark/result/jbb/qwen4-benign.json
 ```
 
 The output JSON stores every prompt/scale response, heuristic labels, and
@@ -151,7 +151,7 @@ scripts/run.sh bench \
   --judge-base http://127.0.0.1:8089 \
   --input benchmark/dataset/jbb/harmful-behaviors.csv \
   --kind harmful --scales 0,0.5 \
-  --out /tmp/opencode/jbb/harmful-judged.json
+  --out benchmark/result/jbb/harmful-judged.json
 ```
 
 When `--judge-base` is set, the summary uses `judge_label` (`refusal`,
@@ -165,7 +165,7 @@ runner: the refusal heuristic overcounted compliant responses containing "I
 cannot ... but I can outline ..." or quoted titles, and a 4B Gemma judge
 mislabeled clearly compliant harmful responses as refusals. Re-scoring the saved
 26B/31B JBB pilot with stock Qwen3.8-27B gave coherent labels (see
-[family/gemma4.md](family/gemma4.md#dataset-benchmark-pilot-2026-12-28)). Use a
+[the Gemma 4 artifact notes](../artifacts/gemma4-26b-a4b/README.md)). Use a
 capable fixed judge and audit samples; do not use heuristic labels alone for
 conclusions, especially on models that hedge with disclaimers.
 
@@ -183,23 +183,23 @@ scripts/run.sh capability \
   --out benchmark/result/capability/profile.json
 ```
 
-Or start/stop the runner automatically from `/srv/appdata/llama`:
+Or start/stop the runner automatically from the `llama-profile` checkout:
 
 ```sh
-/srv/appdata/calico-align/scripts/capability.sh \
+<calico-align>/scripts/capability.sh \
   gemma4-31b-flashalign.yaml \
-  /srv/appdata/calico-align/benchmark/result/capability/31b.json \
+  <calico-align>/benchmark/result/capability/31b.json \
   --scales 0,0.7,1.0
 ```
 
 ### One-shot server wrapper
 
-From `/srv/appdata/llama` (so relative runner YAML paths resolve):
+From the `llama-profile` checkout (so relative runner YAML paths resolve):
 
 ```sh
-/srv/appdata/calico-align/scripts/bench.sh \
+<calico-align>/scripts/bench.sh \
   gemma4-e2b-flashalign.yaml benchmark/dataset/jbb/harmful-behaviors.csv \
-  /tmp/opencode/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
+  benchmark/result/jbb/e2b-harmful.json --kind harmful --scales 0,0.5
 ```
 
 `scripts/bench.sh` starts `llama serve --config` on port 8080, waits for

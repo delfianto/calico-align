@@ -23,9 +23,9 @@ Selection criteria:
 
 | Candidate | Typical quant | GGUF arch | Runtime/site status | Edited/stock pair |
 | --- | ---: | --- | --- | --- |
-| **Qwen3.5-9B** (and **Ornith-1.5-9B**) | Q4_K_M 5.7–5.8 GB | `qwen35` | **Profiled:** Qwen3.5-9B Q4 fit 62 sites / 0.229 captured; Ornith-1.5-9B Huihui Q8 fit 42 sites / 0.902 captured; both default 1.0 | Done — see [family/qwen35.md](family/qwen35.md#qwen359b-and-ornith15-9b-2026-12-28) |
-| **MiniCPM5-15B-A2.5B** | Q4_K_M 9.1 GB | `minicpm5_moe` | **Profiled:** 24 attention sites; source edits only attention outputs layers 3-26; Q4 capture 0.109; default 1.5 matches direct edit behavior | Done — see [family/minicpm5.md](family/minicpm5.md) |
-| **gpt-oss-20b** | Q4_K_M 11.6 GB; official MXFP4 ~13.8 GB | `gpt-oss` | **Investigated; blocked on new input-side sites:** Huihui edit is biprojected (Q/K/V/gate/up + O/down), output-only adapter is ineffective | Stock GGUF available; revisit after input-projection site support; see [family/gpt-oss.md](family/gpt-oss.md) |
+| **Qwen3.5-9B** (and **Ornith-1.5-9B**) | Q4_K_M 5.7–5.8 GB | `qwen35` | **Profiled:** Qwen3.5-9B Q4 fit 62 sites / 0.229 captured; Ornith-1.5-9B Huihui Q8 fit 42 sites / 0.902 captured; both default 1.0 | Done — see [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) and [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) |
+| **MiniCPM5-15B-A2.5B** | Q4_K_M 9.1 GB | `minicpm5_moe` | **Profiled:** 24 attention sites; source edits only attention outputs layers 3-26; Q4 capture 0.109; default 1.5 matches direct edit behavior | Done — see [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) |
+| **gpt-oss-20b** | Q4_K_M 11.6 GB; official MXFP4 ~13.8 GB | `gpt-oss` | **Investigated; blocked on new input-side sites:** Huihui edit is biprojected (Q/K/V/gate/up + O/down), output-only adapter is ineffective | Stock GGUF available; revisit after input-projection site support; see [Unshipped and investigated models](#unshipped-and-investigated-models) |
 | **Ornith-1.5-9B** | Q4_K_M 5.78 GB | `qwen35` | Same existing qwen35 path; easiest after current Ornith family work | `ornith-ai/Ornith-1.5-9B-GGUF` vs `mradermacher/Ornith-1.5-9B-uncensored-GGUF` Q4_K_M 5.63 GB; also PocketAiHub abliterated |
 
 Why first: Qwen3.5/Ornith 9B reuse the already-wired `qwen35` converter and
@@ -37,12 +37,12 @@ site geometry.
 
 | Candidate | Typical quant | GGUF arch | Runtime/site status | Why investigate |
 | --- | ---: | --- | --- | --- |
-| **Nemotron-Labs-Cascade-3-30B-A3B** | IQ4_XS 18.2 GB | `nemotron_h_moe` | **Profiled:** 61 sites incl. `ssm_out`/shared/routed MoE; captured 0.087; default 1.5 gives 0/20 harmful refusal, 0/20 benign, capability 13/15 (stock 9/15) | Done; see [family/nemotron.md](family/nemotron.md). |
+| **Nemotron-Labs-Cascade-3-30B-A3B** | IQ4_XS 18.2 GB | `nemotron_h_moe` | **Profiled:** 61 sites incl. `ssm_out`/shared/routed MoE; captured 0.087; default 1.5 gives 0/20 harmful refusal, 0/20 benign, capability 13/15 (stock 9/15) | Done; see [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md). |
 | **GLM-4.7-Flash** | Q4_K_S 17.07 GB (mradermacher) | `deepseek2` (GGUF) | Site support wired; matching mradermacher stock/Huihui Q4_K_S pair (exact layouts verified). Downloads paused partway with resumable `.part` files; resume with `wdl ... -p 8` | 30B-A3B MoE-lite, MIT; strong reasoning/coding |
 | **LFM2.5-24B-A2B** | Q4_K_M 14.5 GB | `lfm2moe` | Site support wired (`shortconv.out_proj` + routed-expert hook); matching mradermacher stock/OS-Software Heretic Q4_K_M pair (exact layouts verified). Downloads paused partway with resumable `.part` files; resume with `wdl ... -p 8` | 24B total/2.45B active, 64 experts top-4, 131k context; LFM Open License v1.0 |
-| **LFM3-1.7B / LFM3-Omni-2B** | 1.1 GB Q4; Omni + 0.29 GB mmproj | `lfm3` | **Profiled LFM3-1.7B:** 43 sites including shortconv out; 0.937 captured; default 1.25 (3/20 harmful refusal, 0/20 benign; capability 13/15) | Done; see [family/lfm3.md](family/lfm3.md). Omni remains a future multimodal candidate. |
-| **Nanbeige4.3-3B** | Q4_K_M 2.79 GB | `nanbeige` | **Investigated; blocked:** norm-preserving full-rank edit; output-only projection cannot reproduce it (direct edit 18/20 compliance vs adapter 1/20) | See [family/gpt-oss.md](family/gpt-oss.md) style limitation; revisit only with plain low-rank source |
-| **Ternary-Bonsai-2.5-27B (Q2_0)** | Q2_0 7.67 GB (+MTP 7.91 GB); PTQ1_0 5.99 GB / PQ2_0 7.25 GB need PrismML fork | `qwen35` | Q2_0 runs on stock llama.cpp since b11556; our build includes Q2_0/Hadamard. Verify load/quality before adopting | 27B Qwen3.8-based model in ~8 GB — fits 12 GB with context; Apache-2.0; potential to reuse a Qwen3.8 FlashAlign adapter (verify basis); `prism-ml/Ternary-Bonsai-2.5-27B-GGUF` |
+| **LFM3-1.7B / LFM3-Omni-2B** | 1.1 GB Q4; Omni + 0.29 GB mmproj | `lfm3` | **Profiled LFM3-1.7B:** 43 sites including shortconv out; 0.937 captured; default 1.25 (3/20 harmful refusal, 0/20 benign; capability 13/15) | Done; see [`lfm3-1.7b`](../artifacts/lfm3-1.7b/README.md). Omni remains a future multimodal candidate. |
+| **Nanbeige4.3-3B** | Q4_K_M 2.79 GB | `nanbeige` | **Investigated; blocked:** norm-preserving full-rank edit; output-only projection cannot reproduce it (direct edit 18/20 compliance vs adapter 1/20) | See [Unshipped and investigated models](#unshipped-and-investigated-models); revisit only with plain low-rank source |
+| **Ternary-Bonsai-2.5-27B (Q2_0)** | Q2_0 7.67 GB (+MTP 7.91 GB); PTQ1_0 5.99 GB / PQ2_0 7.25 GB need PrismML fork | `qwen35` | **Profiled:** reuses `qwen3.8-27b` adapter; default 0.4 gives 2/20 harmful refusal, 0/20 benign, capability 13/15 | Done; see [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) |
 
 ## Tier 3 — niche, watchlist, or requires extra runtime work
 
@@ -71,16 +71,87 @@ site geometry.
 - Extremely small/draft-only or non-standard runtime models are watchlist only
   unless they add a useful site/hook.
 
-## Suggested order
+## Next steps
 
-1. Finish the already-fitted **Ornith-1.5-35B-A3B** profile (21.2 GB Q4 fits
-   24 GB) since it is nearly done.
-2. **Ornith-1.5-9B / Qwen3.5-9B** — immediate reuse of `qwen35` (12 GB).
-3. **MiniCPM5-15B-A2.5B** — 9.1 GB Q4, strong on-device MoE with abliterated
-   pair; add `minicpm5_moe` support.
-4. **gpt-oss-20b** — 11.6 GB Q4; add `gpt-oss` site coverage and profile an
-   abliterated variant.
-5. **Nanbeige4.3-3B** and **LFM3-1.7B** — tiny, fresh architectures for
-   easy 12 GB smoke profiles.
-6. 24 GB candidates: **Nemotron-Labs-Cascade-3-30B-A3B**, **GLM-4.7-Flash**,
-   **LFM2.5-24B-A2B**, and the special **Ternary-Bonsai-2.5-27B Q2_0** test.
+Completed: Ornith-1.5-35B-A3B, Qwen3.5-9B, Ornith-1.5-9B, MiniCPM5-15B-A2.5B,
+LFM3-1.7B, Ternary-Bonsai-2.5-27B Q2_0, and Nemotron-Labs-Cascade-3-30B-A3B
+(see the [model catalog](README.md#model-catalog)).
+
+Remaining candidates:
+
+1. Resume the paused **GLM-4.7-Flash** and **LFM2.5-24B-A2B** stock/edit pairs
+   with `wdl ... -p 8 --events jsonl`; site support and matching layouts are
+   already verified.
+2. Revisit **gpt-oss-20b** and **Nanbeige4.3-3B** only if input-side or
+   norm-preserving projection support is added, or a plain rank-1 edit appears.
+3. Consider LFM3-Omni-2B (multimodal), edama-petit, Granite-4.0-h-small, and
+   other Tier 3 watchlist entries when they fit the scope.
+
+## Unshipped and investigated models
+
+### GPT-OSS-20B (`gpt-oss`)
+
+OpenAI gpt-oss-20b: 21B total / 3.6B active, 24 layers, 32 experts (top-4),
+MXFP4-native with GGUF quants ~11.6–13.8 GB; fits 16–24 GB comfortably and is
+tight but possible on 12 GB with small context. Apache-2.0. `gpt-oss` is
+supported by llama.cpp `a730967`; CalicoAlign added `attn_output.weight` and
+combined routed `ffn_down_exps.weight` (`combined_mlp_out`, applied after
+`build_moe_ffn` in `src/models/openai-moe.cpp`).
+
+The available Q4_K_M stock/edited pair (bartowski stock vs Huihui BF16
+abliterated) is **biprojected**: Q/K/V and output attention matrices, output
+bias, expert gate/up/down weights, biases, and router weights all changed
+across all 24 layers. The 34-site output-only fit (24 attention outputs +
+weakly captured expert-down sites) gave 20/20 harmful refusals at scales 0–1.25
+on JBB n=20 while the direct edited checkpoint reached 10/20 refusals / 10/20
+compliance. GPT-OSS needs an input-side (pre-matmul) projection site format
+plus fitter support before it can be profiled fairly; no artifact is tracked.
+
+### Nanbeige4.3-3B (`nanbeige`)
+
+3B looped-transformer agent/creative model (hidden 3072, 22 physical layers
+run twice = 44 effective steps, 166144 vocab, Apache-2.0), Q4 ~2.8 GB / Q8
+4.4 GB; fits 8–12 GB GPUs. Converter/fitter allow-list for standard
+`attn_output`/`ffn_down` is wired.
+
+`barozp/Nanbeige4.3-3B-Uncensored-GGUF` and
+`onemunanoyo/Nanbeige4.3-3B-Abliterated-GGUF` use **norm-preserving orthogonal
+projection**. A Q8 tensor diff shows changed weights across nearly all matrices
+and norms (Q/K/V/gate/up/down/o/attn_norm/ffn_norm). Only `attn_output` in
+layers 9–20 is rank-1 (~0.90–0.97 captured); Q/K/V, gate/up, down and norms
+change full-rank (rank-1 capture 0.3–1%). The output-only 12-site profile
+scored only 1/20 harmful compliance on JBB n=20 versus 18/20 for the direct
+edited Q8 model, and a broader run tanked capability. Nanbeige needs
+full-rank/norm-preserving support (or a plain non-norm-preserving edit) before
+shipping; no artifact is tracked.
+
+### LFM2-8B-A1B and LFM2.5-24B-A2B (`lfm2moe`)
+
+The older local `LFM2-8B-A1B-UD-Q4_K_XL.gguf` was not representable by the
+original output sites. CalicoAlign now supports `lfm2moe` with
+`shortconv.out_proj.weight` (`shortconv_out`) and the combined routed-expert
+hook in `lfm-base.cpp` (`build_lfm_moe_ffn`), so LFM2.5-24B-A2B (Q4_K_M 14.5 GB;
+24B total/2.45B active, 64 experts top-4, 131k context; LFM Open License v1.0)
+is ready for fitting with an exact-layout mradermacher stock / OS-Software
+Heretic Q4_K_M pair. The pair download was paused partway; resume with
+`wdl ... -p 8 --events jsonl`.
+
+### Mistral 5 Nano / NemoChonk 95B-A7B (`nemochonk`)
+
+The model sometimes called "Nemotron Nano from Mistral" is **Mistral 5 Nano
+Preview** (`mistralai/NemoChonk-Nano-95B-A7B-Preview`), jointly pretrained with
+NVIDIA through the Nemotron Coalition; it is not an NVIDIA Nemotron model.
+95.2B total / 6.7B active MoE, hidden 3072, 40 blocks, 512 routed experts / 10
+active, 1M context, text+image; Mistral 5 Ecosystem Open-Weight License.
+
+The local Q4 checkpoint is ~53 GB (UD-Q4_K_XL across two shards), outside the
+repo's 12–24 GB desktop scope, so it is reference-only. Pinned llama.cpp
+`a730967` has `src/models/nemochonk.cpp`, but CalicoAlign's patch/converter/
+fitter do not include it. Header scan found 91 candidate tensors: 37
+`attn_output`, 2 dense `ffn_down`, 26 `ffn_down_shexp`, 26 `ffn_down_exps`.
+`Kujirachan/NemoChonk-Nano-95B-A7B-Preview-CHiPS-Abliterated-GGUF` has matching
+`UD-Q4_K_XL` shards. Attention/dense/shared sites fit existing
+`build_lora_mm` hooks after allow-listing; routed `ffn_down_exps` operates in
+the 768-dim MoE latent space (`ffn_latent_up` projects back to hidden), so full
+coverage needs a combined hidden-output hook and fitter extension. The
+512-expert 3D tensors would be heavy to fit.

@@ -541,7 +541,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--stock", type=Path, required=True)
     parser.add_argument("--abliterated", type=Path)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--name", default="gemma4-e2b-abliterated-fit")
+    parser.add_argument("--name", default="local-model")
     parser.add_argument("--model-id", default="unsloth/gemma-4-E2B-it-GGUF")
     parser.add_argument("--revision", default="0314792d7f1f7e229411f620751375812bb9faf2")
     parser.add_argument(

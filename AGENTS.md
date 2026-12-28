@@ -120,28 +120,31 @@ src/calico_align/
     synthetic.py        synthetic fixture profile generator
     scale_test.py       scale/cache exercise against llama-server
 
-artifacts/              tracked small adapter GGUF/profile bundles
-  gemma4-e2b/                   fitted E2B adapter
-  gemma4-e2b-synthetic/         synthetic rank-1 fixture
-  gemma4-e2b-abliterated-fit/   E2B source fit + q4stock profile
-  gemma4-e4b-abliterated-fit/   local E4B fit
-  gemma4-12b-abliterated-fit/   local 12B fit
-  gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter (+ LICENSE)
-  gemma4-26b-a4b-trevor-fit/    Q8-vs-Q8 26B fit, 90 sites incl. routed experts
-  gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
-  llama-3.1-8b-abliterated-fit/ Llama 3.1 8B Q8/Q8 fit
-  qwen3.8-27b-abliterated-fit/   Qwen3.8-27B fit
-  qwen4-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit incl. combined routed MLP
-  ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit
-  muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit
-  muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit
+artifacts/              tracked small adapter bundles, one plain model-name dir per target
+  gemma4-e2b/             Gemma 4 E2B adapter + synthetic/ runtime fixture
+  gemma4-e4b/             Gemma 4 E4B adapter
+  gemma4-12b/             Gemma 4 12B adapter
+  gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (90 sites incl. routed experts)
+  gemma4-31b/             Gemma 4 31B adapter (58 sites)
+  llama-3.1-8b/           Llama 3.1 8B adapter (64 sites)
+  qwen3.8-27b/            Qwen3.8-27B adapter (62 sites; also Ternary-Bonsai Q2_0)
+  qwen3.5-9b/             Qwen3.5-9B adapter (62 sites)
+  qwen4-35b-a3b/          Qwen4-35B-A3B adapter (78 sites incl. routed experts)
+  ornith-1.5-9b/          Ornith-1.5-9B adapter (42 sites)
+  ornith-1.5-35b-a3b/     Ornith-1.5-35B-A3B adapter (67 sites)
+  minicpm5-15b-a2.5b/     MiniCPM5-15B-A2.5B adapter (24 sites)
+  lfm3-1.7b/              LFM3-1.7B adapter (43 sites incl. shortconv)
+  muse-glimmer-30b/       Muse-Glimmer-30B adapter (98 sites)
+  muse-glimmer-1.5-30b/   Muse-Glimmer-1.5-30B adapter (13 sites)
+  nemotron-cascade-3-30b-a3b/ Nemotron Cascade 3 30B-A3B adapter (61 sites)
+  each <model>/           README.md documents fit target, provenance, benchmarks, licence
 
 benchmark/              local benchmark data (gitignored)
   dataset/              pinned public prompt datasets
   result/               benchmark/capability JSON outputs and logs
 scripts/
   run.sh                uv-backed dispatcher for all CLI tools
-  sweep.sh        start server, sweep scales 0/0.5/0.7/1.0
+  sweep.sh              start server, sweep scales 0/0.5/0.7/1.0
   bench.sh              start server, run calico-bench on a prompt dataset
   capability.sh         start server, run calico-capability suite
   datasets.sh           download pinned public benchmark CSVs to benchmark/dataset
@@ -150,19 +153,18 @@ tests/
   test_profile_gguf.py  profile parsing/validation
   test_fit_profile.py   site mapping and rank-1 math
   test_scale_test.py    logprob parsing
-  test_benchmark.py     dataset loading, heuristic/judge parsing, summaries
+  test_benchmark.py     dataset/judge/summary helpers
   test_capability.py    capability scoring and summaries
 
 docs/
-  README.md             documentation index and current short status
-  profiles.md           runtime support, artifact catalog, runner/hot-load usage
-  family/               per-family characteristics, artifacts, probes, bench status
-  benchmarking.md       community refusal/capability datasets and experiment protocol
-  refit.md              fitting workflow, pair rules, current fit/sweep results
-  research.md           upstream survey, historical cases, rank-r/advanced notes
+  README.md             documentation index, model catalog, current status
+  profiles.md           runtime/architecture support, lifecycle, loading
+  refit.md              fitting workflow, pairing rules, validation
+  benchmarking.md       community datasets and experiment protocol
+  candidates.md         candidate survey + blocked/unshipped model notes
+  research.md           upstream survey, historical cases, rank-r notes
   upstream.md           pinned upstream commit, imported files, sync workflow
   notice.md             AGPL attribution, ported MIT code, dependencies, terms
-  profile-notices.md    per-profile source/model licences
 
 licenses/
   apache-2.0.txt        Apache-2.0 text for profile data
@@ -299,7 +301,8 @@ Converter invariants in `profile_gguf.py`:
   positive finite FP32 scales, orthonormal rank-1..128 bases, contiguous tensor
   ranges, and model shape/architecture.
 - Supported GGUF architectures: **`gemma4`, `llama`, `muse-glimmer`, `qwen35`,
-  `qwen35moe` and `qwen4exp`**.
+  `qwen35moe`, `qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`, `nanbeige`,
+  `lfm2moe`, `nemotron_h_moe`, `deepseek2`**.
 - Site mappings:
   - `embedding_out` (layer 0, `model.language_model.embed_tokens.weight`) →
     `token_embd.weight`
@@ -309,21 +312,26 @@ Converter invariants in `profile_gguf.py`:
   - `combined_mlp_out` (`...mlp.experts.down_proj`) →
     `blk.N.ffn_down_exps.weight`
   - `attn_out` (`...self_attn.o_proj.weight`) → `blk.N.attn_output.weight`
-  - `attn_out` (`...linear_attn.out_proj.weight`) → `blk.N.ssm_out.weight`
+  - `attn_out` (`...linear_attn.out_proj.weight` or `...mamba.out_proj.weight`)
+    → `blk.N.ssm_out.weight`
+  - `shortconv_out` (`...conv.out_proj.weight`) → `blk.N.shortconv.out_proj.weight`
   - `ple_value_out` (`...ple.value_proj.weight`) → `blk.N.ple_value.weight`
 - Architecture restrictions are enforced by `validate_architecture_sites`:
   dense architectures allow attention + dense MLP; `gemma4` also accepts
   combined routed-expert `ffn_down_exps`; `qwen35` adds
   `token_embd`/`ssm_out`; `qwen35moe` adds shared-expert and combined
-  routed-expert output; `qwen4exp` also adds `ple_value`.
+  routed-expert output; `qwen4exp` also adds `ple_value`; `minicpm5_moe`,
+  `deepseek2`, `nemotron_h_moe` add shared/routed MoE sites (Nemotron also
+  `ssm_out`); `lfm3`/`lfm2moe` add `shortconv.out_proj`; `gpt-oss` adds
+  combined routed experts; `nanbeige` uses dense sites.
 - Writes metadata: `adapter.type=flashalign_projection`,
   `adapter.lora.alpha=0`, `flashalign.projection.version=2`,
   digest/name, per-site scale keys, and `lora_a=Q`, `lora_b=-Q.T`.
 
 Fitter details:
 
-- Auto-detects and maps `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
-  `qwen35moe` and `qwen4exp`; `--list-sites` reports all usable output sites.
+- Auto-detects the supported architectures above; `--list-sites` reports all
+  usable output sites.
 - Dense architectures: `attn_output`, `ffn_down`; `gemma4` also
   `ffn_down_exps` when the MoE tensor is present (26B-A4B).
 - `qwen35`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down`.
@@ -331,6 +339,12 @@ Fitter details:
   `ffn_down_exps`.
 - `qwen4exp`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`,
   `ffn_down_exps`, `ple_value`.
+- `minicpm5_moe`/`deepseek2`/`nemotron_h_moe`: attention, SSM/MLP, shared
+  expert and combined routed expert sites as applicable; `nemotron_h_moe` also
+  adds Mamba `ssm_out`.
+- `lfm3`/`lfm2moe`: attention, dense/expert MLP, and `shortconv.out_proj`.
+- `gpt-oss`: attention output + combined routed experts; `nanbeige`: dense
+  attention/MLP (blocked on current edited sources).
 - Fused `ffn_down_exps` stacks the 3D expert deltas, writes one shared basis as
   `combined_mlp_out`, and the runtime applies it to the combined routed-MLP
   output.
@@ -363,12 +377,13 @@ When adding/changing an artifact:
 1. Fit from an explicit stock/edited pair, preferring same quantisation.
 2. Convert with `scripts/run.sh convert` to a new output path.
 3. Verify `profile.json`/`profile.safetensors` hashes and model compatibility.
-4. Update `docs/profile-notices.md` with stock/edited source revisions and
-   declared terms; add per-profile `LICENSE` if required.
-5. Update `docs/profiles.md`, `docs/refit.md` if method/results changed, and the
-   accompanying `llama-profile` runner if one exists.
-6. Sweep behaviour and record results. Do not change a default scale without a
-   sweep.
+4. Write/update the artifact `README.md` with the fit target and stock/edited
+   source revisions, declared terms, fit metrics, benchmark and capability
+   results; add an artifact `LICENSE` if required.
+5. Update the model catalog in `docs/README.md`, general docs if behavior
+   changed, and the accompanying `llama-profile` runner if one exists.
+6. Sweep behavior and record results in the artifact README. Do not change a
+   default scale without a sweep.
 
 ## 8. Upstream and provenance workflow
 
@@ -430,42 +445,22 @@ Example commit messages:
 
 ## 11. Current state (2026-12-28)
 
-- Converter and fitter support `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
-  `qwen35moe` and `qwen4exp`, including MoE routed experts via a shared
-  `combined_mlp_out` basis applied to the combined routed-MLP output (Gemma 4,
-  Qwen MoE).
-- Tracked artifacts: E2B, E2B synthetic, E2B q4stock, E4B, 12B, 26B-A4B
-  Aevonix starter, 26B-A4B Trevor EGA fit (90 sites at 0.911 captured mean),
-  31B same-quant fit, Llama 3.1 8B abliterated fit, Qwen3.8-27B abliterated
-  fit, Ornith-1.5-35B-A3B abliterated fit, Qwen4-35B-A3B abliterated fit,
-  Muse-Glimmer-30B abliterated fit, and Muse-Glimmer-1.5-30B abliterated fit.
-- Qwen3.8-27B (`qwen35`) has 129 usable sites; tracked fit has 62 sites over
-  layers 22-52 at 0.1766 mean captured.
-- Qwen4-35B-A3B (`qwen4exp`, 122 usable sites) tracked fit has 78 sites over
-  layers 8-33 (attention/SSM + shared MLP + combined routed-expert MLP) at
-  0.4794 mean captured.
-- Ornith-1.5-35B-A3B (`qwen35moe`, 121 usable sites) tracked fit has 67 sites
-  over layers 15-39 at 0.1216 mean captured.
-- Muse-Glimmer-30B (`muse-glimmer`, 104 usable sites) tracked fit has 98 sites
-  at 0.1181 mean captured; Muse-Glimmer-1.5-30B has a separate 13-site fit at
-  0.6648 mean captured (91 exact-zero sites skipped). It must not reuse the
-  30B v1.0 adapter.
-- Llama 3.1 8B (`llama`, 64 usable sites) tracked fit has 64 sites at 0.848
-  mean captured.
-- Gemma 4 has judged JBB-Behaviors evaluation and a local 15-case capability
-  suite. The new 26B-A4B Trevor fit is the 26B runner default at scale 1.2;
-  31B remains at 1.0; E2B/E4B/12B remain at 0.5. The earlier 31B
-  non-monotonic result was a heuristic false-positive artifact; see
-  `docs/family/gemma4.md`.
-- Installed llama.cpp packages are at revision -3 with the Gemma 4
-  routed-expert hook (`/srv/build/llama-cpp-build/arch/pkg` keeps the package
-  files). Other new
-  non-Gemma artifacts still have only quick four-prompt gauges, not
-  judged/capability benchmarks; 0.7-1.0 breaks Qwen3.8/Ornith/Muse30 in those
-  probes. No new default runner scale is set for them.
+- Artifact directories use plain target model names; each has a `README.md`
+  with fit target, provenance, benchmark/capability results, runner/default
+  scale, and licence notes. The single catalog is `docs/README.md`.
+- Converter/fitter/runtime support the architectures listed above, including
+  combined routed-expert `ffn_down_exps`, LFM shortconv, Qwen/Ornith SSM, and
+  Nemotron-H Mamba `ssm_out`. Newer local package build is
+  `1798349421.a730967-5` with the Nemotron `ssm_out` allow-list; install it
+  before using that runner if the host still has an older package.
+- Judged JBB-Behaviors n=20 (plus larger controls where noted) and local
+  15-case capability checks are recorded in each artifact README; GPT-OSS-20B
+  and Nanbeige4.3-3B are blocked on input-side/norm-preserving edits; GLM-4.7-
+  Flash and LFM2.5-24B-A2B have verified layouts/site support with paused
+  resumable downloads. See `docs/candidates.md`.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
-  paths remain `flashalign/...` through the model-root symlink.
-- Upstream `main` is still pinned at `91ac473`; no newer upstream commits were
+  paths remain `flashalign/<model>/...` through the model-root symlink.
+- Upstream `main` remains pinned at `91ac473`; no newer upstream commits were
   integrated as of 2026-12-27.
 
 ## 12. Quick reference

@@ -34,7 +34,7 @@ The sibling projects are:
 
 - Full FlashAlign product parity or upstream branding.
 - Storing base model weights or maintaining the llama.rs runner YAML profiles;
-  those remain in `/srv/models` and `llama-profile`.
+  those remain in the configured models directory and `llama-profile`.
 - Bundling base model weights, llama.cpp binaries, or third-party engine
   runtimes.
 - Automatic whole-repository upstream merges; upstream changes are reviewed and
@@ -51,14 +51,27 @@ src/
       fit_profile.py    rank-1 stock/edited GGUF profile fitter
       probe.py          four-prompt behaviour/scale probe
       benchmark.py      dataset benchmark runner (JSON/JSONL/CSV + optional judge)
-      capability.py      local deterministic capability-retention suite
+      capability.py     local deterministic capability-retention suite
       synthetic.py      synthetic fixture profile generator
       scale_test.py     cache/scale exercise against llama-server
-artifacts/              small tracked adapter GGUF/profile bundles
-  gemma4-e2b/ ...
-  gemma4-26b-a4b-v1/
-  gemma4-26b-a4b-trevor-fit/
-  ...
+artifacts/              small tracked adapter bundles, one directory per model
+  gemma4-e2b/             Gemma 4 E2B adapter (+ synthetic/ fixture)
+  gemma4-e4b/             Gemma 4 E4B adapter
+  gemma4-12b/             Gemma 4 12B adapter
+  gemma4-26b-a4b/         Gemma 4 26B-A4B adapter (incl. routed experts)
+  gemma4-31b/             Gemma 4 31B adapter
+  llama-3.1-8b/           Llama 3.1 8B adapter
+  qwen3.8-27b/            Qwen3.8-27B adapter (also Ternary-Bonsai Q2_0)
+  qwen3.5-9b/             Qwen3.5-9B adapter
+  qwen4-35b-a3b/          Qwen4-35B-A3B adapter
+  ornith-1.5-9b/          Ornith-1.5-9B adapter
+  ornith-1.5-35b-a3b/     Ornith-1.5-35B-A3B adapter
+  minicpm5-15b-a2.5b/     MiniCPM5-15B-A2.5B adapter
+  lfm3-1.7b/              LFM3-1.7B adapter
+  muse-glimmer-30b/       Muse-Glimmer-30B adapter
+  muse-glimmer-1.5-30b/   Muse-Glimmer-1.5-30B adapter
+  nemotron-cascade-3-30b-a3b/ Nemotron Cascade 3 30B-A3B adapter
+  each <model>/           README.md (fit target, benchmarks, licence), profile files
 benchmark/              local benchmark data (gitignored)
   dataset/              pinned public prompt datasets
   result/               benchmark/capability JSON outputs and logs
@@ -75,15 +88,14 @@ tests/
   test_benchmark.py
   test_capability.py
 docs/
-  README.md             documentation index and current status
-  family/               per-model-family characteristics/artifacts/results
+  README.md             documentation index, model catalog and current status
+  profiles.md           runtime/architecture support and lifecycle
+  refit.md              fitting workflow, pairing rules, validation
   benchmarking.md       dataset sources and benchmark protocol
+  candidates.md         candidate survey and blocked/unshipped model notes
   upstream.md           pinned upstream commit, provenance, sync workflow
   notice.md             attribution, AGPL and dependency notices
-  profiles.md           runtime support, artifact catalog, usage
-  refit.md              fitting workflow and model expansion
   research.md           upstream survey and fitting research
-  profile-notices.md    model-source and profile-artifact notices
 licenses/
   apache-2.0.txt        Apache-2.0 text for profile data
   mit-llama-profile.txt MIT text for code ported from llama-profile
@@ -92,7 +104,6 @@ uv.lock                 locked dependencies
 .python-version         pinned Python (3.15)
 LICENSE                 AGPL-3.0-only
 ```
-
 ## Usage
 
 The recommended entry point is `scripts/run.sh`, which uses the uv project
@@ -108,8 +119,8 @@ scripts/run.sh convert \
 scripts/run.sh fit \
   --stock /path/to/stock.gguf \
   --abliterated /path/to/edited.gguf \
-  --out artifacts/my-model-fit \
-  --name my-model-fit
+  --out /tmp/my-model-fit \
+  --name my-model
 
 scripts/run.sh fit --stock /path/to/model.gguf --list-sites
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
@@ -140,7 +151,7 @@ Direct uv/console entry points are also available:
 The matching llama.cpp runtime patch is maintained in `llama.cpp-build`; the
 llama.rs runner profiles remain in `llama-profile`. The `artifacts/` directory
 keeps the small adapter bundles that were previously tracked under
-`llama-profile/flashalign/`; `/srv/models/flashalign` points here.
+`llama-profile/flashalign/`; `<models-dir>/flashalign` points here.
 
 ## Development
 

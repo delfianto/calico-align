@@ -25,12 +25,24 @@ which distributes its original code under the MIT licence (see
 They are maintained here under the repository's AGPL-3.0-only licence with
 upstream MIT provenance retained.
 
-## Profile artifacts
+## Profile artifacts and model sources
 
-Small adapter bundles and their model-source licence notices live under
-`artifacts/`. Per-model source attribution and terms are recorded in
-[`profile-notices.md`](profile-notices.md); Apache-2.0 text for profile data is
-in [`../licenses/apache-2.0.txt`](../licenses/apache-2.0.txt).
+Small adapter bundles and their model-source notices live under
+`artifacts/<model>/`. Each artifact's `README.md` records the target model,
+stock/edited source pins, declared terms, and attribution; start at the
+[model catalog](README.md#model-catalog). `artifacts/gemma4-e2b/synthetic/`
+is a local runtime test fixture, not a model fit.
+
+Apache-2.0 text for profile data is in
+[`../licenses/apache-2.0.txt`](../licenses/apache-2.0.txt).
+
+Model and derivative attribution across tracked artifacts includes: Google
+Gemma 4, Alibaba / Qwen, Meta (Llama), Ornith AI, Meta Superintelligence Lab
+(Muse Glimmer), OpenBMB (MiniCPM), LiquidAI (LFM), NVIDIA (Nemotron), PrismML
+(Ternary-Bonsai), Unsloth, WWTCyberLab, Huihui, Wangzhang, OrcaRouter, RedHatAI,
+TrevorJS, Ji1an, SC117, PocketAI Hub, mradermacher, cvgro, RichardErkhov,
+Kujirachan, Vortecks, OS-Software, synthetic0x, and Aevonix (FlashAlign runtime
+and former 26B starter profile).
 
 ## Dependencies
 
@@ -54,22 +66,11 @@ This is not legal advice.
 | `llama.cpp` | MIT; the patch keeps `LICENSE.llama.cpp` |
 | CalicoAlign code (fitter, probe, benchmark, synthetic, converter) | AGPL-3.0-only (root `LICENSE`); ported local code keeps MIT provenance in `licenses/mit-llama-profile.txt` |
 | `llama-profile` YAML/config | MIT (its root `LICENSE`) |
-| Aevonix 26B-A4B starter profile | Apache-2.0 (`artifacts/gemma4-26b-a4b-v1/LICENSE`) |
-| Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
-| WWTCyberLab E2B/E4B edits | card declares `gemma` |
-| Huihui 12B edit, Wangzhang 31B edit, TrevorJS 26B-A4B edit | Apache-2.0 |
-| MiniCPM5-15B-A2.5B stock and abliterated GGUF | Apache-2.0 |
-| LFM3-1.7B stock/edit (LFM Open License v1.0) | Other (check card) |
-| Ternary-Bonsai-2.5-27B Q2_0 (based on Qwen3.8-27B) | Apache-2.0 |
-| Nemotron Labs Cascade 3 30B-A3B IQ4_XS stock/Heretic | Other (upstream card; check terms) |
-| Qwen3.8 / Qwen4 / Muse Glimmer stock and edits | Apache-2.0 |
-| Ornith stock and edit | MIT |
-| Llama 3.1 stock and edit | Llama 3.1 Community Licence |
+| Model-specific profile data | See each `artifacts/<model>/README.md` and any local `LICENSE` file; terms vary by base model and edit (Apache-2.0, MIT, Llama 3.1 Community Licence, LFM Open License, OpenMDW/other) |
 
 AGPL is a network copyleft licence: if users interact with a modified covered
 program over a network, they must be offered the corresponding source. Running
 it privately does not trigger distribution obligations; shipping a patched
 binary, container, or hosted service does. A commercial option is available for
-closed-source integration or terms AGPL does not suit. See also
-[profile-notices.md](profile-notices.md) for per-artifact source pins and
-declarations.
+closed-source integration or terms AGPL does not suit. See
+[upstream.md](upstream.md) for pinned upstream details.

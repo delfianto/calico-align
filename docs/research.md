@@ -5,7 +5,7 @@ case studies. Operational steps and current results are kept in
 [refit.md](refit.md) and [profiles.md](profiles.md).
 
 Related docs: [index](README.md) · [refit workflow](refit.md) ·
-[profiles](profiles.md) · [model families](family/README.md)
+[profiles](profiles.md) · [model catalog](README.md#model-catalog)
 
 ## Upstream survey
 
@@ -50,9 +50,11 @@ suite expects Aevonix's gateway/engine protocol and pinned suites. Our
 
 ## Family-specific notes
 
-Per-model characteristics, fit history, adapter artifacts, probe results, and
-benchmark status are in [family/](family/README.md), including
-[Gemma 4](family/gemma4.md) fit history and the 31B case study.
+Per-model fit history, adapter artifacts, probe results, and benchmark status
+are in the [model catalog](README.md#model-catalog) and each artifact's
+`README.md` (for example the
+[Gemma 4 31B case study](../artifacts/gemma4-31b/README.md) under
+`artifacts/`).
 
 ## Does rank-r help?
 
@@ -101,7 +103,7 @@ justifies it.
   routed-MLP output by the llama.cpp patch. It is not one basis per expert.
 - For `nemochonk` (Mistral 5 Nano), routed experts operate in a 768-dim latent
   space before `ffn_latent_up`; full routed coverage needs a latent-aware hook
-  and fitter extension (see [family/nemochonk.md](family/nemochonk.md)).
+  and fitter extension (see [candidates.md](candidates.md#unshipped-and-investigated-models)).
 
 ## Sources
 
