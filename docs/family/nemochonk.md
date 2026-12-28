@@ -41,4 +41,4 @@ None yet.
 ## Probe and benchmark results
 
 Not run — no artifact yet. Candidate datasets and storage conventions are in
-[benchmarking.md](../benchmarking.md) and `benchmarks/`.
+[benchmarking.md](../benchmarking.md) and `benchmark/`.

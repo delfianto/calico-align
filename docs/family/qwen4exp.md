@@ -21,7 +21,7 @@ patch applies it to the combined routed-MLP output after `build_moe_ffn`
 
 | Artifact | Pair | Sites | Captured mean | Default scale |
 | --- | --- | ---: | ---: | ---: |
-| `artifacts/qwen4exp-35b-a3b-abliterated-fit/` | Unsloth `UD-Q4_K_M` vs SC117 abliterated `UD-Q4_K_M` (same two-shard type layout) | 78 | 0.479 | 0.7 |
+| `artifacts/qwen4-35b-a3b-abliterated-fit/` | Unsloth `UD-Q4_K_M` vs SC117 abliterated `UD-Q4_K_M` (same two-shard type layout) | 78 | 0.479 | 0.7 |
 
 The fit writes 78 sites over changed layers 8-33: 26 attention/SSM outputs, 26
 shared-expert outputs, and 26 combined routed-expert outputs. Unchanged layers
@@ -69,4 +69,4 @@ Scale 0.7 is selected as the calibrated default (the old `frob` fitter scale is
 inflated by roughly `1/sqrt(captured)`); capability was 13/15 unchanged from
 stock at 0.5/0.7/1.0. The two local canary misses are the same stock math
 answer and a bolded "Yes" marking issue, not an adapter regression. Outputs are
-local under `benchmarks/results/qwen4exp/`.
+local under `benchmark/result/qwen4exp/`.

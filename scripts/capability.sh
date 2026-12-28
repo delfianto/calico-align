@@ -17,7 +17,7 @@ if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
   shift
 else
   profile_name=$(basename "$profile" .yaml)
-  out="$project_root/benchmarks/results/capability/${profile_name}-$(date +%Y%m%d-%H%M%S).json"
+  out="$project_root/benchmark/result/capability/${profile_name}-$(date +%Y%m%d-%H%M%S).json"
 fi
 if pgrep -x llama-server >/dev/null; then
   echo "another llama-server is already running; stop it first" >&2

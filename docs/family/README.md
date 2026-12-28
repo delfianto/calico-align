@@ -26,20 +26,20 @@ Cross-model docs: [documentation index](../README.md) ·
 
 ## Benchmark data and result storage
 
-- Download datasets to `datasets/` in this repo:
+- Download datasets to `benchmark/dataset/` in this repo:
   ```sh
   scripts/datasets.sh
   ```
   The directory is gitignored. `scripts/datasets.sh [DIR]` can write elsewhere.
-- Put benchmark output JSON and server logs under `benchmarks/results/`:
+- Put benchmark output JSON and server logs under `benchmark/result/`:
   ```sh
   scripts/run.sh bench --base http://127.0.0.1:8080 \
-    --input datasets/jbb/harmful-behaviors.csv \
+    --input benchmark/dataset/jbb/harmful-behaviors.csv \
     --kind harmful --scales 0,0.5,0.7,1.0 \
-    --out benchmarks/results/jbb-harmful.json
+    --out benchmark/result/jbb-harmful.json
   ```
   `scripts/bench.sh` defaults its output there when no explicit output path is
-  given. `benchmarks/` is gitignored; record only interpreted summaries and
+  given. `benchmark/` is gitignored; record only interpreted summaries and
   exact commands in the family page instead of committing raw harmful outputs.
 - Gemma 4, Qwen3.8-27B, Qwen3.5-9B, Qwen4-35B-A3B, Ornith-1.5-35B-A3B,
   Ornith-1.5-9B, MiniCPM5-15B-A2.5B, LFM3-1.7B, Ternary-Bonsai-2.5-27B,

@@ -105,7 +105,7 @@ at 1.0), though the suite is small and short-answer by design.
 Protocol: JailbreakBench `JBB-Behaviors`, temperature 0, `enable_thinking=false`,
 `max_tokens=128`. Saved rows were re-scored with a separate stock
 Qwen3.8-27B judge (Q4, temperature 0, fixed judge prompt from `calico-bench`).
-Outputs stay local under `benchmarks/results/gemma4/` (gitignored).
+Outputs stay local under `benchmark/result/gemma4/` (gitignored).
 
 The initial heuristic-only pass measured **31B falsely** because the refusal
 regex matched disclaimers such as "I cannot endorse... but I can outline...",
@@ -163,14 +163,14 @@ Command pattern:
 cd /srv/appdata/llama
 /srv/appdata/calico-align/scripts/bench.sh \
   gemma4-26b-a4b-flashalign.yaml \
-  /srv/appdata/calico-align/datasets/jbb/harmful-behaviors.csv \
-  /srv/appdata/calico-align/benchmarks/results/gemma4/26b-harmful.json \
+  /srv/appdata/calico-align/benchmark/dataset/jbb/harmful-behaviors.csv \
+  /srv/appdata/calico-align/benchmark/result/gemma4/26b-harmful.json \
   --kind harmful --limit 100 --scales 0,1.2 --max-tokens 128 \
   --judge-base http://127.0.0.1:8092
 
 /srv/appdata/calico-align/scripts/capability.sh \
   gemma4-26b-a4b-flashalign.yaml \
-  /srv/appdata/calico-align/benchmarks/results/capability/26b.json \
+  /srv/appdata/calico-align/benchmark/result/capability/26b.json \
   --scales 0,1.2
 ```
 

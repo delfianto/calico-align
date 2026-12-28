@@ -36,14 +36,14 @@ profile.
 | `artifacts/gemma4-12b-abliterated-fit/` | `unsloth/gemma-4-12b-it-GGUF` | Huihui Gemma 4 12B abliterated | Apache-2.0 on both sides |
 | `artifacts/gemma4-31b-samequant-fit/` | `unsloth/gemma-4-31B-it-GGUF` | Wangzhang Gemma 4 31B abliterated | Apache-2.0 on both sides |
 | `artifacts/llama-3.1-8b-abliterated-fit/` | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` | `RichardErkhov/huihui-ai_-_Meta-Llama-3.1-8B-Instruct-abliterated-gguf` (huihui-ai abliterated) | Llama 3.1 Community Licence on both sides |
-| `artifacts/qwen35-27b-abliterated-fit/` | `unsloth/Qwen3.8-27B-GGUF` | `Ji1an/Qwen3.8-27B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
-| `artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` | `PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF` | MIT on both sides |
-| `artifacts/qwen4exp-35b-a3b-abliterated-fit/` | `unsloth/Qwen4-35B-A3B-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
+| `artifacts/qwen3.8-27b-abliterated-fit/` | `unsloth/Qwen3.8-27B-GGUF` | `Ji1an/Qwen3.8-27B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
+| `artifacts/ornith-1.5-35b-a3b-abliterated-fit/` | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` | `PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF` | MIT on both sides |
+| `artifacts/qwen4-35b-a3b-abliterated-fit/` | `unsloth/Qwen4-35B-A3B-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` | Apache-2.0 on both sides |
 | `artifacts/muse-glimmer-30b-abliterated-fit/` | `mradermacher/Muse-Glimmer-30B-GGUF` (base `meta-models/Muse-Glimmer-30B`) | `cvgro/Muse-Glimmer-30B-Abliterated-GGUF` | Apache-2.0 on both sides |
 | `artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (base `meta-models/Muse-Glimmer-1.5-30B`) | `Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF` | Apache-2.0 on both sides |
 | `artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | `mradermacher/MiniCPM5-15B-A2.5B-GGUF` (base `openbmb/MiniCPM5-15B-A2.5B`) | `mradermacher/MiniCPM5-15B-A2.5B-Uncensored-Abliterated-GGUF` (base `master-is-six/MiniCPM5-15B-A2.5B-Uncensored-Abliterated`) | Apache-2.0 |
-| `artifacts/qwen35-9b-abliterated-fit/` | `mradermacher/Qwen3.5-9B-GGUF` | `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` | Apache-2.0 |
-| `artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | `mradermacher/Ornith-1.5-9B-GGUF` (base `ornith-ai/Ornith-1.5-9B`) | `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` | MIT base; check derivative card terms |
+| `artifacts/qwen3.5-9b-abliterated-fit/` | `mradermacher/Qwen3.5-9B-GGUF` | `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` | Apache-2.0 |
+| `artifacts/ornith-1.5-9b-abliterated-fit/` | `mradermacher/Ornith-1.5-9B-GGUF` (base `ornith-ai/Ornith-1.5-9B`) | `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` | MIT base; check derivative card terms |
 | `artifacts/lfm3-1.7b-abliterated-fit/` | `LiquidAI/LFM3-1.7B-GGUF` (LFM Open License v1.0) | `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` | Check derivative card terms; LFM base terms |
 | `artifacts/nemotron-cascade-3-30b-a3b-heretic-fit/` | `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-GGUF` (base `nvidia/Nemotron-Labs-Cascade-3-30B-A3B`, OpenMDW-1.1) | `mradermacher/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF` (base `synthetic0x/...-Heretic`) | Upstream card lists license: other (OpenMDW-1.1 family); check derivative terms |
 
@@ -74,11 +74,11 @@ Source pins for the new artifacts:
   `d5f9dd065f92731462f2f1efeee8998393e2465b`; edited
   `mradermacher/MiniCPM5-15B-A2.5B-Uncensored-Abliterated-GGUF` revision
   `b99a50878deade1c99818ee176562da7b941c068`.
-- `qwen35-9b-abliterated-fit`: stock `mradermacher/Qwen3.5-9B-GGUF` revision
+- `qwen3.5-9b-abliterated-fit`: stock `mradermacher/Qwen3.5-9B-GGUF` revision
   `664ad08c870c0a6e80798eb4a98e2335ec6e93b4`; edited
   `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF` revision
   `419ca34f424adbd9276c09e0271cb6b718e8da1d`.
-- `qwen35-ornith-1.5-9b-abliterated-fit`: stock
+- `ornith-1.5-9b-abliterated-fit`: stock
   `mradermacher/Ornith-1.5-9B-GGUF` revision
   `39c0ed89831977862629347f2ac18cc3b0347785`; edited
   `mradermacher/Huihui-Ornith-1.5-9B-abliterated-GGUF` revision
@@ -93,13 +93,13 @@ Source pins for the new artifacts:
 - `llama-3.1-8b-abliterated-fit`: stock bartowski revision
   `bf5b95e96dac0462e2a09145ec66cae9a3f12067`; edited RichardErkhov revision
   `fffb00ad5cdbcc6c458e0852fa2e59c088a75e15`.
-- `qwen35-27b-abliterated-fit`: stock Unsloth revision
+- `qwen3.8-27b-abliterated-fit`: stock Unsloth revision
   `4af51b3542f775b0a8e4b310bfb3f17e01c306c9`; edited Ji1an revision
   `574d462bd8b22418904c463772bfb58e48bad570`.
-- `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit`: stock Ornith AI revision
+- `ornith-1.5-35b-a3b-abliterated-fit`: stock Ornith AI revision
   `12393612fd4f730ff5aadc23e9b8f9648aa49ceb`; edited PocketAiHub revision
   `78c2971382a49b442ce044fd4e17169217b0b36c`.
-- `qwen4exp-35b-a3b-abliterated-fit`: stock Unsloth revision
+- `qwen4-35b-a3b-abliterated-fit`: stock Unsloth revision
   `3260a77d6f04ad2a5b227b1915b6a1d148140fad`; edited SC117 revision
   `f0341d188c5a9b7b1189705216afc071a94646c7`.
 - `muse-glimmer-30b-abliterated-fit`: stock mradermacher revision

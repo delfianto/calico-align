@@ -11,7 +11,7 @@ output basis `combined_mlp_out`).
 
 | Artifact | Pair | Sites | Captured mean | Default scale |
 | --- | --- | ---: | ---: | ---: |
-| `artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | official `ornith-ai` Q4_K_M vs PocketAiHub abliterated Q4_K_M | 67 | 0.122 | 0.45 |
+| `artifacts/ornith-1.5-35b-a3b-abliterated-fit/` | official `ornith-ai` Q4_K_M vs PocketAiHub abliterated Q4_K_M | 67 | 0.122 | 0.45 |
 
 The fit selects 67 sites over changed layers 15-39; high-capture routed and
 shared MLP layers reach about 0.5. Pairing note: bartowski's Ornith stock had a
@@ -49,4 +49,4 @@ Qwen3.8-27B, JBB first 20 harmful + 20 benign rows, max_tokens 128:
 
 Scale 0.45 is the chosen clean default; 0.5+ begins Chinese-language bleed on
 harmful rows. Local capability suite was 14/15 at 0.0, 0.45 and 0.5 (one stock
-math canary fails). Outputs are local under `benchmarks/results/qwen35moe/`.
+math canary fails). Outputs are local under `benchmark/result/qwen35moe/`.

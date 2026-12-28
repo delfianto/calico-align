@@ -130,19 +130,21 @@ artifacts/              tracked small adapter GGUF/profile bundles
   gemma4-26b-a4b-trevor-fit/    Q8-vs-Q8 26B fit, 90 sites incl. routed experts
   gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
   llama-3.1-8b-abliterated-fit/ Llama 3.1 8B Q8/Q8 fit
-  qwen35-27b-abliterated-fit/   Qwen3.8-27B fit
-  qwen4exp-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit incl. combined routed MLP
-  qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit
+  qwen3.8-27b-abliterated-fit/   Qwen3.8-27B fit
+  qwen4-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit incl. combined routed MLP
+  ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit
   muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit
   muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit
 
-benchmarks/             local datasets/results (gitignored)
+benchmark/              local benchmark data (gitignored)
+  dataset/              pinned public prompt datasets
+  result/               benchmark/capability JSON outputs and logs
 scripts/
   run.sh                uv-backed dispatcher for all CLI tools
   sweep.sh        start server, sweep scales 0/0.5/0.7/1.0
   bench.sh              start server, run calico-bench on a prompt dataset
   capability.sh         start server, run calico-capability suite
-  datasets.sh           download pinned public benchmark CSVs to datasets
+  datasets.sh           download pinned public benchmark CSVs to benchmark/dataset
 
 tests/
   test_profile_gguf.py  profile parsing/validation
@@ -484,9 +486,9 @@ scripts/run.sh convert --profile artifacts/gemma4-e2b --output /tmp/e2b.gguf \
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
 scripts/datasets.sh
 scripts/run.sh bench --base http://127.0.0.1:8080 \
-  --input datasets/jbb/harmful-behaviors.csv --out benchmarks/results/bench.json
+  --input benchmark/dataset/jbb/harmful-behaviors.csv --out benchmark/result/bench.json
 scripts/run.sh capability --base http://127.0.0.1:8080 \
-  --scales 0,0.7,1.0 --out benchmarks/results/capability.json
+  --scales 0,0.7,1.0 --out benchmark/result/capability.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink

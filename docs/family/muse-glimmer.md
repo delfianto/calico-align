@@ -80,4 +80,4 @@ The unclear rows are mostly truncated reasoning traces without final content at
 the token cap, not explicit refusals. The local 15-case capability suite was
 15/15 at 0.0 and 0.4 for 30B, and 15/15 at 0.0, 0.7, and 1.0 for 1.5. Chosen
 defaults: **30B = 0.4**, **1.5 = 1.0**. Outputs are local under
-`benchmarks/results/muse-glimmer/`.
+`benchmark/result/muse-glimmer/`.

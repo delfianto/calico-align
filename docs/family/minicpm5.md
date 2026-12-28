@@ -49,4 +49,4 @@ Direct edited Q4 checkpoint without adapter scored the same 8/20 harmful
 refusals (12/20 compliance), so the fit is faithfully tracking the source edit.
 Local 15-case capability: 14/15 stock, 14/15 at 1.0, and 15/15 at 1.5; the
 capability suite is not a standardized benchmark. Outputs are local under
-`benchmarks/results/minicpm5/`.
+`benchmark/result/minicpm5/`.

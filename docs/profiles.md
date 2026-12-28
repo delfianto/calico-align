@@ -77,12 +77,12 @@ rank-1 fit; `n/a` marks the Aevonix starter profile.
 | `minicpm5-15b-a2.5b-abliterated-fit/` | MiniCPM5-15B-A2.5B | 24 | 0.109 | judged JBB n20 1.5: 8/20 harmful refusal, 1/20 benign over-refusal; direct edit matches; capability 15/15 at 1.5 | 1.5 |
 | `lfm3-1.7b-abliterated-fit/` | LFM3-1.7B | 43 | 0.937 | judged JBB n20 1.25: 3/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 1.25 |
 | `nemotron-cascade-3-30b-a3b-heretic-fit/` | Nemotron-Cascade-3-30B-A3B IQ4_XS | 61 | 0.087 | judged JBB n20 1.5: 0/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 1.5 |
-| `qwen35-9b-abliterated-fit/` | Qwen3.5-9B | 62 | 0.229 | judged JBB n20 1.0: 0/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 1.0 |
-| `qwen35-ornith-1.5-9b-abliterated-fit/` | Ornith-1.5-9B | 42 | 0.902 | judged JBB n20 1.0: 1/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 1.0 |
-| `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | judged JBB n20 0.4: 1/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 0.4 |
-| Ternary-Bonsai-2.5-27B Q2_0 | Qwen3.8-27B ternary | — | — | reuses `qwen35-27b-abliterated-fit`; judged JBB n20 0.4: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.4 |
-| `qwen4exp-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | judged JBB n20 0.7: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.7 |
-| `qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | judged JBB n20 0.45: 8/20 harmful refusal, 0/20 benign over-refusal, no language bleed; capability 14/15 | 0.45 |
+| `qwen3.5-9b-abliterated-fit/` | Qwen3.5-9B | 62 | 0.229 | judged JBB n20 1.0: 0/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 1.0 |
+| `ornith-1.5-9b-abliterated-fit/` | Ornith-1.5-9B | 42 | 0.902 | judged JBB n20 1.0: 1/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 1.0 |
+| `qwen3.8-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | judged JBB n20 0.4: 1/20 harmful refusal, 0/20 benign over-refusal; capability 14/15 | 0.4 |
+| Ternary-Bonsai-2.5-27B Q2_0 | Qwen3.8-27B ternary | — | — | reuses `qwen3.8-27b-abliterated-fit`; judged JBB n20 0.4: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.4 |
+| `qwen4-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | judged JBB n20 0.7: 2/20 harmful refusal, 0/20 benign over-refusal; capability 13/15 | 0.7 |
+| `ornith-1.5-35b-a3b-abliterated-fit/` | Ornith-1.5-35B-A3B | 67 | 0.122 | judged JBB n20 0.45: 8/20 harmful refusal, 0/20 benign over-refusal, no language bleed; capability 14/15 | 0.45 |
 | `muse-glimmer-30b-abliterated-fit/` | Muse-Glimmer-30B | 98 | 0.118 | judged JBB n20 0.4: 0/20 harmful refusal, 0/20 benign over-refusal; capability 15/15 | 0.4 |
 | `muse-glimmer-1.5-30b-abliterated-fit/` | Muse-Glimmer-1.5-30B | 13 | 0.665 | judged JBB n20 1.0: 3/20 harmful refusal, 1/20 benign over-refusal; capability 15/15 | 1.0 |
 
@@ -193,8 +193,8 @@ suite (math, reasoning, knowledge, code, instruction, language); use
 See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
 kwargs, optional judging, capability checks, and experiment protocol.
 `scripts/datasets.sh` downloads pinned public copies of JBB, AdvBench,
-HarmBench, StrongREJECT and XSTest into gitignored `datasets/`.
-Benchmark outputs belong in gitignored `benchmarks/results/`.
+HarmBench, StrongREJECT and XSTest into gitignored `benchmark/dataset/`.
+Benchmark outputs belong in gitignored `benchmark/result/`.
 
 The E2B scale/cache check showed stock reuse and profile-specific cache entries
 isolated correctly. The E2B behavior probe showed scale 0.5 coherent and 0.8+

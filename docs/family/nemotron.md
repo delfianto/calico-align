@@ -50,7 +50,7 @@ Judge = stock Qwen3.8-27B, first 20 harmful + 20 benign rows,
 Local capability: 9/15 stock, 11/15 at 1.0, 13/15 at 1.5 (remaining failures
 are two math items and strawberrry; the stock reasoning-off model already
 misses several math canaries). Scale 1.5 is the default. Outputs are local
-under `benchmarks/results/nemotron/`.
+under `benchmark/result/nemotron/`.
 
 ## Notes
 

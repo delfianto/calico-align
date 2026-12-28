@@ -2,12 +2,12 @@
 # Download pinned public evaluation datasets for calico-bench.
 #
 # Usage: scripts/datasets.sh [OUTPUT_DIR]
-# Default output: <repo>/datasets (gitignored)
+# Default output: <repo>/benchmark/dataset (gitignored)
 set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 project_root=$(cd "$script_dir/.." && pwd)
-out=${1:-"$project_root/datasets"}
+out=${1:-"$project_root/benchmark/dataset"}
 jbb_rev=886acc352a31533ffbcf4ef22c744658688086fc
 advbench_rev=098262edf85f807224e70ecd87b9d83716bf6b73
 harmbench_rev=8e1604d1171fe8a48d8febecd22f600e462bdcdd

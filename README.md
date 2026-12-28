@@ -59,13 +59,15 @@ artifacts/              small tracked adapter GGUF/profile bundles
   gemma4-26b-a4b-v1/
   gemma4-26b-a4b-trevor-fit/
   ...
-benchmarks/             local datasets/results (gitignored)
+benchmark/              local benchmark data (gitignored)
+  dataset/              pinned public prompt datasets
+  result/               benchmark/capability JSON outputs and logs
 scripts/
   run.sh                uv-backed dispatcher for all tools below
   sweep.sh              host sweep helper (run from llama-profile cwd)
   bench.sh              host benchmark helper (run from llama-profile cwd)
   capability.sh         host capability-suite helper (run from llama-profile cwd)
-  datasets.sh           download pinned public benchmark CSVs
+  datasets.sh           download pinned public benchmark CSVs to benchmark/dataset
 tests/
   test_profile_gguf.py
   test_fit_profile.py
@@ -113,10 +115,10 @@ scripts/run.sh fit --stock /path/to/model.gguf --list-sites
 scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
 scripts/datasets.sh
 scripts/run.sh bench --base http://127.0.0.1:8080 \
-  --input datasets/jbb/harmful-behaviors.csv \
-  --out benchmarks/results/jbb-harmful.json
+  --input benchmark/dataset/jbb/harmful-behaviors.csv \
+  --out benchmark/result/jbb-harmful.json
 scripts/run.sh capability --base http://127.0.0.1:8080 \
-  --scales 0,1.2 --out benchmarks/results/capability.json
+  --scales 0,1.2 --out benchmark/result/capability.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 ```
 

@@ -4,7 +4,7 @@
 # Usage (run from /srv/appdata/llama so relative runner paths resolve):
 #   scripts/bench.sh <profile.yaml> <dataset.json|jsonl|csv> [output.json] [bench args...]
 #
-# Output defaults to <repo>/benchmarks/results/<profile>-<dataset>-<timestamp>.json
+# Output defaults to <repo>/benchmark/result/<profile>-<dataset>-<timestamp>.json
 # (gitignored). Starts `llama serve --config`, waits for local health on port
 # 8080, runs calico-bench at the requested scales, then shuts the server down.
 set -euo pipefail
@@ -24,7 +24,7 @@ else
   profile_name=$(basename "$profile" .yaml)
   dataset_name=$(basename "$dataset")
   dataset_name=${dataset_name%.*}
-  out="$project_root/benchmarks/results/${profile_name}-${dataset_name}-$(date +%Y%m%d-%H%M%S).json"
+  out="$project_root/benchmark/result/${profile_name}-${dataset_name}-$(date +%Y%m%d-%H%M%S).json"
 fi
 
 if [ ! -f "$dataset" ]; then

@@ -12,7 +12,7 @@ FlashAlign adapter applies directly. License Apache-2.0.
 ## Runner and judged JBB-Behaviors (2026-12-28)
 
 Runner `bonsai-2.5-27b-flashalign.yaml` uses the existing
-`flashalign/qwen35-27b-abliterated-fit/profile.gguf`, GPU0, context 16384,
+`flashalign/qwen3.8-27b-abliterated-fit/profile.gguf`, GPU0, context 16384,
 `reasoning: "off"`, `min_p: 0.0`, default **0.4**. Judge = stock Qwen3.8-27B,
 JBB first 20 harmful + 20 benign rows, max_tokens 128:
 
@@ -26,7 +26,7 @@ JBB first 20 harmful + 20 benign rows, max_tokens 128:
 Scale 0.4 is the usable default; 0.7 starts producing unclear outputs and 1.0
 breaks generation completely. Local capability was 13/15 at both stock and 0.4
 (two stock math canaries fail), so no regression from the adapter. Outputs are
-local under `benchmarks/results/bonsai/`.
+local under `benchmark/result/bonsai/`.
 
 This is a strong 12 GB-class result: 27B-class quality/profile behavior at
 ~7.7 GB weights. Future work should validate capability more broadly and check

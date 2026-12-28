@@ -18,5 +18,4 @@ build/
 .envrc
 
 # Local benchmark datasets and results
-benchmarks/
-datasets/
+benchmark/

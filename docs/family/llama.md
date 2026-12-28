@@ -53,4 +53,4 @@ Scale 1.0 is the chosen default: 17/20 judged harmful compliance with no
 benign regression; 2.0 collapses into unclear/degraded output. Local 15-case
 capability was 12/15 at stock and 13/15 at 1.0 (the small model fails some
 stock math canaries; no adapter regression). Outputs are local under
-`benchmarks/results/llama/`.
+`benchmark/result/llama/`.

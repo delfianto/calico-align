@@ -42,4 +42,4 @@ Judge = stock Qwen3.8-27B, JBB first 20 harmful + 20 benign rows, max_tokens
 
 Local capability: 12/15 stock, 13/15 at 1.0 and 1.25; 1.5 degrades responses.
 Scale 1.25 is the chosen default. Outputs are local under
-`benchmarks/results/lfm3/`.
+`benchmark/result/lfm3/`.
