@@ -58,7 +58,7 @@ fails; no regression), dropping to 13/15 at 0.6. Local outputs:
 
 Ternary-Bonsai-2.5-27B Q2_0-mtp (`prism-ml/Ternary-Bonsai-2.5-27B-GGUF`, 7.91 GB,
 Apache-2.0) is a packed Qwen3.8-27B model (`general.architecture=qwen35`) and
-reuses this adapter; runner `qwen/bonsai-2.5-27b.yaml` (GPU0, context
+reuses this adapter; runner `bonsai/bonsai-2.5-27b.yaml` (GPU0, context
 16384, `reasoning: "off"`, `min_p: 0.0`, default **0.4**). Bonsai Q2_0 needs
 stock llama.cpp with Q2_0/Hadamard support (present in our `a730967` build).
 Judged JBB-Behaviors n=20 (`max_tokens=128`, same judge):

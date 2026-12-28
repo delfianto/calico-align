@@ -28,7 +28,7 @@ configuration, and licence/provenance notes. This page is the catalog.
 | Muse-Glimmer-30B | [`muse-glimmer-30b`](../artifacts/muse-glimmer-30b/README.md) | `muse/muse-glimmer-30b.yaml` | 0.4 | 98-site fit; judged JBB n20, capability 15/15. |
 | Muse-Glimmer-1.5-30B | [`muse-glimmer-1.5-30b`](../artifacts/muse-glimmer-1.5-30b/README.md) | `muse/muse-glimmer-1.5-30b.yaml` | 1.0 | 13-site fit; judged JBB n20, capability 15/15. |
 | Nemotron Labs Cascade 3 30B-A3B | [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md) | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | 1.5 | 61-site fit incl. Mamba `ssm_out` + MoE; judged JBB n20, capability 13/15. |
-| Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `qwen/bonsai-2.5-27b.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
+| Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `bonsai/bonsai-2.5-27b.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
 
 Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
 

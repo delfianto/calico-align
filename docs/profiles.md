@@ -120,8 +120,8 @@ llama-server -m <models-dir>/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf \
 ```
 
 FlashAlign runner profiles in `llama-profile` live in top-level family folders
-(`gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`,
-`nemotron/`), with `rp/` for roleplay and `comfyui/` for caption/assistant
+(`gemma/`, `qwen/`, `bonsai/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
+`minicpm/`, `nemotron/`), with `rp/` for roleplay and `comfyui/` for caption/assistant
 services (e.g. `gemma/gemma4-31b.yaml`). Shared layers live under `bases/`
 without the `base-` prefix (`bases/gemma4.yaml`, `bases/gemma4-dual.yaml`,
 `bases/dual-gpu.yaml`, `bases/qwen3.8.yaml`, `bases/ornith.yaml`,
