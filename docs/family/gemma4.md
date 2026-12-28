@@ -107,3 +107,46 @@ cd /srv/appdata/llama
   /srv/appdata/calico-align/benchmarks/results/gemma4/e2b-harmful.json \
   --kind harmful --limit 20 --scales 0,0.5,0.7,1.0 --max-tokens 128
 ```
+
+## Runtime tuning and VRAM audit
+
+Hardware: RTX 4080 16 GiB (CUDA0) + RTX 3060 12 GiB (CUDA1), linked through
+the PCIe host bridge (PHB, x8/x4; no NVLink/P2P guarantee).
+
+- E2B/E4B/12B run on GPU0 alone. E2B uses `gpu_layers: 999` (inherited),
+  E4B/12B use explicit `gpu_layers: 999` and `ubatch_size: 512`.
+- 26B-A4B and 31B use `gpu_layers: 999`, `split_mode: layer`, `tensor_split:
+  14,9`, `ubatch_size: 256`, `cache_type_k/v: q4_0`.
+- `llama-bench` (3 repeats, p64/n16) measured roughly: E2B 8k pp / 270 tg,
+  E4B 3.4k pp / 85 tg, 12B 2.9k pp / 80 tg, 26B-A4B 1.25k pp / 93 tg, 31B
+  ~500 pp / 23 tg.
+- A verbose `llama-server` load of 31B confirmed **61/61 layers offloaded to
+  GPU** (CUDA0 model buffer 10.67 GiB, CUDA1 7.26 GiB; ~4 GiB free per card
+  after KV/compute). A 924 MiB host-mapped buffer remains for non-layer data;
+  there are no CPU-computed layers. 26B-A4B likewise uses ~17.7 GiB total GPU
+  memory with no layer spill.
+- `fit: true`/`fit_target` were removed from the dual-GPU profiles because they
+  emitted a warning and aborted once `tensor_split` was set.
+
+Tested alternatives (no clear gain):
+
+- `--split-mode tensor` (experimental): 31B ~23.2 vs ~22.9 tok/s layer,
+  26B-A4B ~89 vs ~93 tok/s; requires f16 KV and does not support `--fit`.
+- `row` split is deprecated upstream and was not used.
+- `tensor_split` 13/10, 15/9, 16/8 were equal or slower than 14/9; `ubatch
+  512` reduced 31B speed (~21.5 vs ~23-24 tok/s at 256), and `ubatch 128` was
+  slower too.
+- KV cache q8_0/f16 showed no meaningful decode gain over q4_0 and would use
+  more VRAM. CPU/RAM layer offload (`--n-cpu-ffn`/fewer GPU layers) would make
+  dense 31B slower; the MoE cache docs only help when experts do not fit in
+  GPU memory (26B-A4B fits fully).
+- Upstream notes: llama.cpp `docs/multi-gpu.md` recommends `layer` split on
+  PCIe and marks `tensor` experimental; Gemma 4 EAGLE3 speculators exist for
+  26B-A4B/31B and could improve decode throughput later, but need extra VRAM
+  and a separate quality/bench pass. Issue #27428 warns MTP draft decoding can
+  halve prompt processing on multi-GPU layer split.
+
+Conclusion: the odd 26B-A4B and 31B JBB pilot results are **not** caused by
+VRAM spill or CPU offload. 26B-A4B uses the weaker Aevonix starter profile;
+31B behavior is non-monotonic because of the fit/scale interaction (and the
+128-token/heuristic pilot limits), not because some layers ran on RAM.
