@@ -42,7 +42,11 @@ supported model:
   (MTP-preserved target variant), Qwen4-35B-A3B (embedded), Ornith-1.5-9B
   (MTP-preserved target variant), Ornith-1.5-35B-A3B (embedded), and
   Ternary-Bonsai-2.5-27B Q2_0 (MTP-preserved target variant).
-- **DFlash2 (`draft-dflash2`)**: LFM3-1.7B and Muse-Glimmer-1.5-30B.
+- **DFlash2 (`draft-dflash2`)**: LFM3-1.7B, Muse-Glimmer-1.5-30B, and
+  TheDrummer Amuse-Glummer 30B.
+- Gemma 4 roleplay finetunes and ComfyUI captioner/assistant services also use
+  the matching Gemma 4 MTP heads; the stock-adapter RP profiles and captioner
+  paths enable MTP per profile.
 - **No native speculative head configured**: Muse-Glimmer-30B v1.0, Llama 3.1
   8B, MiniCPM5-15B-A2.5B, and Nemotron-Cascade-3-30B-A3B (no GGUF MTP/DFlash
   head available; an upstream Nemotron MTP variant is MLX-only).
