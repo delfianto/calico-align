@@ -73,3 +73,28 @@ same dual-GPU setup keeps 26B-A4B fully on GPU.
 Both stock and edited GGUF sources declare Apache-2.0; the `LICENSE` in this
 directory retains the profile's Apache-2.0 declaration. Attribution: Google
 Gemma 4, Unsloth, TrevorJS.
+
+## Speculative decoding
+
+Assistant head `unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf` (462 MB, `gemma4-assistant`, out dim 2816); `draft-mtp`.
+
+```yaml
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 84.8 | 117.2 | 1.38× | 123 / 131 |
+| `sky_blue_physics` | 82.3 | 109.5 | 1.33× | 176 / 206 |
+
+Local results: `benchmark/result/gemma4/speculative-gemma4-26b-a4b.json` + `.serve.log`.

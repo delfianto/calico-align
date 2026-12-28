@@ -58,3 +58,7 @@ context 16384, `ubatch_size: 256`, `--chat-template-kwargs
 
 Apache-2.0 on both stock and edited sources. Attribution: Meta Superintelligence
 Laboratory (Muse Glimmer), mradermacher, cvgro, Unsloth.
+
+## Speculative decoding
+
+No native MTP or DFlash draft head is configured for Muse-Glimmer-30B v1.0.

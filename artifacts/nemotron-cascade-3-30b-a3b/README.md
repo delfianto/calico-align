@@ -65,3 +65,7 @@ default **1.5**; chat template supports `enable_thinking`.
 
 Upstream card lists `license: other` (OpenMDW-1.1 family); check derivative
 terms. Attribution: NVIDIA, mradermacher, synthetic0x.
+
+## Speculative decoding
+
+No GGUF-format native MTP/DFlash draft head is configured for Nemotron-Cascade-3-30B-A3B (upstream MTP variants seen are MLX/safetensors, not llama.cpp GGUF).

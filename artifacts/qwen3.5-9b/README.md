@@ -51,3 +51,25 @@ Default **1.0**. Local outputs: `benchmark/result/qwen35/`.
 
 Apache-2.0 on both stock and edited sources (Qwen / Alibaba, mradermacher,
 Huihui). A local `LICENSE` file is included with the artifact.
+
+## Speculative decoding
+
+Runner target is the MTP-preserved Q4_K_M file `unsloth/Qwen3.5-9B-MTP-Q4_K_M.gguf` (33 blocks, `nextn_predict_layers=1`, `blk.32.nextn.*`); embedded `draft-mtp`. The same adapter is loaded.
+
+```yaml
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 108.8 | 187.4 | 1.72× | 161 / 187 |
+| `sky_blue_physics` | 109.4 | 178.9 | 1.64× | 231 / 304 |
+
+Local results: `benchmark/result/qwen35/speculative-qwen3.5-9b.json` + `.serve.log`.

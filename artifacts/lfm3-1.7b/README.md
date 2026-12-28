@@ -55,3 +55,26 @@ responses. Default **1.25**. Local outputs: `benchmark/result/lfm3/`.
 
 LFM Open License v1.0 base; check derivative card terms for the Vortecks edit.
 Attribution: LiquidAI, Vortecks.
+
+## Speculative decoding
+
+DFlash2 draft head `fyrby/LFM3-1.7B-MTP-head-dflash2-Q4_0.gguf` (0.23 GB, `dflash` architecture) with `draft-dflash2`. Test prompts used a test-only `reasoning: "off"` engine override so the final answer fit inside the token cap; the repository runner keeps its existing sampling settings.
+
+```yaml
+speculative:
+  type: draft-dflash2
+  model: fyrby/LFM3-1.7B-MTP-head-dflash2-Q4_0.gguf
+  draft_max: 7
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 268.2 | 504.4 | 1.88× | 184 / 493 draft tokens |
+| `sky_blue_physics` | 269.7 | 433.5 | 1.61× | 250 / 924 draft tokens |
+
+Local results: `benchmark/result/lfm3/speculative-lfm3-1.7b.json` + `.serve.log`.

@@ -70,3 +70,25 @@ layers' MoE experts in RAM while dense paths avoid spilling.
 
 Apache-2.0 on both stock and edited sources. Attribution: Qwen / Alibaba,
 Unsloth, SC117.
+
+## Speculative decoding
+
+Embedded MTP layer preserved in the target GGUF (`qwen4exp.nextn_predict_layers=1`, `blk.40.nextn.*`); `draft-mtp` with no external draft file.
+
+```yaml
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 36.8 | 59.9 | 1.63× | 160 / 189 |
+| `sky_blue_physics` | 32.9 | 50.2 | 1.53× | 224 / 317 |
+
+Local results: `benchmark/result/qwen4exp/speculative-qwen4-35b-a3b.json` + `.serve.log`.

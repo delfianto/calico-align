@@ -66,6 +66,36 @@ notes; `gpt-oss` and `nanbeige` are allow-listed but their available edited
 checkpoints need input-side/norm-preserving handling (see
 [candidates.md](candidates.md)).
 
+## Speculative decoding
+
+Runner YAML accepts a `speculative:` block that maps to llama.cpp's
+`--spec-type`, optional `--model-draft`, `--spec-draft-n-max`, `--spec-draft-p-min`,
+and draft KV types:
+
+```yaml
+speculative:
+  type: draft-mtp              # or draft-dflash2 for DFlash2 heads
+  model: org/mtp-head.gguf     # omit for MTP embedded in the target GGUF
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+```
+
+Gemma 4 uses separate `gemma4-assistant` heads under `org/mtp-*.gguf`; Qwen,
+Qwen4, Ornith, Qwen3.5/Ornith-9B MTP-preserved variants, and Ternary-Bonsai
+Q2_0-MTP use an MTP layer inside the target GGUF (no `model:` needed). LFM3-1.7B
+and Muse-Glimmer-1.5-30B use separate `dflash` architecture draft models with
+`draft-dflash2`. FlashAlign adapters apply to the target model; draft model
+parameters are excluded from projection matching.
+
+Speculative decoding changes only the draft/verify path, not the target
+adapter weights. Test prompts, timings, acceptance counts, and raw server logs
+for all enabled models live under `benchmark/result/<family>/speculative-*`
+(gitignored); each artifact README documents the config and results. The
+draft model files are external runtime assets under the models directory, not
+tracked in this repository.
+
 ## Convert and load a profile
 
 Convert from a standard profile directory; the converter deliberately refuses

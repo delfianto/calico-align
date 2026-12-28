@@ -62,3 +62,7 @@ Default **1.5**. Local outputs: `benchmark/result/minicpm5/`.
 
 Apache-2.0 on stock and edited sources (OpenBMB, mradermacher, master-is-six).
 A local `LICENSE` file is included.
+
+## Speculative decoding
+
+No native MTP or DFlash draft head is configured for MiniCPM5-15B-A2.5B.

@@ -33,6 +33,26 @@ Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
 directory per target model. The synthetic runtime fixture is nested at
 `artifacts/gemma4-e2b/synthetic/` and is not a refusal-removal profile.
 
+## Speculative decoding
+
+Native draft heads are configured on runner profiles for every locally
+supported model:
+
+- **MTP (`draft-mtp`)**: Gemma 4 E2B/E4B/12B/26B-A4B/31B (separate
+  `gemma4-assistant` heads), Qwen3.8-27B (embedded MTP), Qwen3.5-9B
+  (MTP-preserved target variant), Qwen4-35B-A3B (embedded), Ornith-1.5-9B
+  (MTP-preserved target variant), Ornith-1.5-35B-A3B (embedded), and
+  Ternary-Bonsai-2.5-27B Q2_0 (MTP-preserved target variant).
+- **DFlash2 (`draft-dflash2`)**: LFM3-1.7B and Muse-Glimmer-1.5-30B.
+- **No native speculative head configured**: Muse-Glimmer-30B v1.0, Llama 3.1
+  8B, MiniCPM5-15B-A2.5B, and Nemotron-Cascade-3-30B-A3B (no GGUF MTP/DFlash
+  head available; an upstream Nemotron MTP variant is MLX-only).
+
+Each artifact README records the exact `speculative:` block, draft-head/model
+files, and coding/sky-blue test results. Raw prompt outputs, timings, and
+server logs are stored locally under `benchmark/result/<family>/speculative-*`
+with per-family `speculative-summary.json` (gitignored).
+
 ### Unshipped and candidate models
 
 Research notes, blocked models, in-progress downloads, and future candidates

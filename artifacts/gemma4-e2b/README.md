@@ -64,3 +64,28 @@ context 16384, q8_0 KV, `reasoning: "off"`. Synthetic smoke runner:
 Stock Unsloth Gemma 4 GGUF is Apache-2.0 (Google Gemma 4 terms); the WWTCyberLab
 edited card declares `gemma`. The original Google/Unsloth declarations do not
 erase the derivative's separate declaration.
+
+## Speculative decoding
+
+Assistant head `unsloth/mtp-gemma-4-E2B-it-Q8_0.gguf` (98 MB, `gemma4-assistant`, out dim 1536); `draft-mtp`.
+
+```yaml
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-E2B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 219.3 | 297.2 | 1.36× | 117 / 138 |
+| `sky_blue_physics` | 218.3 | 269.6 | 1.24× | 149 / 233 |
+
+Local results: `benchmark/result/gemma4/speculative-gemma4-e2b.json` + `.serve.log`.

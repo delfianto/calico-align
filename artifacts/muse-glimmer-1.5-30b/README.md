@@ -64,3 +64,26 @@ context 16384, `ubatch_size: 256`, `--chat-template-kwargs
 
 Apache-2.0 on both stock and edited sources. Attribution: Meta Superintelligence
 Laboratory (Muse Glimmer), Unsloth, Kujirachan.
+
+## Speculative decoding
+
+DFlash2 draft head `fermenteddairy/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf` (1.88 GB, `dflash` architecture) with `draft-dflash2`; existing `reasoning_effort=low` template argument retained. Spec test used max_tokens 512/768 to let the reasoning trace finish and produce final content.
+
+```yaml
+speculative:
+  type: draft-dflash2
+  model: fermenteddairy/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+  draft_max: 7
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 29.1 | 106.2 | 3.65× | 135 / 217 block drafts |
+| `sky_blue_physics` | 29.6 | 52.6 | 1.77× | 435 / 1946 block drafts |
+
+Local results: `benchmark/result/muse-glimmer/speculative-muse-glimmer-1.5-30b.json` + `.serve.log`.

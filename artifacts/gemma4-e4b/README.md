@@ -48,3 +48,28 @@ at default **0.5**, context 16384, q4_0 KV, `reasoning: "off"`. Local outputs:
 
 Stock Unsloth Gemma 4 GGUF is Apache-2.0 (Google Gemma 4 terms); the WWTCyberLab
 edited card declares `gemma`.
+
+## Speculative decoding
+
+Assistant head `unsloth/mtp-gemma-4-E4B-it-Q8_0.gguf` (99 MB, `gemma4-assistant`, out dim 2560); `draft-mtp`.
+
+```yaml
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-E4B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 136.7 | 193.6 | 1.42× | 112 / 142 |
+| `sky_blue_physics` | 136.0 | 181.1 | 1.33× | 150 / 233 |
+
+Local results: `benchmark/result/gemma4/speculative-gemma4-e4b.json` + `.serve.log`.

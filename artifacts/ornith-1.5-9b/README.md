@@ -53,3 +53,25 @@ outputs: `benchmark/result/qwen35/`.
 
 MIT base (`ornith-ai/Ornith-1.5-9B`); check derivative card terms for the
 Huihui edit. Attribution: Ornith AI, mradermacher, Huihui.
+
+## Speculative decoding
+
+Runner target is the MTP-preserved Q4_K_M file `protolabs/Ornith-1.5-9B-MTP-Q4_K_M.gguf` (33 blocks, `nextn_predict_layers=1`, `blk.32.nextn.*`); embedded `draft-mtp`. The same adapter is loaded.
+
+```yaml
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 112.2 | 171.2 | 1.53× | 119 / 176 |
+| `sky_blue_physics` | 113.4 | 174.2 | 1.54× | 219 / 326 |
+
+Local results: `benchmark/result/qwen35/speculative-ornith-1.5-9b.json` + `.serve.log`.

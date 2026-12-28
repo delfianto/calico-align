@@ -70,3 +70,28 @@ best.
 
 Both stock and edited GGUF sources declare Apache-2.0 with the Gemma 4 licence
 link. Attribution: Google Gemma 4, Unsloth, Wangzhang.
+
+## Speculative decoding
+
+Assistant head `unsloth/mtp-gemma-4-31B-it-Q8_0.gguf` (515 MB, `gemma4-assistant`, out dim 5376); `draft-mtp`.
+
+```yaml
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-31B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 23.2 | 39.0 | 1.69× | 122 / 132 |
+| `sky_blue_physics` | 23.1 | 37.2 | 1.61× | 170 / 212 |
+
+Local results: `benchmark/result/gemma4/speculative-gemma4-31b.json` + `.serve.log`.

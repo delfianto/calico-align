@@ -66,3 +66,7 @@ Local outputs: `benchmark/result/llama/`.
 
 Llama 3.1 Community Licence on both stock and edited sources. Attribution:
 Meta, bartowski, RichardErkhov / huihui-ai.
+
+## Speculative decoding
+
+No native MTP or DFlash draft head is configured for Llama 3.1 8B.

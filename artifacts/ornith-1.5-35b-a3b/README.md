@@ -59,3 +59,27 @@ context 16384, `ubatch_size: 256`, q4_0 KV, `reasoning: "off"`, default
 ## License and attribution
 
 MIT on both stock and edited sources (Ornith AI, PocketAIHub).
+
+## Speculative decoding
+
+Embedded MTP layer preserved in the target GGUF (`qwen35moe.nextn_predict_layers=1`, `blk.40.nextn.*`); `draft-mtp` with no external draft file.
+
+```yaml
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+```
+
+Measured with the two prompts stored in the local benchmark result
+directory (temperature 0, top_k 1, seed 7; the same model/adapter with
+and without speculation):
+
+| Prompt | Baseline tok/s | Speculative tok/s | Speedup | Draft blocks / accepted |
+| --- | ---: | ---: | ---: | ---: |
+| `coding_sum_squares` | 129.7 | 155.9 | 1.20× | 158 / 194 |
+| `sky_blue_physics` | 128.7 | 127.5 | 0.99× | 225 / 314 |
+
+Coding benefits modestly; long physics generation was neutral on this fast
+model (acceptance 71.7% with draft overhead). Local results:
+`benchmark/result/qwen35moe/speculative-ornith-1.5-35b-a3b.json` + `.serve.log`.
