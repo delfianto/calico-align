@@ -10,11 +10,9 @@ Related docs: [index](README.md) · [model families](family/README.md) ·
 The patch lives in
 [`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build)
 ([`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)).
-Package revision `1798349421.a730967-3` adds the Gemma 4 routed-expert hook
-(package files are built under `/srv/build/llama-cpp-build/arch/pkg`; install
-with `sudo pacman -U /srv/build/llama-cpp-build/arch/pkg/*.pkg.tar.zst`;
-`llama-server --version` is `1.2.0-dev (build 1, commit a730967)`). Adapter
-bundles are tracked under
+Installed packages are at `1798349421.a730967-3`, which adds the Gemma 4
+routed-expert hook; `llama-server --version` is `1.2.0-dev (build 1, commit
+a730967)`. Adapter bundles are tracked under
 `artifacts/`; base GGUFs stay under `/srv/models`; runner YAML files live in the
 MIT sibling repository
 [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile).

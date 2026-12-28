@@ -16,10 +16,9 @@ Aevonix FlashAlign for local `llama.cpp` profiles.
 
 ## Current state (2026-12-28)
 
-- Engine package revision `1798349421.a730967-3` adds the Gemma 4 routed-expert
-  hook to the local FlashAlign patch (package built under
-  `/srv/build/llama-cpp-build/arch/pkg`; `llama-server 1.2.0-dev`, commit
-  `a730967`).
+- Installed engine: `llama.cpp-git 1798349421.a730967-3`, including the Gemma 4
+  routed-expert hook in the local FlashAlign patch (`llama-server 1.2.0-dev`,
+  commit `a730967`).
 - Supported GGUF architectures: `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
   `qwen35moe`, `qwen4exp`; Gemma 4 MoE now also supports combined
   routed-expert `ffn_down_exps`.

@@ -452,8 +452,9 @@ Example commit messages:
   31B remains at 1.0; E2B/E4B/12B remain at 0.5. The earlier 31B
   non-monotonic result was a heuristic false-positive artifact; see
   `docs/family/gemma4.md`.
-- The local llama.cpp patch revision -3 adds the Gemma 4 routed-expert hook;
-  packages were built under `/srv/build/llama-cpp-build/arch/pkg`. Other new
+- Installed llama.cpp packages are at revision -3 with the Gemma 4
+  routed-expert hook (`/srv/build/llama-cpp-build/arch/pkg` keeps the package
+  files). Other new
   non-Gemma artifacts still have only quick four-prompt gauges, not
   judged/capability benchmarks; 0.7-1.0 breaks Qwen3.8/Ornith/Muse30 in those
   probes. No new default runner scale is set for them.
