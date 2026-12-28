@@ -92,8 +92,10 @@ justifies it.
 
 ## MoE notes
 
-- For Gemma 4 26B-A4B, the local fitter sees only shared `ffn_down`; use the
-  Aevonix starter or extend for expert tensors.
+- Gemma 4 26B-A4B now supports combined routed-expert `ffn_down_exps` in the
+  local patch/converter/fitter; the 90-site Trevor fit covers attention, shared
+  `ffn_down`, and routed experts across all 30 layers (captured mean 0.911).
+  The older Aevonix starter remains a 50-site reference profile.
 - For `qwen35moe` / `qwen4exp`, routed 3D `ffn_down_exps` is stacked into one
   shared output direction per layer (`combined_mlp_out`) applied to combined
   routed-MLP output by the llama.cpp patch. It is not one basis per expert.
@@ -115,6 +117,7 @@ justifies it.
 - [WWTCyberLab Gemma 4 E2B abliterated](https://huggingface.co/WWTCyberLab/gemma-4-E2B-it-abliterated)
 - [WWTCyberLab Gemma 4 E4B abliterated](https://huggingface.co/WWTCyberLab/gemma-4-E4B-it-abliterated)
 - [Huihui Gemma 4 12B abliterated](https://huggingface.co/huihui-ai/Huihui-gemma-4-12B-it-abliterated)
+- [TrevorJS Gemma 4 26B-A4B uncensored](https://huggingface.co/TrevorJS/gemma-4-26B-A4B-it-uncensored)
 - [Wangzhang Gemma 4 31B abliterated](https://huggingface.co/wangzhang/gemma-4-31B-it-abliterated)
 - [OrcaRouter Qwen3.8-27B Uncensored](https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored)
 - [Ji1an Qwen3.8-27B abliterated UD GGUF](https://huggingface.co/Ji1an/Qwen3.8-27B-abliterated-UD-GGUF)

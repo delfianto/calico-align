@@ -29,6 +29,7 @@ profile.
 | Directory | Stock / base | Edited target | Declared terms |
 | --- | --- | --- | --- |
 | `artifacts/gemma4-26b-a4b-v1/` | RedHatAI Gemma 4 26B-A4B FP8; base `google/gemma-4-26B-A4B-it` | OrcaRouter Gemma 4 26B-A4B Uncensored FP8 | Profile Apache-2.0; edited card declares `gemma` |
+| `artifacts/gemma4-26b-a4b-trevor-fit/` | `unsloth/gemma-4-26B-A4B-it-GGUF` Q8_0 | `TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF` Q8_0 (EGA abliteration) | Apache-2.0 on both sides |
 | `artifacts/gemma4-e2b/` | `unsloth/gemma-4-E2B-it-GGUF` | WWTCyberLab Gemma 4 E2B abliterated | Base/stock Apache-2.0; edited card declares `gemma` |
 | `artifacts/gemma4-e2b-synthetic/` | Rank-1 unit-direction fixture | none | Local test data |
 | `artifacts/gemma4-e4b-abliterated-fit/` | `unsloth/gemma-4-E4B-it-GGUF` | WWTCyberLab Gemma 4 E4B abliterated, quantized by mradermacher | Base/stock Apache-2.0; edited card declares `gemma` |
@@ -48,11 +49,18 @@ cards declare Apache-2.0 with the Gemma 4 licence link.
 
 Attribution: Google Gemma 4, Qwen / Alibaba, Meta Llama, Ornith AI, Meta
 Superintelligence Lab (Muse Glimmer), Unsloth, WWTCyberLab, Huihui, Wangzhang,
-OrcaRouter, RedHatAI, Ji1an, SC117, PocketAI Hub, mradermacher, cvgro,
-RichardErkhov, Kujirachan, and Aevonix (FlashAlign runtime and the 26B starter
-profile).
+OrcaRouter, RedHatAI, TrevorJS, Ji1an, SC117, PocketAI Hub, mradermacher,
+cvgro, RichardErkhov, Kujirachan, and Aevonix (FlashAlign runtime and the 26B
+starter profile).
 
-Source pins for the new non-Gemma artifacts:
+Source pins for the new artifacts:
+
+- `gemma4-26b-a4b-trevor-fit`: stock `unsloth/gemma-4-26B-A4B-it-GGUF`
+  revision `c099eb48e663fd284577b04978a94ffccb261841`; edited
+  `TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF` revision
+  `cedaddbd62e0f3a8a48886645f7d7c9c4df0a39a` (both Q8_0, matching 658-tensor
+  layout).
+- Non-Gemma artifacts:
 
 - `llama-3.1-8b-abliterated-fit`: stock bartowski revision
   `bf5b95e96dac0462e2a09145ec66cae9a3f12067`; edited RichardErkhov revision

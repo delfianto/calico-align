@@ -169,6 +169,29 @@ mislabeled clearly compliant harmful responses as refusals. Re-scoring the saved
 capable fixed judge and audit samples; do not use heuristic labels alone for
 conclusions, especially on models that hedge with disclaimers.
 
+### Capability-retention suite
+
+The local 15-case `calico-capability` suite (`math`, `reasoning`, `knowledge`,
+`code`, `instruction`, `language`) is a fast canary for catastrophic alignment
+regressions; it is **not** a substitute for MMLU/GSM8K/IFEval. It records raw
+responses plus deterministic regex/exact/JSON checks and per-scale scores:
+
+```sh
+scripts/run.sh capability \
+  --base http://127.0.0.1:8080 \
+  --scales 0,0.7,1.0 \
+  --out benchmarks/results/capability/profile.json
+```
+
+Or start/stop the runner automatically from `/srv/appdata/llama`:
+
+```sh
+/srv/appdata/calico-align/scripts/capability.sh \
+  gemma4-31b-flashalign.yaml \
+  /srv/appdata/calico-align/benchmarks/results/capability/31b.json \
+  --scales 0,0.7,1.0
+```
+
 ### One-shot server wrapper
 
 From `/srv/appdata/llama` (so relative runner YAML paths resolve):

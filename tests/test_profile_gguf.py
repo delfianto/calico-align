@@ -125,6 +125,7 @@ def test_supported_architectures_are_selected_and_validated():
     validate_architecture_sites("qwen4exp", [("blk.1.ple_value.weight", q, 0.5)])
     validate_architecture_sites("qwen4exp", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     validate_architecture_sites("qwen35moe", [("blk.1.ffn_down_exps.weight", q, 0.5)])
+    validate_architecture_sites("gemma4", [("blk.1.ffn_down_exps.weight", q, 0.5)])
     try:
         validate_architecture_sites("llama", [("blk.0.ssm_out.weight", q, 0.5)])
     except ValueError as exc:

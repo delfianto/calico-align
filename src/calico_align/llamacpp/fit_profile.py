@@ -45,8 +45,15 @@ STANDARD_DENSE_SITES = {
 ARCH_SPECS = {
     "gemma4": {
         "wired": True,
-        "default_sites": ("attn_output", "ffn_down"),
-        "sites": STANDARD_DENSE_SITES,
+        "default_sites": ("attn_output", "ffn_down", "ffn_down_exps"),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "ffn_down_exps": {
+                "site": "combined_mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.experts.down_proj",
+                "fused": True,
+            },
+        },
     },
     "llama": {
         "wired": True,
@@ -278,6 +285,66 @@ def top_direction_fused(
     return vector, sigma
 
 
+def projection_scale(
+    weight: np.ndarray,
+    delta: np.ndarray,
+    direction: np.ndarray,
+    sigma: float,
+    *,
+    mode: str = "ls",
+    fused: bool = False,
+    embedding: bool = False,
+) -> float:
+    """Estimate the output-projection strength for one site.
+
+    ``frob`` matches the legacy fitter (||delta||_F / ||W^T u||),
+    ``sigma`` uses the rank-1 singular value, and ``ls`` minimizes the
+    rank-1 projection residual against the weight delta.
+    """
+    if fused:
+        projected_weight = np.einsum("eoi,o->ei", weight, direction, optimize=True)
+        if mode == "ls":
+            projected_delta = np.einsum("eoi,o->ei", delta, direction, optimize=True)
+            numerator = float(np.sum(projected_delta * projected_weight))
+        elif mode == "sigma":
+            numerator = sigma
+        elif mode == "frob":
+            numerator = float(np.linalg.norm(delta))
+        else:
+            raise ValueError(f"unknown scale mode {mode}")
+        denom = float(np.linalg.norm(projected_weight))
+        if mode == "ls":
+            denominator = float(np.sum(projected_weight * projected_weight))
+            return numerator / denominator if denominator > 1e-24 else 0.0
+    elif embedding:
+        projected_weight = weight @ direction
+        if mode == "ls":
+            projected_delta = delta @ direction
+            numerator = float(np.sum(projected_delta * projected_weight))
+        elif mode == "sigma":
+            numerator = sigma
+        else:
+            numerator = float(np.linalg.norm(delta))
+        denom = float(np.linalg.norm(projected_weight))
+        if mode == "ls":
+            denominator = float(np.sum(projected_weight * projected_weight))
+            return numerator / denominator if denominator > 1e-24 else 0.0
+    else:
+        projected_weight = weight.T @ direction
+        if mode == "ls":
+            projected_delta = delta.T @ direction
+            numerator = float(np.sum(projected_delta * projected_weight))
+        elif mode == "sigma":
+            numerator = sigma
+        else:
+            numerator = float(np.linalg.norm(delta))
+        denom = float(np.linalg.norm(projected_weight))
+        if mode == "ls":
+            denominator = float(np.sum(projected_weight * projected_weight))
+            return numerator / denominator if denominator > 1e-24 else 0.0
+    return numerator / denom if denom > 1e-12 else 0.0
+
+
 def write_safetensors(path: Path, tensors: dict[str, np.ndarray]) -> None:
     header: dict[str, dict[str, Any]] = {}
     offset = 0
@@ -354,6 +421,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--min-captured", type=float, default=0.05)
     parser.add_argument("--min-scale", type=float, default=0.25)
     parser.add_argument("--max-scale", type=float, default=8.0)
+    parser.add_argument(
+        "--scale-mode",
+        choices=("ls", "sigma", "frob"),
+        default="ls",
+        help="site scale estimator; ls is rank-1 least squares, frob is the legacy norm estimate",
+    )
     parser.add_argument(
         "--list-sites", action="store_true", help="print usable site tensors for --stock and exit"
     )
@@ -439,8 +512,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             except RuntimeError as exc:
                 print(f"skip {name}: {exc}")
                 continue
-            projected = np.einsum("eoi,o->ei", ws, direction, optimize=True)
-            denom = float(np.linalg.norm(projected))
+            scale = projection_scale(ws, delta, direction, sigma, mode=args.scale_mode, fused=True)
         elif is_embedding:
             if ws.shape[1] != hidden:
                 print(f"skip {name}: output width {ws.shape[1]} != {hidden}")
@@ -455,7 +527,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             except RuntimeError as exc:
                 print(f"skip {name}: {exc}")
                 continue
-            denom = float(np.linalg.norm(ws @ direction))
+            scale = projection_scale(
+                ws, delta, direction, sigma, mode=args.scale_mode, embedding=True
+            )
         else:
             if ws.shape[0] != hidden:
                 print(f"skip {name}: output width {ws.shape[0]} != {hidden}")
@@ -470,11 +544,15 @@ def main(argv: Sequence[str] | None = None) -> None:
             except RuntimeError as exc:
                 print(f"skip {name}: {exc}")
                 continue
-            denom = float(np.linalg.norm(ws.T @ direction))
+            scale = projection_scale(ws, delta, direction, sigma, mode=args.scale_mode)
+        if scale < 0:
+            # An anti-aligned least-squares scale means the basis sign should be
+            # flipped so the stored positive strength points the right way.
+            direction = -direction
+            scale = -scale
         del ws, wa, delta
 
         captured = (sigma * sigma) / (frob * frob) if frob else 0.0
-        scale = frob / denom if denom > 1e-12 else 0.0
         scale = min(max(scale, args.min_scale), args.max_scale)
         stats.append((name, captured, scale))
         if captured < args.min_captured:

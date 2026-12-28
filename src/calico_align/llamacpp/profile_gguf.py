@@ -34,7 +34,7 @@ SUPPORTED_ARCHITECTURES = (
 )
 
 ALLOWED_TARGETS = {
-    "gemma4": ("attn_output.weight", "ffn_down.weight"),
+    "gemma4": ("attn_output.weight", "ffn_down.weight", "ffn_down_exps.weight"),
     "llama": ("attn_output.weight", "ffn_down.weight"),
     "muse-glimmer": ("attn_output.weight", "ffn_down.weight"),
     "qwen35": (

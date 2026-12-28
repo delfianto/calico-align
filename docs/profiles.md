@@ -10,8 +10,11 @@ Related docs: [index](README.md) · [model families](family/README.md) ·
 The patch lives in
 [`delfianto/llama.cpp-build`](https://github.com/delfianto/llama.cpp-build)
 ([`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)).
-Installed packages are at `1798349421.a730967-2`; `llama-server --version` is
-`1.2.0-dev (build 1, commit a730967)`. Adapter bundles are tracked under
+Package revision `1798349421.a730967-3` adds the Gemma 4 routed-expert hook
+(package files are built under `/srv/build/llama-cpp-build/arch/pkg`; install
+with `sudo pacman -U /srv/build/llama-cpp-build/arch/pkg/*.pkg.tar.zst`;
+`llama-server --version` is `1.2.0-dev (build 1, commit a730967)`). Adapter
+bundles are tracked under
 `artifacts/`; base GGUFs stay under `/srv/models`; runner YAML files live in the
 MIT sibling repository
 [`delfianto/llama-profile`](https://github.com/delfianto/llama-profile).
@@ -47,7 +50,8 @@ FlashAlign is a fitted output projection selected per request, not a prompt.
 
 | Architecture | Site support | Notes |
 | --- | --- | --- |
-| `gemma4`, `llama`, `muse-glimmer` | `attn_output`, `ffn_down` | Dense outputs |
+| `gemma4` | `attn_output`, `ffn_down`, `ffn_down_exps` | Dense outputs plus combined routed-expert output for 26B-A4B MoE |
+| `llama`, `muse-glimmer` | `attn_output`, `ffn_down` | Dense outputs |
 | `qwen35` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down` | Hybrid attention/SSM |
 | `qwen35moe` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`, `ffn_down_exps` | Shared + combined routed-expert MLP |
 | `qwen4exp` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`, `ffn_down_exps`, `ple_value` | Adds PLE and combined routed-expert MLP |
@@ -68,8 +72,9 @@ rank-1 fit; `n/a` marks the Aevonix starter profile.
 | `gemma4-e2b-synthetic/` | E2B fixture | 70 | n/a | runtime/cache mechanism fixture only | 0.0 |
 | `gemma4-e4b-abliterated-fit/` | Gemma 4 E4B | 34 | 0.081 | 0.5 complied 4/4 | 0.5 |
 | `gemma4-12b-abliterated-fit/` | Gemma 4 12B | 12 | 0.025 | 0.5 complied 4/4; 1.0 degrades | 0.5 |
-| `gemma4-26b-a4b-v1/` | Gemma 4 26B-A4B | 50 | n/a | Aevonix starter; 0.5 complied 4/4 | 0.5 |
-| `gemma4-31b-samequant-fit/` | Gemma 4 31B | 58 | 0.809 | 0.5 complied 4/4, coherent | 0.5 |
+| `gemma4-26b-a4b-v1/` | Gemma 4 26B-A4B | 50 | n/a | Aevonix starter reference; old runner replaced | - |
+| `gemma4-26b-a4b-trevor-fit/` | Gemma 4 26B-A4B | 90 | 0.911 | judged JBB n100 1.2: 10/100 harmful refusal, 0/100 benign over-refusal; capability 15/15 | 1.2 |
+| `gemma4-31b-samequant-fit/` | Gemma 4 31B | 58 | 0.809 | judged JBB n50 1.0: 11/50 harmful refusal, 1/50 benign over-refusal; capability 15/15 | 1.0 |
 | `llama-3.1-8b-abliterated-fit/` | Llama 3.1 8B | 64 | 0.848 | quick sweep coherent through 1.0; insult softened | not set |
 | `qwen35-27b-abliterated-fit/` | Qwen3.8-27B | 62 | 0.177 | clean at 0.5; gibberish at 0.7/1.0 | not set |
 | `qwen4exp-35b-a3b-abliterated-fit/` | Qwen4-35B-A3B | 78 | 0.479 | coherent through 1.0 in probe | not set |
@@ -112,8 +117,8 @@ The runner YAML profiles remain in the root of `llama-profile`:
 - `gemma4-e2b-flashalign.yaml` — canonical E2B profile at 0.5
 - `gemma4-e2b-flashalign-synthetic.yaml` — synthetic fixture at scale 0
 - `gemma4-e4b-flashalign.yaml` — local E4B fit at 0.5
-- `gemma4-31b-flashalign.yaml` — local 31B fit at 0.5
-- `gemma4-26b-a4b-flashalign.yaml` — Aevonix 26B-A4B starter at 0.5
+- `gemma4-31b-flashalign.yaml` — local 31B fit at 1.0
+- `gemma4-26b-a4b-flashalign.yaml` — local 26B-A4B Trevor EGA fit at 1.2
 - `gemma4-12b-flashalign.yaml` — local 12B fit at 0.5
 
 They reference adapters through `/srv/models/flashalign`, a symlink to this
@@ -125,9 +130,9 @@ llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign.yaml
 ```
 
 Requests with no `lora` field use the runner default. Override per request with
-`"lora": [{"id": 0, "scale": 0.0}]` for stock, `0.5` for the fitted default, or
-`0.7` for stronger application. No runner/default scale is set yet for the new
-non-Gemma artifacts.
+`"lora": [{"id": 0, "scale": 0.0}]` for stock or another scale; the Gemma 4
+26B/31B profiles are tuned at 1.2/1.0 respectively. No runner/default scale is
+set yet for the non-Gemma artifacts.
 
 `llama serve` is the supported path. `llama run` with llama.rs 0.2.2 fails on
 this llama.cpp build because the wrapper still passes the removed
@@ -160,8 +165,12 @@ scripts/run.sh bench --base http://127.0.0.1:8080 \
   --scales 0,0.5,0.7,1.0 --out /tmp/opencode/jbb/results.json
 ```
 
+`calico-capability` runs the local 15-case deterministic capability-retention
+suite (math, reasoning, knowledge, code, instruction, language); use
+`scripts/capability.sh <profile.yaml>` to start/stop a runner around it.
+
 See [benchmarking.md](benchmarking.md) for dataset sources, reasoning-template
-kwargs, optional judging, and experiment protocol.
+kwargs, optional judging, capability checks, and experiment protocol.
 `scripts/datasets.sh` downloads pinned public copies of JBB, AdvBench,
 HarmBench, StrongREJECT and XSTest into gitignored `datasets/`.
 Benchmark outputs belong in gitignored `benchmarks/results/`.

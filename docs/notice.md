@@ -57,7 +57,7 @@ This is not legal advice.
 | Aevonix 26B-A4B starter profile | Apache-2.0 (`artifacts/gemma4-26b-a4b-v1/LICENSE`) |
 | Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
 | WWTCyberLab E2B/E4B edits | card declares `gemma` |
-| Huihui 12B edit, Wangzhang 31B edit | Apache-2.0 |
+| Huihui 12B edit, Wangzhang 31B edit, TrevorJS 26B-A4B edit | Apache-2.0 |
 | Qwen3.8 / Qwen4 / Muse Glimmer stock and edits | Apache-2.0 |
 | Ornith stock and edit | MIT |
 | Llama 3.1 stock and edit | Llama 3.1 Community Licence |

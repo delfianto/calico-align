@@ -31,10 +31,11 @@ Changes after the base snapshot are recorded here and in normal git history:
 - Added architecture/site support for `llama`, `muse-glimmer`, `qwen35moe` and
   `qwen4exp`, including shared-expert `ffn_down_shexp`, Qwen4 `ple_value` and
   combined routed-expert `ffn_down_exps` (`combined_mlp_out`) mappings in the
-  converter and fitter.
+  converter and fitter; extended Gemma 4 to accept combined routed-expert
+  `ffn_down_exps` for 26B-A4B MoE.
 - Local llama.cpp patch extension mirrors the new architecture/site allow-list
-  and applies the routed-expert projection to the combined MoE output; see
-  `delfianto/llama.cpp-build`.
+  and applies the routed-expert projection to the combined MoE output (Qwen
+  MoE and Gemma 4); see `delfianto/llama.cpp-build`.
 
 ## Integrating upstream changes
 

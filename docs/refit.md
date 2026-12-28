@@ -21,7 +21,10 @@ stock GGUF and an edited GGUF of the same architecture and model family:
 3. Estimate a positive site scale, clamp to `--min-scale`/`--max-scale`
    (defaults `0.25`/`8.0`), and keep sites with captured energy
    `sigma_1^2 / ||D||_F^2 >= --min-captured` (default `0.05`). Exact-zero
-   deltas are skipped.
+   deltas are skipped. `--scale-mode ls` (default) minimizes the rank-1
+   projection residual against the weight delta; `sigma` uses the singular
+   value and `frob` preserves the earlier `||D||_F / ||W^T u||` formula used by
+   older tracked artifacts.
 4. Write `profile.json`, `profile.safetensors`, `sha256.json`, then convert with
    `profile_gguf.py` into the native adapter container.
 
@@ -62,7 +65,8 @@ scripts/run.sh convert \
 | Gemma 4 E2B | `gemma4` | WWTCyberLab ablation vs Unsloth Q4 | 48 | n/a |
 | Gemma 4 E4B | `gemma4` | WWTCyberLab ablation vs Unsloth Q4 | 34 | 0.081 |
 | Gemma 4 12B | `gemma4` | Huihui abliterated vs Unsloth Q4 | 12 | 0.025 |
-| Gemma 4 26B-A4B | `gemma4` | Aevonix starter profile | 50 | n/a |
+| Gemma 4 26B-A4B starter | `gemma4` | Aevonix starter profile | 50 | n/a |
+| Gemma 4 26B-A4B Trevor | `gemma4` | TrevorJS EGA Q8 vs Unsloth Q8 | 90 | 0.911 |
 | Gemma 4 31B | `gemma4` | Wangzhang Q8 vs Unsloth Q8 | 58 | 0.809 |
 | Llama 3.1 8B | `llama` | huihui-ai abliterated Q8 vs bartowski Q8 | 64 | 0.848 |
 | Qwen3.8-27B | `qwen35` | Ji1an UD-Q4_K_XL vs Unsloth UD-Q4_K_XL | 62 | 0.177 |
@@ -86,11 +90,21 @@ Details:
 - **Muse-Glimmer-30B**: 98 sites; layers 0-1 unchanged.
 - **Muse-Glimmer-1.5-30B**: 13 sites over layers 18-31; 91 exact-zero sites
   skipped. Its adapter is separate from 30B v1.0.
+- **Gemma 4 26B-A4B Trevor fit**: 90 sites across all 30 layers — `attn_output`,
+  shared `ffn_down` and combined routed-expert `ffn_down_exps` — captured mean
+  **0.911** (0.869-0.970), scales 0.424-1.001. The 3D routed expert site uses
+  one shared basis per layer; sampled layers captured ~0.88-0.93 of stacked
+  expert delta energy. Stock and edited Q8_0 files had identical 658-tensor
+  type/shape layouts (266 Q8_0 + 392 F32). See
+  [family/gemma4.md](family/gemma4.md#fit-history).
 - **Gemma 4 31B**: an initial Q4/Q8 fit had only 0.046 mean captured and
   degraded at 0.7+; a same-quant Q8/Q8 refit found 58 sites at 0.809 and stayed
   coherent. The local edited GGUF changes only `attn_output`/`ffn_down` on those
   29 layers, so the profile covers the full weight diff; judged JBB at scale 1.0
-  is 2/20 harmful refusals and 0/20 benign over-refusals. See
+  is 2/20 harmful refusals and 0/20 benign over-refusals. A `--scale-mode ls`
+  refit reduced site scales by ~10% on average and scored 5/20 judged refusals
+  at scale 1.0 (capability 15/15), so the existing `frob` artifact was retained
+  and the runner remains at 1.0. See
   [family/gemma4.md](family/gemma4.md#fit-history).
 
 All tracked artifacts and runner defaults are listed in
@@ -151,7 +165,7 @@ Findings:
 
 | Model / architecture | Status | Next step |
 | --- | --- | --- |
-| [Gemma 4 E2B/E4B/12B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted | E2B/E4B/12B at 0.5; 26B-A4B/31B raised to 1.0 after judged JBB pilot |
+| [Gemma 4 E2B/E4B/12B/26B-A4B/31B](family/gemma4.md) (`gemma4`) | Wired and fitted, including Gemma 4 routed experts | E2B/E4B/12B at 0.5; 31B at 1.0; new 26B-A4B Trevor fit at 1.2 |
 | [Qwen3.8-27B](family/qwen35.md) (`qwen35`) | Wired and fitted (62 sites) | Broader evaluation; clean only at 0.5 in quick probe |
 | [Qwen4-35B-A3B](family/qwen4exp.md) (`qwen4exp`) | Wired and fitted (78 sites) | Broader evaluation; coherent through 1.0 in quick probe |
 | [Ornith-1.5-35B-A3B](family/qwen35moe.md) (`qwen35moe`) | Wired and fitted (67 sites) | Broader evaluation; clean only at 0.5 in quick probe |

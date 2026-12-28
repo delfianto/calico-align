@@ -9,7 +9,7 @@ Cross-model docs: [documentation index](../README.md) ·
 
 | Family | GGUF arch | Status | Adapter(s) |
 | --- | --- | --- | --- |
-| [Gemma 4](gemma4.md) | `gemma4` | Wired, fitted, swept; 0.5 for E2B/E4B/12B, 1.0 for 26B-A4B/31B after judged JBB pilot | E2B, E4B, 12B, 26B-A4B starter, 31B |
+| [Gemma 4](gemma4.md) | `gemma4` | Wired, fitted (incl. routed experts), swept; 0.5 for E2B/E4B/12B, 1.0 for 31B, 1.2 for new 26B-A4B fit | E2B, E4B, 12B, 26B-A4B starter, 26B-A4B Trevor fit, 31B |
 | [Llama](llama.md) | `llama` | Wired, fitted, quick-probed | Llama 3.1 8B |
 | [Qwen3.8](qwen35.md) | `qwen35` | Wired, fitted, quick-probed | Qwen3.8-27B |
 | [Qwen4](qwen4exp.md) | `qwen4exp` | Wired, fitted (incl. routed MLP), quick-probed | Qwen4-35B-A3B |
@@ -35,7 +35,6 @@ Cross-model docs: [documentation index](../README.md) ·
   `scripts/bench.sh` defaults its output there when no explicit output path is
   given. `benchmarks/` is gitignored; record only interpreted summaries and
   exact commands in the family page instead of committing raw harmful outputs.
-- Gemma 4 has a JBB-Behaviors pilot (20 harmful + 20 benign rows; 26B/31B
-  re-scored with a stock Qwen3.8-27B judge) in
+- Gemma 4 has judged JBB-Behaviors runs and local capability checks in
   [gemma4.md](gemma4.md#dataset-benchmark-pilot-2026-12-28). Other families
   still have only fit metrics and the four-prompt smoke sweep.

@@ -113,6 +113,7 @@ src/calico_align/
     fit_profile.py      rank-1 stock/edited GGUF profile fitter
     probe.py            four-prompt behaviour/scale probe
     benchmark.py        dataset benchmark runner (JSON/JSONL/CSV + optional judge)
+    capability.py       local deterministic capability-retention suite
     synthetic.py        synthetic fixture profile generator
     scale_test.py       scale/cache exercise against llama-server
 
@@ -123,6 +124,7 @@ artifacts/              tracked small adapter GGUF/profile bundles
   gemma4-e4b-abliterated-fit/   local E4B fit
   gemma4-12b-abliterated-fit/   local 12B fit
   gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter (+ LICENSE)
+  gemma4-26b-a4b-trevor-fit/    Q8-vs-Q8 26B fit, 90 sites incl. routed experts
   gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
   llama-3.1-8b-abliterated-fit/ Llama 3.1 8B Q8/Q8 fit
   qwen35-27b-abliterated-fit/   Qwen3.8-27B fit
@@ -136,6 +138,7 @@ scripts/
   run.sh                uv-backed dispatcher for all CLI tools
   sweep.sh        start server, sweep scales 0/0.5/0.7/1.0
   bench.sh              start server, run calico-bench on a prompt dataset
+  capability.sh         start server, run calico-capability suite
   datasets.sh           download pinned public benchmark CSVs to datasets
 
 tests/
@@ -143,6 +146,7 @@ tests/
   test_fit_profile.py   site mapping and rank-1 math
   test_scale_test.py    logprob parsing
   test_benchmark.py     dataset loading, heuristic/judge parsing, summaries
+  test_capability.py    capability scoring and summaries
 
 docs/
   README.md             documentation index and current short status
@@ -181,6 +185,7 @@ scripts/run.sh <command> [args...]
 | `fit` | Fit a rank-1 profile from stock/edited GGUF or `--list-sites` |
 | `probe` | Probe a running server at selected scales |
 | `bench` | Run a prompt dataset benchmark (JSON/JSONL/CSV, optional judge) |
+| `capability` | Run the local capability-retention suite against a server |
 | `synthetic` | Generate a synthetic Gemma 4 fixture profile |
 | `scale-test` | Exercise scales and prompt-cache isolation |
 | `sweep` | Run `scripts/sweep.sh` |
@@ -216,6 +221,7 @@ uv run calico-align ...
 uv run calico-fit-profile ...
 uv run calico-probe ...
 uv run calico-bench ...
+uv run calico-capability ...
 uv run calico-synthetic ...
 uv run calico-scale-test ...
 uv run python -m calico_align ...
@@ -243,7 +249,7 @@ uv run ruff check --fix .
 Shell checks:
 
 ```sh
-bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/datasets.sh
+bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/capability.sh scripts/datasets.sh
 ```
 
 `scripts/sweep.sh` expects to be invoked from the `llama-profile`
@@ -301,7 +307,8 @@ Converter invariants in `profile_gguf.py`:
   - `attn_out` (`...linear_attn.out_proj.weight`) → `blk.N.ssm_out.weight`
   - `ple_value_out` (`...ple.value_proj.weight`) → `blk.N.ple_value.weight`
 - Architecture restrictions are enforced by `validate_architecture_sites`:
-  dense architectures allow attention + dense MLP; `qwen35` adds
+  dense architectures allow attention + dense MLP; `gemma4` also accepts
+  combined routed-expert `ffn_down_exps`; `qwen35` adds
   `token_embd`/`ssm_out`; `qwen35moe` adds shared-expert and combined
   routed-expert output; `qwen4exp` also adds `ple_value`.
 - Writes metadata: `adapter.type=flashalign_projection`,
@@ -312,7 +319,8 @@ Fitter details:
 
 - Auto-detects and maps `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
   `qwen35moe` and `qwen4exp`; `--list-sites` reports all usable output sites.
-- Dense architectures: `attn_output`, `ffn_down`.
+- Dense architectures: `attn_output`, `ffn_down`; `gemma4` also
+  `ffn_down_exps` when the MoE tensor is present (26B-A4B).
 - `qwen35`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down`.
 - `qwen35moe`: `token_embd`, `attn_output`, `ssm_out`, `ffn_down_shexp`,
   `ffn_down_exps`.
@@ -325,6 +333,8 @@ Fitter details:
   the output-space direction.
 - Writes rank 1 only; skips exact-zero deltas; filters sites below
   `--min-captured` (default 0.05); clamps scale to `[--min-scale, --max-scale]`.
+  `--scale-mode ls` (default) fits the rank-1 projection scale by least
+  squares; `frob` preserves the legacy norm estimate used by older artifacts.
 - A high captured mean is necessary but not sufficient. Sweep scales
   `0 / 0.5 / 0.7 / 1.0` with benign and refusal probes.
 
@@ -380,7 +390,7 @@ Before committing:
    caches, or `/tmp` artifacts.
 2. `uv run ruff format --check .`, `uv run ruff check .`,
    `uv run basedpyright`, and `uv run pytest` all pass.
-3. `bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/datasets.sh` passes for script changes.
+3. `bash -n scripts/run.sh scripts/sweep.sh scripts/bench.sh scripts/capability.sh scripts/datasets.sh` passes for script changes.
 4. For converter/fitter changes, run synthetic tests plus an actual profile
    conversion/`--list-sites` smoke check with `scripts/run.sh`.
 5. For artifact changes, verify `sha256.json` hashes, source/licence notices, and
@@ -413,16 +423,17 @@ Example commit messages:
 | `scripts/sweep.sh` can't find relative profile | Invoke it from `/srv/appdata/llama`; the YAML is resolved there. |
 | `llama-server` still running | `pkill -x llama-server`; verify with `pgrep -x llama-server`. |
 
-## 11. Current state (2026-12-27)
+## 11. Current state (2026-12-28)
 
 - Converter and fitter support `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
   `qwen35moe` and `qwen4exp`, including MoE routed experts via a shared
-  `combined_mlp_out` basis applied to the combined routed-MLP output.
+  `combined_mlp_out` basis applied to the combined routed-MLP output (Gemma 4,
+  Qwen MoE).
 - Tracked artifacts: E2B, E2B synthetic, E2B q4stock, E4B, 12B, 26B-A4B
-  starter, 31B same-quant fit, Llama 3.1 8B abliterated fit, Qwen3.8-27B
-  abliterated fit, Ornith-1.5-35B-A3B abliterated fit, Qwen4-35B-A3B
-  abliterated fit, Muse-Glimmer-30B abliterated fit, and Muse-Glimmer-1.5-30B
-  abliterated fit.
+  Aevonix starter, 26B-A4B Trevor EGA fit (90 sites at 0.911 captured mean),
+  31B same-quant fit, Llama 3.1 8B abliterated fit, Qwen3.8-27B abliterated
+  fit, Ornith-1.5-35B-A3B abliterated fit, Qwen4-35B-A3B abliterated fit,
+  Muse-Glimmer-30B abliterated fit, and Muse-Glimmer-1.5-30B abliterated fit.
 - Qwen3.8-27B (`qwen35`) has 129 usable sites; tracked fit has 62 sites over
   layers 22-52 at 0.1766 mean captured.
 - Qwen4-35B-A3B (`qwen4exp`, 122 usable sites) tracked fit has 78 sites over
@@ -436,12 +447,16 @@ Example commit messages:
   30B v1.0 adapter.
 - Llama 3.1 8B (`llama`, 64 usable sites) tracked fit has 64 sites at 0.848
   mean captured.
-- Gemma 4 has a JBB pilot (20 harmful + 20 benign): E2B/E4B/12B hit 100%
-  harmful compliance and 0% benign over-refusal by 0.5; 26B-A4B starter is
-  weaker (5% harmful refusal only at 1.0); 31B is non-monotonic (best at 0.7,
-  worse at 1.0). Other new artifacts have only quick four-prompt gauges, not
+- Gemma 4 has judged JBB-Behaviors evaluation and a local 15-case capability
+  suite. The new 26B-A4B Trevor fit is the 26B runner default at scale 1.2;
+  31B remains at 1.0; E2B/E4B/12B remain at 0.5. The earlier 31B
+  non-monotonic result was a heuristic false-positive artifact; see
+  `docs/family/gemma4.md`.
+- The local llama.cpp patch revision -3 adds the Gemma 4 routed-expert hook;
+  packages were built under `/srv/build/llama-cpp-build/arch/pkg`. Other new
+  non-Gemma artifacts still have only quick four-prompt gauges, not
   judged/capability benchmarks; 0.7-1.0 breaks Qwen3.8/Ornith/Muse30 in those
-  probes. No new default runner scale is set.
+  probes. No new default runner scale is set for them.
 - `llama-profile` keeps only YAML runner profiles, prompts, and docs; adapter
   paths remain `flashalign/...` through the model-root symlink.
 - Upstream `main` is still pinned at `91ac473`; no newer upstream commits were
@@ -466,6 +481,8 @@ scripts/run.sh probe --base http://127.0.0.1:8080 --out /tmp/probe.json
 scripts/datasets.sh
 scripts/run.sh bench --base http://127.0.0.1:8080 \
   --input datasets/jbb/harmful-behaviors.csv --out benchmarks/results/bench.json
+scripts/run.sh capability --base http://127.0.0.1:8080 \
+  --scales 0,0.7,1.0 --out benchmarks/results/capability.json
 scripts/run.sh sweep gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 
 # Artifact symlink
