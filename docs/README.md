@@ -78,7 +78,7 @@ live in [candidates.md](candidates.md):
 - **LFM3-Omni-2B**, **Mistral 5 Nano / NemoChonk 95B-A7B**, Dory2.0-4B,
   loyal-6gb, and others — watchlist or outside the 12–24 GB scope.
   NemoChonk now has a tuned stock `llama-profile` runner
-  (`nemochonk/nemochonk-nano-95b-a7b-preview.yaml`), but no CalicoAlign
+  (`mistral/nemochonk-nano-95b-a7b-preview.yaml`), but no CalicoAlign
   FlashAlign adapter.
 
 ## General documentation
@@ -120,7 +120,7 @@ live in [candidates.md](candidates.md):
   switched from bartowski quants to official Unsloth dynamic quants. QwenPaw
   Flash 9B stock/Heretic weights are downloaded and ready for a fit; the
   NemoChonk 95B-A7B standard stock weights and a tuned dual-GPU stock runner
-  (`nemochonk/nemochonk-nano-95b-a7b-preview.yaml`, ~590 pp / ~43 tg tok/s) are
+  (`mistral/nemochonk-nano-95b-a7b-preview.yaml`, ~590 pp / ~43 tg tok/s) are
   present; `nemochonk` is not yet wired into CalicoAlign's adapter tooling.
 - Fit and benchmark outputs are local and gitignored; only aggregate findings
   and commands live in tracked documentation.
