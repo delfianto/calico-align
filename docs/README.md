@@ -37,6 +37,9 @@ Official Unsloth GGUF weights are used wherever Unsloth publishes them: Gemma 4
 family, Qwen3.5-9B, Qwen3.8-27B, Qwen4-35B-A3B, Muse-Glimmer 30B/1.5-30B,
 GPT-OSS-20B, Llama 3.1 8B, and NemoChonk 95B. Other models keep the best
 available upstream quantisation (Unsloth has no release for them).
+Community finetunes and merges use bartowski GGUF quants where published (all
+TheDrummer profiles); zerofata, Irrlicht, and loop merges keep their upstream
+quantisers where bartowski has no release.
 
 Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
 
