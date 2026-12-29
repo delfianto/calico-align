@@ -7,10 +7,12 @@ from calico_align.llamacpp.fit_profile import (
     ARCH_SPECS,
     available_sites,
     projection_scale,
+    projection_scale_matrix,
     tensor_dimensions,
     tensor_layer_and_kind,
     top_direction,
     top_direction_fused,
+    top_directions,
 )
 
 
@@ -215,4 +217,39 @@ def test_projection_scale_fused_recovers_shared_direction():
     delta = np.stack([alpha * np.outer(direction, weights[e].T @ direction) for e in range(2)])
     sigma = float(np.linalg.norm(np.einsum("eoi,o->ei", delta, direction)))
     scale = projection_scale(weights, delta, direction, sigma, mode="ls", fused=True)
+    assert np.isclose(scale, alpha, rtol=1e-5)
+
+
+def test_top_directions_recovers_rank_two_subspace():
+    u1 = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    u2 = np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32)
+    v1 = np.array([1.0, 2.0, -1.0], dtype=np.float32)
+    v2 = np.array([0.5, -1.0, 2.0], dtype=np.float32)
+    delta = 3.0 * np.outer(u1, v1) + 2.0 * np.outer(u2, v2)
+
+    q, sigma = top_directions(delta, rank=2)
+
+    assert q.shape == (2, 4)
+    assert np.allclose(q @ q.T, np.eye(2), atol=1e-5)
+    expected = np.sqrt(9.0 * float(v1 @ v1) + 4.0 * float(v2 @ v2))
+    assert np.isclose(sigma, expected, rtol=1e-4)
+    projector = q.T @ q
+    assert np.isclose(
+        float(np.trace(q @ delta @ delta.T @ q.T)),
+        9.0 * float(v1 @ v1) + 4.0 * float(v2 @ v2),
+        rtol=1e-4,
+    )
+    assert np.allclose(projector @ u1, u1, atol=1e-5)
+    assert np.allclose(projector @ u2, u2, atol=1e-5)
+
+
+def test_projection_scale_matrix_rank_two():
+    rng = np.random.default_rng(3)
+    weight = rng.standard_normal((5, 4)).astype(np.float32)
+    q = np.zeros((2, 5), dtype=np.float32)
+    q[0, 0] = q[1, 1] = 1.0
+    alpha = 1.75
+    projected = q.T @ (q @ weight)
+    delta = alpha * projected
+    scale = projection_scale_matrix(weight, delta, q)
     assert np.isclose(scale, alpha, rtol=1e-5)

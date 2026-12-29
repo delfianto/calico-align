@@ -456,6 +456,50 @@ def top_direction_fused(
     return vector, sigma
 
 
+def top_directions(
+    delta: np.ndarray, rank: int, iterations: int = 3, seed: int = 12345
+) -> tuple[np.ndarray, float]:
+    """Top-rank left singular subspace of delta, shape [rank, out]."""
+    if rank < 1:
+        raise ValueError("rank must be positive")
+    if rank == 1:
+        direction, sigma = top_direction(delta, seed=seed)
+        return direction.reshape(1, -1), sigma
+    out_dim, in_dim = delta.shape
+    if rank > min(out_dim, in_dim):
+        raise ValueError("rank exceeds delta dimensions")
+    rng = np.random.default_rng(seed)
+    width = min(out_dim, in_dim, rank + max(4, rank // 2))
+    omega = rng.standard_normal((in_dim, width)).astype(np.float32)
+    q, _ = np.linalg.qr(delta @ omega)
+    for _ in range(iterations):
+        q, _ = np.linalg.qr(delta @ (delta.T @ q))
+    small = q.T @ delta
+    u, s, _ = np.linalg.svd(small, full_matrices=False)
+    q_left = (q @ u[:, :rank]).T.astype(np.float32)
+    # enforce orthonormal rows explicitly
+    q_left = np.linalg.qr(q_left.T)[0].T.astype(np.float32)
+    sigma_eff = float(np.linalg.norm(s[:rank]))
+    return q_left, sigma_eff
+
+
+def projection_scale_matrix(
+    weight: np.ndarray,
+    delta: np.ndarray,
+    q: np.ndarray,
+    *,
+    mode: str = "ls",
+) -> float:
+    """Least-squares strength for a rank-r orthonormal output basis Q [rank, out]."""
+    if mode != "ls":
+        raise ValueError("rank > 1 currently supports --scale-mode ls only")
+    projected_weight = q @ weight
+    projected_delta = q @ delta
+    numerator = float(np.sum(projected_weight * projected_delta))
+    denominator = float(np.sum(projected_weight * projected_weight))
+    return numerator / denominator if denominator > 1e-24 else 0.0
+
+
 def projection_scale(
     weight: np.ndarray,
     delta: np.ndarray,
@@ -599,6 +643,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         help="site scale estimator; ls is rank-1 least squares, frob is the legacy norm estimate",
     )
     parser.add_argument(
+        "--rank",
+        type=int,
+        default=1,
+        help="output-projection rank per site (default 1; fused/embedding require 1)",
+    )
+    parser.add_argument(
         "--list-sites", action="store_true", help="print usable site tensors for --stock and exit"
     )
     args = parser.parse_args(argv)
@@ -639,6 +689,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     if selected_sites is None:
         selected_sites = set(spec["default_sites"])
+    if args.rank > min(128, stock_model["hidden"]):
+        raise SystemExit(f"--rank {args.rank} exceeds maximum {min(128, stock_model['hidden'])}")
 
     edited_model = load_model(args.abliterated)
     if edited_model["arch"] != arch:
@@ -676,6 +728,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             print(f"skip {name}: shape {ws.shape} != {wa.shape}")
             continue
         if fused:
+            if args.rank != 1:
+                raise SystemExit("--rank > 1 is not supported for fused routed-expert sites")
             if ws.ndim != 3:
                 print(f"skip {name}: expected 3D fused tensor, got {ws.shape}")
                 continue
@@ -693,7 +747,10 @@ def main(argv: Sequence[str] | None = None) -> None:
                 print(f"skip {name}: {exc}")
                 continue
             scale = projection_scale(ws, delta, direction, sigma, mode=args.scale_mode, fused=True)
+            directions = direction.reshape(1, -1)
         elif is_embedding:
+            if args.rank != 1:
+                raise SystemExit("--rank > 1 is not supported for embedding sites")
             if ws.shape[1] != hidden:
                 print(f"skip {name}: output width {ws.shape[1]} != {hidden}")
                 continue
@@ -710,6 +767,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             scale = projection_scale(
                 ws, delta, direction, sigma, mode=args.scale_mode, embedding=True
             )
+            directions = direction.reshape(1, -1)
         else:
             if ws.shape[0] != hidden:
                 print(f"skip {name}: output width {ws.shape[0]} != {hidden}")
@@ -720,15 +778,18 @@ def main(argv: Sequence[str] | None = None) -> None:
                 print(f"skip {name}: zero delta")
                 continue
             try:
-                direction, sigma = top_direction(delta)
-            except RuntimeError as exc:
+                directions, sigma = top_directions(delta, args.rank)
+            except (RuntimeError, ValueError) as exc:
                 print(f"skip {name}: {exc}")
                 continue
-            scale = projection_scale(ws, delta, direction, sigma, mode=args.scale_mode)
+            if args.rank == 1:
+                scale = projection_scale(ws, delta, directions[0], sigma, mode=args.scale_mode)
+            else:
+                scale = projection_scale_matrix(ws, delta, directions, mode=args.scale_mode)
         if scale < 0:
             # An anti-aligned least-squares scale means the basis sign should be
             # flipped so the stored positive strength points the right way.
-            direction = -direction
+            directions = -directions
             scale = -scale
         del ws, wa, delta
 
@@ -749,11 +810,11 @@ def main(argv: Sequence[str] | None = None) -> None:
                 "layer": site_layer,
                 "site": site_kind,
                 "tensor": site_tensor,
-                "rank": 1,
+                "rank": args.rank,
                 "scale": round(float(scale), 6),
             }
         )
-        tensors[f"L{site_layer}.{site_kind}.Q"] = direction.reshape(1, hidden).copy()
+        tensors[f"L{site_layer}.{site_kind}.Q"] = directions.copy()
 
     if not sites:
         raise SystemExit("no usable sites")
