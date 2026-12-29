@@ -25,6 +25,7 @@ import numpy as np
 Profile = tuple[dict[str, Any], list[tuple[str, np.ndarray, float]], str]
 
 SUPPORTED_ARCHITECTURES = (
+    "dory2",
     "gemma4",
     "deepseek2",
     "gpt-oss",
@@ -38,9 +39,12 @@ SUPPORTED_ARCHITECTURES = (
     "qwen35",
     "qwen35moe",
     "qwen4exp",
+    "sensenova_loop",
+    "raon1nano",
 )
 
 ALLOWED_TARGETS = {
+    "dory2": ("attn_output.weight", "ffn_down.weight", "ssm_out.weight"),
     "gemma4": ("attn_output.weight", "ffn_down.weight", "ffn_down_exps.weight"),
     "deepseek2": (
         "attn_output.weight",
@@ -93,6 +97,13 @@ ALLOWED_TARGETS = {
         "ffn_down_exps.weight",
         "ple_value.weight",
     ),
+    "sensenova_loop": (
+        "token_embd.weight",
+        "attn_output.weight",
+        "ssm_out.weight",
+        "ffn_down.weight",
+    ),
+    "raon1nano": ("attn_output.weight", "ffn_down.weight"),
 }
 
 

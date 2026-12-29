@@ -297,9 +297,10 @@ Converter invariants in `profile_gguf.py`:
 - Validates bounded regular files, hashes, unique JSON fields, site geometry,
   positive finite FP32 scales, orthonormal rank-1..128 bases, contiguous tensor
   ranges, and model shape/architecture.
-- Supported GGUF architectures: **`gemma4`, `llama`, `muse-glimmer`, `qwen35`,
-  `qwen35moe`, `qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`, `nanbeige`,
-  `lfm2moe`, `nemotron_h_moe`, `deepseek2`**.
+- Supported GGUF architectures: **`dory2`, `gemma4`, `llama`, `muse-glimmer`,
+  `qwen35`, `qwen35moe`, `qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`,
+  `nanbeige`, `lfm2moe`, `nemotron_h_moe`, `deepseek2`, `sensenova_loop`,
+  `raon1nano`**.
 - Site mappings:
   - `embedding_out` (layer 0, `model.language_model.embed_tokens.weight`) →
     `token_embd.weight`
@@ -320,7 +321,8 @@ Converter invariants in `profile_gguf.py`:
   routed-expert output; `qwen4exp` also adds `ple_value`; `minicpm5_moe`,
   `deepseek2`, `nemotron_h_moe` add shared/routed MoE sites (Nemotron also
   `ssm_out`); `lfm3`/`lfm2moe` add `shortconv.out_proj`; `gpt-oss` adds
-  combined routed experts; `nanbeige` uses dense sites.
+  combined routed experts; `nanbeige` and `raon1nano` use dense sites;
+  `dory2` adds `ssm_out`; `sensenova_loop` adds `token_embd`/`ssm_out`.
 - Writes metadata: `adapter.type=flashalign_projection`,
   `adapter.lora.alpha=0`, `flashalign.projection.version=2`,
   digest/name, per-site scale keys, and `lora_a=Q`, `lora_b=-Q.T`.

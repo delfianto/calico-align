@@ -47,6 +47,9 @@ FlashAlign is a fitted output projection selected per request, not a prompt.
 
 | Architecture | Site support | Notes |
 | --- | --- | --- |
+| `dory2` | `attn_output`, `ffn_down`, `ssm_out` | Looped hybrid: attention, FFN and GDP recurrent output sites |
+| `sensenova_loop` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down` | Looped hybrid Qwen3.5-style layouts; MTP layers remain outside the fit trunk |
+| `raon1nano` | `attn_output`, `ffn_down` | Dense RDA/MLA hybrid output sites |
 | `gemma4` | `attn_output`, `ffn_down`, `ffn_down_exps` | Dense outputs plus combined routed-expert output for 26B-A4B MoE |
 | `llama`, `muse-glimmer`, `nanbeige` | `attn_output`, `ffn_down` | Dense outputs |
 | `qwen35` | `token_embd`, `attn_output`, `ssm_out`, `ffn_down` | Hybrid attention/SSM |

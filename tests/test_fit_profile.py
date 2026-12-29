@@ -77,6 +77,12 @@ def test_available_sites_accepts_four_dimension_gguf_shapes():
 
 
 def test_new_architectures_are_wired():
+    assert ARCH_SPECS["dory2"]["wired"] is True
+    assert ARCH_SPECS["dory2"]["default_sites"] == ("attn_output", "ffn_down", "ssm_out")
+    assert ARCH_SPECS["sensenova_loop"]["wired"] is True
+    assert "ssm_out" in ARCH_SPECS["sensenova_loop"]["default_sites"]
+    assert ARCH_SPECS["raon1nano"]["wired"] is True
+    assert ARCH_SPECS["raon1nano"]["default_sites"] == ("attn_output", "ffn_down")
     assert ARCH_SPECS["llama"]["wired"] is True
     assert ARCH_SPECS["muse-glimmer"]["wired"] is True
     assert ARCH_SPECS["qwen35moe"]["wired"] is True

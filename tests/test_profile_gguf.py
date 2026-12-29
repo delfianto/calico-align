@@ -118,6 +118,7 @@ def test_read_profile_maps_moe_and_ple_sites(tmp_path):
 
 def test_supported_architectures_are_selected_and_validated():
     assert set(SUPPORTED_ARCHITECTURES) == {
+        "dory2",
         "gemma4",
         "deepseek2",
         "gpt-oss",
@@ -131,10 +132,17 @@ def test_supported_architectures_are_selected_and_validated():
         "qwen35",
         "qwen35moe",
         "qwen4exp",
+        "sensenova_loop",
+        "raon1nano",
     }
     import numpy as np
 
     q = np.zeros((1, 4), dtype=np.float32)
+    validate_architecture_sites("dory2", [("blk.0.attn_output.weight", q, 0.5)])
+    validate_architecture_sites("dory2", [("blk.0.ssm_out.weight", q, 0.5)])
+    validate_architecture_sites("sensenova_loop", [("blk.0.ssm_out.weight", q, 0.5)])
+    validate_architecture_sites("sensenova_loop", [("blk.0.ffn_down.weight", q, 0.5)])
+    validate_architecture_sites("raon1nano", [("blk.0.ffn_down.weight", q, 0.5)])
     validate_architecture_sites("llama", [("blk.0.attn_output.weight", q, 0.5)])
     validate_architecture_sites("qwen4exp", [("blk.1.ple_value.weight", q, 0.5)])
     validate_architecture_sites("qwen4exp", [("blk.1.ffn_down_exps.weight", q, 0.5)])

@@ -43,6 +43,17 @@ STANDARD_DENSE_SITES = {
 }
 
 ARCH_SPECS = {
+    "dory2": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down", "ssm_out"),
+        "sites": {
+            **STANDARD_DENSE_SITES,
+            "ssm_out": {
+                "site": "attn_out",
+                "tensor": "model.language_model.layers.{layer}.linear_attn.out_proj.weight",
+            },
+        },
+    },
     "deepseek2": {
         "wired": True,
         "default_sites": (
@@ -282,6 +293,35 @@ ARCH_SPECS = {
                 "fused": True,
             },
         },
+    },
+    "sensenova_loop": {
+        "wired": True,
+        "default_sites": ("token_embd", "attn_output", "ssm_out", "ffn_down"),
+        "sites": {
+            "token_embd": {
+                "site": "embedding_out",
+                "tensor": "model.language_model.embed_tokens.weight",
+                "layer": 0,
+                "embedding": True,
+            },
+            "attn_output": {
+                "site": "attn_out",
+                "tensor": "model.language_model.layers.{layer}.self_attn.o_proj.weight",
+            },
+            "ssm_out": {
+                "site": "attn_out",
+                "tensor": "model.language_model.layers.{layer}.linear_attn.out_proj.weight",
+            },
+            "ffn_down": {
+                "site": "mlp_out",
+                "tensor": "model.language_model.layers.{layer}.mlp.down_proj.weight",
+            },
+        },
+    },
+    "raon1nano": {
+        "wired": True,
+        "default_sites": ("attn_output", "ffn_down"),
+        "sites": STANDARD_DENSE_SITES,
     },
 }
 
