@@ -65,9 +65,10 @@ site geometry.
   outside the new single-card comfort target unless a much smaller quant is
   used.
 - **Mistral 5 Nano / NemoChonk 95B-A7B** — 53.38 GB Unsloth UD-Q4_K_XL two-shard
-  standard stock weights downloaded 2026-12-29 for reference speed/architecture
-  evaluation; outside the 12–24 GB scope and `nemochonk` is not yet wired into
-  the CalicoAlign converter/fitter/FlashAlign patch.
+  standard stock weights and a tuned stock dual-GPU runner
+  (`nemochonk/nemochonk-nano-95b-a7b-preview.yaml`) exist; outside the 12–24 GB
+  scope and `nemochonk` is not yet wired into the CalicoAlign converter/fitter/
+  FlashAlign patch.
 - **Qwen3-Coder-Next** — ~48 GB at Q4_K_M; **Hunyuan Hy4.1-flash** — >130 GB;
   **Amazon-FMR/Ergo**, **GLM-5.x**, **DeepSeek-V4.x**, **Kimi K3.x** — all far
   above 24 GB.
@@ -130,11 +131,17 @@ NVIDIA through the Nemotron Coalition; it is not an NVIDIA Nemotron model.
 active, 1M context, text+image; Mistral 5 Ecosystem Open-Weight License.
 
 The local Q4 checkpoint is ~53 GB (Unsloth UD-Q4_K_XL across two shards),
-downloaded 2026-12-29 as standard stock reference-only weights outside the
-repo's 12–24 GB desktop scope. Installed llama.cpp `52df7c2` has
-`src/models/nemochonk.cpp` and loads it: `llama-bench` with 16 GPU layers
-(`-sm layer -ts 14/9`) measured 49.70 GiB weights, pp32 3.20 t/s and tg8
-9.90 t/s. CalicoAlign's patch/converter/fitter do not include `nemochonk` yet.
+downloaded 2026-12-29 as standard stock weights outside the repo's 12–24 GB
+desktop scope. Installed llama.cpp `52df7c2` has `src/models/nemochonk.cpp` and
+loads it. Tuned stock runner: `nemochonk/nemochonk-nano-95b-a7b-preview.yaml`
+(both GPUs; `n_cpu_moe: 24`, `tensor_split: 32,9`, `load_mode: none`,
+batch 2048 / ubatch 1024, `reasoning_effort=low`). Steady-state server
+benchmark on a 926-token prompt: ~590 tok/s prompt processing and ~43 tok/s
+generation (q4_0 KV, 16 threads); naive 16-layer offload was 3.20 pp32 / 9.90
+tg8 t/s, and all-CPU+MoE-cache peaked around 39 tok/s generation / 300 tok/s
+prompt. The split v16 weights leave 17 MoE layers in CPU RAM and put 11 MoE
+layers plus dense/attention on the GPUs (6 MoE layers on 4080, 5 on 3060).
+CalicoAlign's patch/converter/fitter do not include `nemochonk` yet.
 Header scan found 91 candidate tensors: 37
 `attn_output`, 2 dense `ffn_down`, 26 `ffn_down_shexp`, 26 `ffn_down_exps`.
 `Kujirachan/NemoChonk-Nano-95B-A7B-Preview-CHiPS-Abliterated-GGUF` has matching
