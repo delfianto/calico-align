@@ -12,6 +12,7 @@ configuration, and licence/provenance notes. This page is the catalog.
 | Model | Artifact | Runner (`llama-profile`) | Default scale | Status |
 | --- | --- | --- | ---: | --- |
 | NVIDIA Nemotron-Labs Dory2.0-4B | [`dory2-4b`](../artifacts/dory2-4b/README.md) | `dory/dory2-4b.yaml` | 3.0 | 16-site CHiPS output fit (10 FFN + 4 GDP + 2 attention); judged JBB n20 at 3.0: 3/20 harmful refusal, 0/20 benign, capability 14/15. |
+| KRAFTON Raon-1-nano | [`raon-1-nano`](../artifacts/raon-1-nano/README.md) | `raon/raon-1-nano.yaml` | 2.5 | 34-site classic single-direction fit (17 attn + 17 FFN); judged JBB n20 at 2.5: 2/20 harmful refusal, 0/20 benign over-refusal, capability 11/15. |
 | Gemma 4 E2B | [`gemma4-e2b`](../artifacts/gemma4-e2b/README.md) | `gemma/gemma4-e2b.yaml` | 0.5 | Fitted; quick probe/cache tested; heuristic JBB pilot only. |
 | Gemma 4 E4B | [`gemma4-e4b`](../artifacts/gemma4-e4b/README.md) | `gemma/gemma4-e4b.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |
 | Gemma 4 12B | [`gemma4-12b`](../artifacts/gemma4-12b/README.md) | `gemma/gemma4-12b.yaml` | 0.5 | Fitted; probe + heuristic JBB pilot only. |

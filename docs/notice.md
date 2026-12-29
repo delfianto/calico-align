@@ -38,7 +38,7 @@ Apache-2.0 text for profile data is in
 Model and derivative attribution across tracked artifacts includes: Google
 Gemma 4, Alibaba / Qwen, Meta (Llama), Ornith AI, Meta Superintelligence Lab
 (Muse Glimmer), OpenBMB (MiniCPM), LiquidAI (LFM), NVIDIA (Nemotron), PrismML
-(Ternary-Bonsai), OpenAI (GPT-OSS), p-e-w (Heretic), Unsloth, WWTCyberLab, Huihui, Wangzhang, OrcaRouter, RedHatAI,
+(Ternary-Bonsai), OpenAI (GPT-OSS), KRAFTON AI (Raon), p-e-w (Heretic), Unsloth, WWTCyberLab, Huihui, Wangzhang, OrcaRouter, RedHatAI,
 TrevorJS, Ji1an, SC117, PocketAI Hub, mradermacher, cvgro, RichardErkhov,
 Kujirachan, Vortecks, OS-Software, synthetic0x, and Aevonix (FlashAlign runtime
 and former 26B starter profile).
