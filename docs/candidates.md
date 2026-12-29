@@ -48,7 +48,7 @@ site geometry.
 
 | Candidate | Quant / size | Notes |
 | --- | --- | --- |
-| **NVIDIA-Nemotron-Labs-Dory2.0-4B** | BF16 8.24 GB; CHiPS abliterated Q4_K_M 2.69 GB | 4B looped hybrid gated-delta-product model, 256k context, OpenMDW-1.1. Architecture `dory2` currently needs upstream PR #32766 / `shan18/llama.cpp:nemotron-academia`; wait for upstream merge before profiling. |
+| **NVIDIA-Nemotron-Labs-Dory2.0-4B** | Q4_K_M 2.69 GB pair; BF16 8.24 GB | **Profiled:** 16-site CHiPS output fit; judged JBB n20 at default 3.0: 3/20 harmful refusal, 17/20 compliance, 0/20 benign over-refusal; capability 14/15. See [`dory2-4b`](../artifacts/dory2-4b/README.md). |
 | **LoyalAI/loyal-6gb** | 6.16 GB (Qwen3.8-27B ternary) | Very interesting 27B-in-6 GB Apache-2.0 model, but requires a specific llama.cpp base commit + `runtime/llama-cpp-explicit-post.patch`; first training checkpoint. Revisit when its runtime patch lands upstream. |
 | **edama-petit-0.1-31b-a3b** | Q4_0 17.77 GB | 31B-A3B hybrid Mamba/MoE research preview (JA/EN), `nemotron_h_moe`, fits 24 GB; roleplay/novel abliterated GGUF variants exist. Verify model terms before shipping a profile. |
 | **Granite-4.0-h-small** | Q4_K_M 19.48 GB | Apache-2.0 hybrid Mamba/MoE (`granitehybrid`) at 24 GB limit; mature runtime baseline, little abliterated ecosystem. |
