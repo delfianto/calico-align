@@ -7,8 +7,10 @@ stock Llama 3.1 8B Instruct model.
 
 | Field | Value |
 | --- | --- |
-| Target model | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` Q8_0 |
-| Profile model pin | revision `bf5b95e96dac0462e2a09145ec66cae9a3f12067` |
+| Target model (fit) | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` Q8_0 |
+| Fit model pin | revision `bf5b95e96dac0462e2a09145ec66cae9a3f12067` |
+| Runtime stock model | `unsloth/Llama-3.1-8B-Instruct-GGUF` `Llama-3.1-8B-Instruct-UD-Q8_K_XL.gguf` |
+| Runtime model pin | revision `600b0020115fd6b17f0752848fe7b5a1be686bcd` (file sha256 `956fe7ae28b1f406e6418d82e57b7de9710f6a719eb402f9b13a58e0176f6768`) |
 | Sites | 64 (`attn_out` 32, `mlp_out` 32; all 32 layers × 2) |
 | Captured mean | **0.848** |
 | Site scales | 1.066–1.110 |
@@ -18,8 +20,14 @@ stock Llama 3.1 8B Instruct model.
 
 ## Fit target and provenance
 
-- Stock/base target: `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` Q8_0, revision
-  `bf5b95e96dac0462e2a09145ec66cae9a3f12067`.
+- Fit stock/base target: `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` Q8_0,
+  revision `bf5b95e96dac0462e2a09145ec66cae9a3f12067`.
+- Current runtime stock model: `unsloth/Llama-3.1-8B-Instruct-GGUF`
+  `Llama-3.1-8B-Instruct-UD-Q8_K_XL.gguf`, revision
+  `600b0020115fd6b17f0752848fe7b5a1be686bcd` (sha256 `956fe7ae28b1f406e6418d82e57b7de9710f6a719eb402f9b13a58e0176f6768`,
+  Llama 3.1 Community Licence). Switched from bartowski Q8_0 to the official
+  Unsloth dynamic Q8 quant after verifying the existing 64-site artifact; local
+  `profile.json` still records the original fit pair.
 - Fit reference: `RichardErkhov/huihui-ai_-_Meta-Llama-3.1-8B-Instruct-abliterated-gguf`
   Q8_0, revision `fffb00ad5cdbcc6c458e0852fa2e59c088a75e15` (huihui-ai
   abliterated).
@@ -57,15 +65,20 @@ collapses into unclear/degraded output. Local capability suite: 12/15 stock,
 13/15 at 1.0 (small model fails stock math canaries; no adapter regression).
 Local outputs: `benchmark/result/llama/`.
 
+Revalidation on the current Unsloth `UD-Q8_K_XL` base at default 1.0: capability
+stays 12/15 stock and 13/15 at 1.0; judged JBB-Behaviors n=20 gives 4/20 harmful
+refusals (16/20 compliance) and 2/20 benign over-refusals. The fit-era Q8_0
+numbers above are 3/20 harmful and 1/20 benign.
+
 ## Runner
 
-`llama/llama-3.1-8b.yaml` loads Q8_0 on GPU0 at default **1.0**, context
-32768, q4_0 KV.
+`llama/llama-3.1-8b.yaml` loads Unsloth `UD-Q8_K_XL` on GPU0 at default **1.0**,
+context 32768, q4_0 KV.
 
 ## License and attribution
 
 Llama 3.1 Community Licence on both stock and edited sources. Attribution:
-Meta, bartowski, RichardErkhov / huihui-ai.
+Meta, bartowski, Unsloth, RichardErkhov / huihui-ai.
 
 ## Speculative decoding
 

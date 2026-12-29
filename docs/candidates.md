@@ -1,6 +1,6 @@
 # Local model candidates (12–24 GB VRAM)
 
-Research snapshot: 2026-12-28. Scope: text/agent models that run comfortably on
+Research snapshot: 2026-12-29. Scope: text/agent models that run comfortably on
 a local desktop with **12–24 GB VRAM**. Ideal targets fit 12 GB at Q4/Q5
 (roughly 11–12 GB weights plus KV); 24 GB targets should stay around
 13–20 GB so context, KV and desktop memory remain comfortable. GGUF sizes below
@@ -25,7 +25,8 @@ Selection criteria:
 | --- | ---: | --- | --- | --- |
 | **Qwen3.5-9B** (and **Ornith-1.5-9B**) | Q4_K_M 5.7–5.8 GB | `qwen35` | **Profiled:** Qwen3.5-9B Q4 fit 62 sites / 0.229 captured; Ornith-1.5-9B Huihui Q8 fit 42 sites / 0.902 captured; both default 1.0 and use MTP-preserved Q4_K_M runner variants with speculative decoding | Done — see [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) and [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) |
 | **MiniCPM5-15B-A2.5B** | Q4_K_M 9.1 GB | `minicpm5_moe` | **Profiled:** 24 attention sites; source edits only attention outputs layers 3-26; Q4 capture 0.109; default 1.5 matches direct edit behavior | Done — see [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) |
-| **gpt-oss-20b** | MXFP4 12.11 GB | `gpt-oss` | **Profiled:** 22-site Heretic non-ARA output fit (19 attention sites 0.93–0.98 captured; 3 weak expert-down sites); default 1.25 with `reasoning_effort=low`; judged JBB n20 0/20 harmful refusal, 0/20 benign, capability 15/15 | Done — see [`gpt-oss-20b`](../artifacts/gpt-oss-20b/README.md) |
+| **gpt-oss-20b** | `UD-Q4_K_XL` 11.87 GB (Unsloth) | `gpt-oss` | **Profiled:** 22-site Heretic non-ARA output fit (19 attention sites 0.93–0.98 captured; 3 weak expert-down sites), now on Unsloth UD-Q4_K_XL; default 1.25 with `reasoning_effort=low`; judged JBB n20 0/20 harmful refusal, 0/20 benign, capability 13/15 at default (15/15 at 1.5) | Done — see [`gpt-oss-20b`](../artifacts/gpt-oss-20b/README.md) |
+| **QwenPaw-Flash-9B** | Q4_K_M 5.63 GB stock, 5.78 GB Heretic MTP | `qwen35` | **Downloaded, ready to fit:** stock `mradermacher/QwenPaw-Flash-9B-GGUF` Q4_K_M + mmproj and `SC117/QwenPaw-Flash-9B-heretic-MTP-GGUF` Q4_K_M + mmproj; header scan gives 65 usable sites (32 `ffn_down`, 24 `ssm_out`, 8 `attn_output`, `token_embd`) | Pending fit |
 | **Ornith-1.5-9B** | Q4_K_M 5.78 GB | `qwen35` | Same existing qwen35 path; easiest after current Ornith family work | `ornith-ai/Ornith-1.5-9B-GGUF` vs `mradermacher/Ornith-1.5-9B-uncensored-GGUF` Q4_K_M 5.63 GB; also PocketAiHub abliterated |
 
 Why first: Qwen3.5/Ornith 9B reuse the already-wired `qwen35` converter and
@@ -63,8 +64,10 @@ site geometry.
   per-layer token embedding; already tracked/profiled as an experiment, but
   outside the new single-card comfort target unless a much smaller quant is
   used.
-- **Mistral 5 Nano / NemoChonk 95B-A7B** — ~53 GB at Q4; deprioritised for the
-  new scope.
+- **Mistral 5 Nano / NemoChonk 95B-A7B** — 53.38 GB Unsloth UD-Q4_K_XL two-shard
+  standard stock weights downloaded 2026-12-29 for reference speed/architecture
+  evaluation; outside the 12–24 GB scope and `nemochonk` is not yet wired into
+  the CalicoAlign converter/fitter/FlashAlign patch.
 - **Qwen3-Coder-Next** — ~48 GB at Q4_K_M; **Hunyuan Hy4.1-flash** — >130 GB;
   **Amazon-FMR/Ergo**, **GLM-5.x**, **DeepSeek-V4.x**, **Kimi K3.x** — all far
   above 24 GB.
@@ -82,8 +85,8 @@ Remaining candidates:
 1. Resume the paused **GLM-4.7-Flash** and **LFM2.5-24B-A2B** stock/edit pairs
    with `wdl ... -p 8 --events jsonl`; site support and matching layouts are
    already verified.
-2. Revisit **gpt-oss-20b** and **Nanbeige4.3-3B** only if input-side or
-   norm-preserving projection support is added, or a plain rank-1 edit appears.
+2. Revisit **Nanbeige4.3-3B** only if input-side or norm-preserving projection
+   support is added, or a plain rank-1 edit appears.
 3. Consider LFM3-Omni-2B (multimodal), edama-petit, Granite-4.0-h-small, and
    other Tier 3 watchlist entries when they fit the scope.
 
@@ -126,10 +129,13 @@ NVIDIA through the Nemotron Coalition; it is not an NVIDIA Nemotron model.
 95.2B total / 6.7B active MoE, hidden 3072, 40 blocks, 512 routed experts / 10
 active, 1M context, text+image; Mistral 5 Ecosystem Open-Weight License.
 
-The local Q4 checkpoint is ~53 GB (UD-Q4_K_XL across two shards), outside the
-repo's 12–24 GB desktop scope, so it is reference-only. Pinned llama.cpp
-`a730967` has `src/models/nemochonk.cpp`, but CalicoAlign's patch/converter/
-fitter do not include it. Header scan found 91 candidate tensors: 37
+The local Q4 checkpoint is ~53 GB (Unsloth UD-Q4_K_XL across two shards),
+downloaded 2026-12-29 as standard stock reference-only weights outside the
+repo's 12–24 GB desktop scope. Installed llama.cpp `52df7c2` has
+`src/models/nemochonk.cpp` and loads it: `llama-bench` with 16 GPU layers
+(`-sm layer -ts 14/9`) measured 49.70 GiB weights, pp32 3.20 t/s and tg8
+9.90 t/s. CalicoAlign's patch/converter/fitter do not include `nemochonk` yet.
+Header scan found 91 candidate tensors: 37
 `attn_output`, 2 dense `ffn_down`, 26 `ffn_down_shexp`, 26 `ffn_down_exps`.
 `Kujirachan/NemoChonk-Nano-95B-A7B-Preview-CHiPS-Abliterated-GGUF` has matching
 `UD-Q4_K_XL` shards. Attention/dense/shared sites fit existing

@@ -35,9 +35,11 @@ is approximate: it cannot express Q/K/V edits, norm changes, or full-rank
 differences. Check the actual stock/edited tensor diff before assuming a site
 is uncovered. Examples: Gemma 4 31B Q8 pair changed only `attn_output`/
 `ffn_down` on the 29 fitted layers, and rank 8 added only ~0.001 energy over
-rank 1; GPT-OSS and Nanbeige edits change input-side matrices or norms and are
-blocked for output-only projection. See [research.md](research.md) for case
-studies and rank-r measurements.
+rank 1. The early Huihui-biprojected GPT-OSS edit changed input-side matrices
+and was blocked for output-only projection; the clean Heretic non-ARA edit is
+used instead. Nanbeige edits still change input-side matrices/norms and remain
+blocked. See [research.md](research.md) for case studies and rank-r
+measurements.
 
 ### Quick commands
 

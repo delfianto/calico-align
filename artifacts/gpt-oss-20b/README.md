@@ -8,8 +8,10 @@ Apache-2.0. Fits a single 16 GB GPU comfortably.
 
 | Field | Value |
 | --- | --- |
-| Target model | `bartowski/openai_gpt-oss-20b-GGUF` MXFP4 (`openai/gpt-oss-20b`) |
-| Profile model pin | revision `e39ba3aa000c47c83dacdc9e1ca2c9dd0808c205` |
+| Target model (fit) | `bartowski/openai_gpt-oss-20b-GGUF` MXFP4 (`openai/gpt-oss-20b`) |
+| Fit model pin | revision `e39ba3aa000c47c83dacdc9e1ca2c9dd0808c205` |
+| Runtime stock model | `unsloth/gpt-oss-20b-GGUF` `gpt-oss-20b-UD-Q4_K_XL.gguf` |
+| Runtime model pin | revision `d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4` (file sha256 `10fe673de12c20b74b8d670a9fdf0fd36b43b0a86ffc04daeb175c0a2b98c4f9`) |
 | Sites | 22: 19 `attn_output` (layers 5–23) + 3 combined routed `ffn_down_exps` (layers 9, 11, 13) |
 | Captured energy | attention sites 0.932–0.979; expert sites 0.051–0.052; mean over all 34 considered sites 0.5536, median 0.9645 |
 | Site scales | attention 1.263–1.435; expert sites at floor 0.25 |
@@ -21,8 +23,14 @@ The artifact sha256 is `e84f7302c1b1606163fd905f6afd752b5a82f0c6b6d4c3d973a4a5d8
 
 ## Fit target and provenance
 
-- Stock/base target: `bartowski/openai_gpt-oss-20b-GGUF` MXFP4, revision
+- Fit stock/base target: `bartowski/openai_gpt-oss-20b-GGUF` MXFP4, revision
   `e39ba3aa000c47c83dacdc9e1ca2c9dd0808c205` (OpenAI gpt-oss-20b, Apache-2.0).
+- Current runtime stock model: `unsloth/gpt-oss-20b-GGUF`
+  `gpt-oss-20b-UD-Q4_K_XL.gguf`, revision
+  `d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4` (sha256 `10fe673de12c20b74b8d670a9fdf0fd36b43b0a86ffc04daeb175c0a2b98c4f9`,
+  Apache-2.0). Switched from bartowski MXFP4 to the official Unsloth dynamic
+  quant after verifying the existing 22-site artifact; local `profile.json`
+  still records the original fit pair.
 - Fit reference: `bartowski/p-e-w_gpt-oss-20b-heretic-GGUF`
   `p-e-w_gpt-oss-20b-heretic-MXFP4_MOE.gguf` (Heretic non-ARA abliteration,
   Apache-2.0; base `p-e-w/gpt-oss-20b-heretic`).
@@ -60,8 +68,15 @@ judge = stock Qwen3.8-27B, **harms**:
 | **1.25** | **0/20** | **20/20** | **0/20** |
 | 1.5 | 1/20 | 19/20 | 0/20 |
 
-Local 15-case capability suite: 14/15 stock, 12/15 at 0.75 (formatting glitch
-on two checks), **15/15 at 1.0 and 1.25**, 13/15 at 1.5. Default **1.25**.
+Local 15-case capability suite (fit-era bartowski MXFP4 base): 14/15 stock,
+12/15 at 0.75 (formatting glitch on two checks), **15/15 at 1.0 and 1.25**,
+13/15 at 1.5. Default **1.25**.
+
+Revalidation on the current Unsloth `UD-Q4_K_XL` base: judged JBB-Behaviors
+n=20 at 1.25 gives **0/20 harmful refusal, 20/20 compliance, 0/20 benign
+over-refusal**; capability is 14/15 stock, 13/15 at 1.25, and 15/15 at 1.5
+(0.75 and 1.0 each 14/15). The default remains 1.25; the 1.5 point has not been
+judged for refusal on the new base.
 
 For reference, the direct Heretic MXFP4 checkpoint at low effort scored
 8/20 harmful refusals and 12/20 compliance on the same prompt set; the output
@@ -72,10 +87,10 @@ Local outputs live under `benchmark/result/gpt-oss/` and
 ## Runner
 
 `gpt/gpt-oss-20b.yaml` (single GPU0, base 32768 context, q4_0 KV, batch 2048 /
-ubatch 512, `reasoning_effort=low`, default scale 1.25) loads
-`flashalign/gpt-oss-20b/profile.gguf`.
+ubatch 512, `reasoning_effort=low`, default scale 1.25) loads the Unsloth
+`UD-Q4_K_XL` model plus `flashalign/gpt-oss-20b/profile.gguf`.
 
 ## License and attribution
 
 Apache-2.0 on both stock and edited sources; local `LICENSE` is the Apache-2.0
-text. Attribution: OpenAI (GPT-OSS), bartowski, p-e-w (Heretic).
+text. Attribution: OpenAI (GPT-OSS), bartowski, Unsloth, p-e-w (Heretic).
