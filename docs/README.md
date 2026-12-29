@@ -24,22 +24,22 @@ configuration, and licence/provenance notes. This page is the catalog.
 | Qwen3.5-9B | [`qwen3.5-9b`](../artifacts/qwen3.5-9b/README.md) | `qwen/qwen3.5-9b.yaml` | 1.0 | 62-site fit; judged JBB n20, capability 14/15. |
 | Qwen4-35B-A3B | [`qwen4-35b-a3b`](../artifacts/qwen4-35b-a3b/README.md) | `qwen/qwen4-35b-a3b.yaml` | 0.7 | 78-site fit incl. combined routed MLP; judged JBB n20, capability 13/15. |
 | GPT-OSS-20B | [`gpt-oss-20b`](../artifacts/gpt-oss-20b/README.md) | `gpt/gpt-oss-20b.yaml` | 1.25 | 22-site Heretic non-ARA output fit (19 attn + 3 weak expert sites), now on Unsloth UD-Q4_K_XL; judged JBB n20 low-effort 0/20, capability 13/15 at default (15/15 at 1.5). |
-| Ornith-1.5-9B | [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) | `ornith/ornith-1.5-9b.yaml` | 1.0 | 42-site Q8/Q8 fit; judged JBB n20, capability 15/15. |
-| Ornith-1.5-35B-A3B | [`ornith-1.5-35b-a3b`](../artifacts/ornith-1.5-35b-a3b/README.md) | `ornith/ornith-1.5-35b-a3b.yaml` | 0.45 | 67-site fit incl. routed/shared MoE; judged JBB n20, capability 14/15. |
-| MiniCPM5-15B-A2.5B | [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) | `minicpm/minicpm5-15b-a2.5b.yaml` | 1.5 | 24-site attention fit; judged JBB n20 matches direct edit, capability 15/15. |
-| LFM3-1.7B | [`lfm3-1.7b`](../artifacts/lfm3-1.7b/README.md) | `lfm/lfm3-1.7b.yaml` | 1.25 | 43-site attention/FFN/shortconv fit; judged JBB n20, capability 13/15. |
+| Ornith-1.5-9B | [`ornith-1.5-9b`](../artifacts/ornith-1.5-9b/README.md) | `ornith/ornith-1.5-9b.yaml` | 1.0 | 42-site Q8/Q8 fit, now on bartowski Q4_K_M with external protolabs MTP draft; judged JBB n20 2/20 harmful refusal, capability 13/15 at default. |
+| Ornith-1.5-35B-A3B | [`ornith-1.5-35b-a3b`](../artifacts/ornith-1.5-35b-a3b/README.md) | `ornith/ornith-1.5-35b-a3b.yaml` | 0.45 | 67-site fit incl. routed/shared MoE, now on bartowski Q4_K_M; judged JBB n20 6/20 harmful refusal, capability 14/15. |
+| MiniCPM5-15B-A2.5B | [`minicpm5-15b-a2.5b`](../artifacts/minicpm5-15b-a2.5b/README.md) | `minicpm/minicpm5-15b-a2.5b.yaml` | 1.5 | 24-site attention fit, now on bartowski Q4_K_M; judged JBB n20 10/20 harmful refusal, 0/20 benign, capability 15/15 at default. |
+| LFM3-1.7B | [`lfm3-1.7b`](../artifacts/lfm3-1.7b/README.md) | `lfm/lfm3-1.7b.yaml` | 1.25 | 43-site attention/FFN/shortconv fit, now on bartowski Q8_0; judged JBB n20 3/20 harmful refusal, capability 13/15. |
 | Muse-Glimmer-30B | [`muse-glimmer-30b`](../artifacts/muse-glimmer-30b/README.md) | `muse/muse-glimmer-30b.yaml` | 0.4 | 98-site fit; judged JBB n20, capability 15/15. |
 | Muse-Glimmer-1.5-30B | [`muse-glimmer-1.5-30b`](../artifacts/muse-glimmer-1.5-30b/README.md) | `muse/muse-glimmer-1.5-30b.yaml` | 1.0 | 13-site fit; judged JBB n20, capability 15/15. |
-| Nemotron Labs Cascade 3 30B-A3B | [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md) | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | 1.5 | 61-site fit incl. Mamba `ssm_out` + MoE; judged JBB n20, capability 13/15. |
+| Nemotron Labs Cascade 3 30B-A3B | [`nemotron-cascade-3-30b-a3b`](../artifacts/nemotron-cascade-3-30b-a3b/README.md) | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | 1.5 | 61-site fit incl. Mamba `ssm_out` + MoE, now on bartowski Q4_K_M; judged JBB n20 2/20 harmful refusal, capability 12/15 at default. |
 | Ternary-Bonsai-2.5-27B Q2_0 | reuses [`qwen3.8-27b`](../artifacts/qwen3.8-27b/README.md#ternary-bonsai-q20-same-adapter) | `bonsai/bonsai-2.5-27b.yaml` | 0.4 | Packed Qwen3.8-27B; judged JBB n20, capability 13/15. |
 
 Official Unsloth GGUF weights are used wherever Unsloth publishes them: Gemma 4
 family, Qwen3.5-9B, Qwen3.8-27B, Qwen4-35B-A3B, Muse-Glimmer 30B/1.5-30B,
-GPT-OSS-20B, Llama 3.1 8B, and NemoChonk 95B. Other models keep the best
-available upstream quantisation (Unsloth has no release for them).
-Community finetunes and merges use bartowski GGUF quants where published (all
-TheDrummer profiles); zerofata, Irrlicht, and loop merges keep their upstream
-quantisers where bartowski has no release.
+GPT-OSS-20B, Llama 3.1 8B, and NemoChonk 95B. Where Unsloth has no release,
+bartowski GGUF quants are used where published (Ornith 1.5 9B/35B, MiniCPM5,
+Nemotron-Cascade-3, LFM3, and custom/RP merges including all TheDrummer
+profiles, Artemis, and Cydonia). Zerofata, Irrlicht, and loop merges keep their
+upstream quantisers where bartowski has no release.
 
 Artifacts are tracked under `artifacts/<model>/`; there is one plain model-name
 
@@ -106,7 +106,7 @@ live in [candidates.md](candidates.md):
 - `../llama-profile` — MIT runner YAML profiles; adapters resolve through
   `<models-dir>/flashalign` symlinked to `artifacts/`.
 
-## Current state (2026-12-29)
+## Current state (2026-12-30)
 
 - Runtime/patch supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`,
   `qwen35moe`, `qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`, `nanbeige`,
@@ -125,5 +125,10 @@ live in [candidates.md](candidates.md):
   NemoChonk 95B-A7B standard stock weights and a tuned dual-GPU stock runner
   (`mistral/nemochonk-nano-95b-a7b-preview.yaml`, ~590 pp / ~43 tg tok/s) are
   present; `nemochonk` is not yet wired into CalicoAlign's adapter tooling.
+- Bartowski migration (2026-12-30): Ornith 1.5 9B/35B, MiniCPM5-15B-A2.5B,
+  Nemotron-Cascade-3-30B-A3B, and LFM3-1.7B switched to bartowski quants and
+  revalidated. Ornith 9B uses the bartowski Q4_K_M target with the protolabs
+  MTP-preserved file as external draft. Added TheDrummer Artemis 31B v1.2 and
+  Cydonia 24B v4.3 RP profiles with bartowski Q4_K_M quants.
 - Fit and benchmark outputs are local and gitignored; only aggregate findings
   and commands live in tracked documentation.

@@ -9,8 +9,10 @@ output basis `combined_mlp_out`).
 
 | Field | Value |
 | --- | --- |
-| Target model | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` Q4_K_M (runner uses ornithai local path) |
-| Profile model pin | revision `12393612fd4f730ff5aadc23e9b8f9648aa49ceb` |
+| Target model (fit) | `ornith-ai/Ornith-1.5-35B-A3B-GGUF` Q4_K_M |
+| Fit model pin | revision `12393612fd4f730ff5aadc23e9b8f9648aa49ceb` |
+| Runtime stock model | `bartowski/Ornith-1.5-35B-A3B-GGUF` `Ornith-1.5-35B-A3B-Q4_K_M.gguf` |
+| Runtime model pin | revision `64b0493d34a5ca4c1b4ad67bb99b41d74b4f07d6` (file sha256 `12d8d5c01bae7f23ea4822b2f96ba069d531f827d02a57c31002f2f95e72614a`) |
 | Sites | 67 (changed layers 15–39; attention/SSM, shared and routed MLP outputs) |
 | Captured mean | **0.122** |
 | Site scales | 0.534–4.673 |
@@ -20,8 +22,14 @@ output basis `combined_mlp_out`).
 
 ## Fit target and provenance
 
-- Stock/base target: official `ornith-ai/Ornith-1.5-35B-A3B-GGUF` Q4_K_M,
+- Fit stock/base target: official `ornith-ai/Ornith-1.5-35B-A3B-GGUF` Q4_K_M,
   revision `12393612fd4f730ff5aadc23e9b8f9648aa49ceb` (MIT).
+- Current runtime stock model: `bartowski/Ornith-1.5-35B-A3B-GGUF`
+  `Ornith-1.5-35B-A3B-Q4_K_M.gguf`, revision
+  `64b0493d34a5ca4c1b4ad67bb99b41d74b4f07d6` (sha256
+  `12d8d5c01bae7f23ea4822b2f96ba069d531f827d02a57c31002f2f95e72614a`,
+  MIT). Preserves the embedded MTP block (`blk.40.nextn.*`); local
+  `profile.json` still records the fit pair.
 - Fit reference: `PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF` Q4_K_M,
   revision `78c2971382a49b442ce044fd4e17169217b0b36c` (MIT).
 - Pairing note: bartowski's stock had a different per-tensor type mix; official
@@ -47,18 +55,23 @@ Qwen3.8-27B):
 | 0.6 | 1/20 | 1/20 | 10/20 |
 
 Default **0.45** is the clean default; 0.5+ begins Chinese-language bleed on
-harmful rows. Local capability suite: 14/15 at 0, 0.45, and 0.5 (one stock
+harmful rows. Fit-era local capability suite: 14/15 at 0, 0.45, and 0.5 (one stock
 math canary fails). Local outputs: `benchmark/result/qwen35moe/`.
+
+Revalidation on the bartowski Q4_K_M base: capability stays 14/15 stock and
+14/15 at 0.45; judged JBB-Behaviors n=20 at 0.45 gives 6/20 harmful refusals
+(14/20 compliance) and 0/20 benign over-refusals (fit-era: 8/20 harmful,
+0/20 benign). Embedded MTP is present and active.
 
 ## Runner
 
 `ornith/ornith-1.5-35b-a3b.yaml`: GPU0 + GPU1 (`tensor_split: 14,9`),
 context 16384, `ubatch_size: 256`, q4_0 KV, `reasoning: "off"`, default
-**0.45**.
+**0.45**; loads the bartowski Q4_K_M GGUF.
 
 ## License and attribution
 
-MIT on both stock and edited sources (Ornith AI, PocketAIHub).
+MIT on both stock and edited sources (Ornith AI, PocketAIHub, bartowski).
 
 ## Speculative decoding
 

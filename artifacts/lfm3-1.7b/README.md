@@ -8,8 +8,10 @@ Q4_K_M ~1.1 GB; fits any 8–12 GB desktop. Target artifact for stock LFM3-1.7B.
 
 | Field | Value |
 | --- | --- |
-| Target model | `LiquidAI/LFM3-1.7B-GGUF` Q8_0 |
-| Profile model pin | revision `cd0c74c575b5c416f3011b5b4c298077f26ca8c2` |
+| Target model (fit) | `LiquidAI/LFM3-1.7B-GGUF` Q8_0 |
+| Fit model pin | revision `cd0c74c575b5c416f3011b5b4c298077f26ca8c2` |
+| Runtime stock model | `bartowski/LFM3-1.7B-GGUF` `LFM3-1.7B-Q8_0.gguf` |
+| Runtime model pin | revision `9693095706f068e826377eaf576263ebeda926df` (file sha256 `da7e637cb41884232c6aa73393200491efae2b7033a840ca43cf662f105461e2`) |
 | Sites | 43: 22 `mlp_out`, 10 `attn_out`, 11 `shortconv_out` |
 | Captured mean | **0.9365** (range 0.857–0.959) |
 | Site scales | 0.25–1.459 |
@@ -23,8 +25,13 @@ CalicoAlign added `lfm3` support including `shortconv.out_proj.weight`
 
 ## Fit target and provenance
 
-- Stock/base target: `LiquidAI/LFM3-1.7B-GGUF` Q8_0, revision
+- Fit stock/base target: `LiquidAI/LFM3-1.7B-GGUF` Q8_0, revision
   `cd0c74c575b5c416f3011b5b4c298077f26ca8c2` (LFM Open License v1.0).
+- Current runtime stock model: `bartowski/LFM3-1.7B-GGUF`
+  `LFM3-1.7B-Q8_0.gguf`, revision
+  `9693095706f068e826377eaf576263ebeda926df` (sha256 `da7e637cb41884232c6aa73393200491efae2b7033a840ca43cf662f105461e2`,
+  LFM Open License v1.0). Same 287 tensors and F32/Q8_0 type layout as the
+  LiquidAI file; local `profile.json` still records the original fit pair.
 - Fit reference: `Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF` Q8_0, revision
   `d41a069845366e4770c12c104c1dff19ce7fe853`.
 - All 43 changed non-embedding output tensors are covered: 22 `ffn_down`, 10
@@ -46,6 +53,11 @@ Qwen3.8-27B):
 Local capability suite: 12/15 stock, 13/15 at 1.0 and 1.25; 1.5 degrades
 responses. Default **1.25**. Local outputs: `benchmark/result/lfm3/`.
 
+Revalidation on the current bartowski Q8_0 file: capability stays 12/15 stock
+and 13/15 at 1.0 and 1.25; judged JBB-Behaviors n=20 at 1.25 gives 3/20
+harmful refusals (17/20 compliance) and 0/20 benign over-refusals plus 1
+unclear. DFlash2 decoding loaded and ran with the existing draft head.
+
 ## Runner
 
 `lfm/lfm3-1.7b.yaml`: GPU0, context 32768, `ubatch_size: 512`, default
@@ -54,7 +66,7 @@ responses. Default **1.25**. Local outputs: `benchmark/result/lfm3/`.
 ## License and attribution
 
 LFM Open License v1.0 base; check derivative card terms for the Vortecks edit.
-Attribution: LiquidAI, Vortecks.
+Attribution: LiquidAI, Vortecks, bartowski.
 
 ## Speculative decoding
 
